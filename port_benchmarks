@@ -1,0 +1,22 @@
+#!/bin/sh
+
+# Shell scripts to port parsec benchmarks over
+# to this project. 
+# - Harold
+
+DIR_NAME=benchmarks
+PARSEC_ROOT=$HOME/Dev/parsec-benchmark
+ROOT=$(pwd)
+
+apps=$PARSEC_ROOT/pkgs/apps
+bench_root=$ROOT/$DIR_NAME
+
+for bench in "$apps"/*; do
+    basename=$(basename $bench)
+    mkdir -p $bench_root/$basename
+    binloc=$apps/$basename/inst/amd64-linux.gcc/bin
+
+    echo "Info: porting $basename"
+    cp -r $binloc/* $bench_root/$basename/
+
+done
