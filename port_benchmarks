@@ -5,18 +5,38 @@
 # - Harold
 
 DIR_NAME=benchmarks
+INPUT_NAME=simsmall
 PARSEC_ROOT=$HOME/Dev/parsec-benchmark
 ROOT=$(pwd)
 
 apps=$PARSEC_ROOT/pkgs/apps
 bench_root=$ROOT/$DIR_NAME
 
+INPUT="input_$INPUT_NAME.tar"
+
 for bench in "$apps"/*; do
     basename=$(basename $bench)
-    mkdir -p $bench_root/$basename
-    binloc=$apps/$basename/inst/amd64-linux.gcc/bin
+    mkdir -p $bench_root/$basename/bin
 
-    echo "Info: porting $basename"
-    cp -r $binloc/* $bench_root/$basename/
+    echo "Info: porting $basename binaries"
+    binloc=$apps/$basename/inst/amd64-linux.gcc/bin
+    cp -r $binloc/* $bench_root/$basename/bin/
+
+    echo "Info: porting $basename run configuration files"
+    runconf=$apps/$basename/parsec/$INPUT_NAME.runconf
+    cp $runconf $bench_root/$basename/runconf
+
+    echo "Info: porting $basename inputs"
+    inloc=$apps/$basename/inputs
+
+    if [ ! -d "$inloc" ]; then
+        echo "Info: $basename does not have inputs, skipping"
+        continue
+    fi
+
+    cp $inloc/$INPUT $bench_root/$basename
+    cd $bench_root/$basename
+    tar -xf $INPUT
+    rm $INPUT
 
 done
