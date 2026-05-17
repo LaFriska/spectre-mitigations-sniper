@@ -1,0 +1,44 @@
+#!/bin/sh 
+
+# Shell script to run sniper over a parsec
+# benchmark. 
+# Author: Harold Gao
+
+
+if [ -z $1 ]; then 
+    echo "Usage: ./bench <benchmark>"
+    exit
+fi 
+
+VERSION_NAME=benchmarks # TODO later parameterise this
+NTHREADS=1              # Run configurations will be expecting this variable.
+ROOT=$HOME/Dev/snipersim
+name=$1 
+
+bench_root=$ROOT/$VERSION_NAME/$name
+
+if [ ! -d $bench_root ]; then
+    echo "Error: $bench_root does not exist"
+    exit
+fi
+
+runconf=$bench_root/runconf
+
+if [ ! -e $runconf ]; then
+    echo "Error: run configuration for $name does not exist"
+    exit 
+fi
+
+# Source the run configrations
+. $runconf
+
+
+cd $bench_root
+
+run_exec=./$run_exec
+
+echo "Info: running $name in sniper"
+
+result_dir=$ROOT/sim-results/$name
+
+./run-sniper -d $result_dir -- $run_exec $run_args

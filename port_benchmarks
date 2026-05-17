@@ -2,12 +2,12 @@
 
 # Shell scripts to port parsec benchmarks over
 # to this project. 
-# - Harold
+# Author: Harold Gao
 
 DIR_NAME=benchmarks
 INPUT_NAME=simsmall
 PARSEC_ROOT=$HOME/Dev/parsec-benchmark
-ROOT=$(pwd)
+ROOT=$HOME/Dev/snipersim
 
 apps=$PARSEC_ROOT/pkgs/apps
 bench_root=$ROOT/$DIR_NAME
