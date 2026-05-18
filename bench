@@ -41,4 +41,8 @@ echo "Info: running $name in sniper"
 
 result_dir=$ROOT/sim-results/$name
 
-./run-sniper -d $result_dir -- $run_exec $run_args
+$ROOT/run-sniper -d $result_dir -- $run_exec $run_args
+
+cd $ROOT
+$ROOT/tools/cpistack.py -d $result_dir
+mv cpi-stack.png $result_dir
