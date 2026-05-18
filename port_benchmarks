@@ -26,6 +26,11 @@ for bench in "$apps"/*; do
     runconf=$apps/$basename/parsec/$INPUT_NAME.runconf
     cp $runconf $bench_root/$basename/runconf
 
+    # Special case for facesim
+    if [[ $basename == "facesim" ]]; then 
+        mkdir -p $bench_root/$basename/Storytelling/output
+    fi
+
     echo "Info: porting $basename inputs"
     inloc=$apps/$basename/inputs
 
