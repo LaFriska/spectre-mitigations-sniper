@@ -1,0 +1,62 @@
+{'cmdline': ['/home/harold/Dev/snipersim/run-sniper',
+             '-d',
+             '/home/harold/Dev/snipersim/sim-results/blackscholes',
+             '--',
+             './bin/blackscholes',
+             '1',
+             'in_4K.txt',
+             'prices.txt'],
+ 'git_revision': '9ccff919e7ed862cbcc7f9eed9da2377d38270b2',
+ 'host': 'mascarpone',
+ 'pin_version': 'unknown',
+ 'rusage': (228.421623,
+            0.8258449999999999,
+            150144,
+            0,
+            0,
+            0,
+            25541,
+            0,
+            0,
+            0,
+            256,
+            0,
+            0,
+            0,
+            306670,
+            4973),
+ 'snipercmd': ['bash',
+               '-c',
+               '/home/harold/Dev/snipersim/lib/sniper -c '
+               '/home/harold/Dev/snipersim/config/base.cfg '
+               '--general/total_cores=1 '
+               '--general/output_dir=/home/harold/Dev/snipersim/sim-results/blackscholes '
+               '--config=/home/harold/Dev/snipersim/config/nehalem.cfg '
+               '--config=/home/harold/Dev/snipersim/config/gainestown.cfg '
+               '--config=/home/harold/Dev/snipersim/config/rob.cfg -g '
+               '--traceinput/stop_with_first_app=true -g '
+               '--traceinput/restart_apps=false -g '
+               '--traceinput/stop_with_first_app=false -g '
+               '--traceinput/enabled=true -g '
+               '--traceinput/emulate_syscalls=true -g --traceinput/num_apps=1 '
+               '-g --traceinput/trace_prefix=/tmp/tmpp58raz68/run_benchmarks'],
+ 't_elapsed': 244.5830683708191,
+ 't_start': 1779066920.5546517,
+ 'tracecmds': [['/home/harold/Dev/snipersim/record-trace',
+                '-o',
+                '/tmp/tmpp58raz68/run_benchmarks',
+                '-e',
+                '1',
+                '-s',
+                '0',
+                '-r',
+                '1',
+                '--follow',
+                '--routine-tracing',
+                '--',
+                './bin/blackscholes',
+                '1',
+                'in_4K.txt',
+                'prices.txt']],
+ 'user': 'harold',
+ 'vmem': 680562688}
