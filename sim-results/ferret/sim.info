@@ -1,0 +1,70 @@
+{'cmdline': ['/home/harold/Dev/snipersim/run-sniper',
+             '-d',
+             '/home/harold/Dev/snipersim/sim-results/ferret',
+             '--',
+             './bin/ferret',
+             'corel',
+             'lsh',
+             'queries',
+             '10',
+             '20',
+             '1',
+             'output.txt'],
+ 'git_revision': '9ccff919e7ed862cbcc7f9eed9da2377d38270b2',
+ 'host': 'mascarpone',
+ 'pin_version': 'unknown',
+ 'rusage': (3977.246951,
+            15.06112,
+            246144,
+            0,
+            0,
+            0,
+            50881,
+            0,
+            0,
+            40,
+            312,
+            0,
+            0,
+            0,
+            4966560,
+            63672),
+ 'snipercmd': ['bash',
+               '-c',
+               '/home/harold/Dev/snipersim/lib/sniper -c '
+               '/home/harold/Dev/snipersim/config/base.cfg '
+               '--general/total_cores=1 '
+               '--general/output_dir=/home/harold/Dev/snipersim/sim-results/ferret '
+               '--config=/home/harold/Dev/snipersim/config/nehalem.cfg '
+               '--config=/home/harold/Dev/snipersim/config/gainestown.cfg '
+               '--config=/home/harold/Dev/snipersim/config/rob.cfg -g '
+               '--traceinput/stop_with_first_app=true -g '
+               '--traceinput/restart_apps=false -g '
+               '--traceinput/stop_with_first_app=false -g '
+               '--traceinput/enabled=true -g '
+               '--traceinput/emulate_syscalls=true -g --traceinput/num_apps=1 '
+               '-g --traceinput/trace_prefix=/tmp/tmpcbg3igx7/run_benchmarks'],
+ 't_elapsed': 4286.119092226028,
+ 't_start': 1779028810.61835,
+ 'tracecmds': [['/home/harold/Dev/snipersim/record-trace',
+                '-o',
+                '/tmp/tmpcbg3igx7/run_benchmarks',
+                '-e',
+                '1',
+                '-s',
+                '0',
+                '-r',
+                '1',
+                '--follow',
+                '--routine-tracing',
+                '--',
+                './bin/ferret',
+                'corel',
+                'lsh',
+                'queries',
+                '10',
+                '20',
+                '1',
+                'output.txt']],
+ 'user': 'harold',
+ 'vmem': 1059090432}
