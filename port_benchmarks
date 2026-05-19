@@ -12,6 +12,7 @@ ROOT=$HOME/Dev/snipersim
 apps=$PARSEC_ROOT/pkgs/apps
 bench_root=$ROOT/$DIR_NAME
 
+
 INPUT="input_$INPUT_NAME.tar"
 
 for bench in "$apps"/*; do
