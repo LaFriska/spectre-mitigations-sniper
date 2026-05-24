@@ -1,4 +1,4 @@
-#!/bin/sh 
+#!/bin/sh
 
 # Shell script to run sniper over a parsec
 # benchmark. 
@@ -12,7 +12,14 @@ fi
 
 VERSION_NAME=benchmarks # TODO later parameterise this
 NTHREADS=1              # Run configurations will be expecting this variable.
-ROOT=$HOME/Dev/snipersim
+
+if [ "finch1" = $(hostname) ]; then
+    path_from_home=/spectre-research/snipersim
+else
+    path_from_home=/Dev/snipersim
+fi
+
+ROOT=$HOME/$path_from_home
 name=$1 
 
 bench_root=$ROOT/$VERSION_NAME/$name
@@ -41,7 +48,7 @@ echo "Info: running $name in sniper"
 
 result_dir=$ROOT/sim-results/$name
 
-$ROOT/run-sniper -d $result_dir -- $run_exec $run_args
+$ROOT/run-sniper -d $result_dir --frontend=pin -- $run_exec $run_args
 
 cd $ROOT
 $ROOT/tools/cpistack.py -d $result_dir
