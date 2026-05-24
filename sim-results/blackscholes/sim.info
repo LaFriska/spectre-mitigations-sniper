@@ -1,0 +1,67 @@
+{'benchmarks_revision': ("/bin/sh: 1: cd: can't cd to "
+                         '/home/users/u7869833/spectre-research/sniper-benchmarks',),
+ 'benchmarks_root': ('/home/users/u7869833/spectre-research/sniper-benchmarks',),
+ 'cmdline': ['/home/users/u7869833//spectre-research/snipersim/run-sniper',
+             '-d',
+             '/home/users/u7869833//spectre-research/snipersim/sim-results/blackscholes',
+             '--frontend=pin',
+             '--',
+             './bin/blackscholes',
+             '1',
+             'in_4K.txt',
+             'prices.txt'],
+ 'git_revision': '89c4339a4c6b1402f269d1c330d3bb3765a1ca94',
+ 'host': 'finch1',
+ 'pin_version': 'unknown',
+ 'rusage': (0.7200559999999999,
+            0.100007,
+            133932,
+            0,
+            0,
+            0,
+            21051,
+            0,
+            0,
+            0,
+            168,
+            0,
+            0,
+            0,
+            5395,
+            3),
+ 'snipercmd': ['bash',
+               '-c',
+               '/home/users/u7869833/spectre-research/snipersim/lib/sniper -c '
+               '/home/users/u7869833/spectre-research/snipersim/config/base.cfg '
+               '--general/total_cores=1 '
+               '--general/output_dir=/home/users/u7869833/spectre-research/snipersim/sim-results/blackscholes '
+               '--config=/home/users/u7869833/spectre-research/snipersim/config/nehalem.cfg '
+               '--config=/home/users/u7869833/spectre-research/snipersim/config/gainestown.cfg '
+               '--config=/home/users/u7869833/spectre-research/snipersim/config/rob.cfg '
+               '-g --traceinput/stop_with_first_app=true -g '
+               '--traceinput/restart_apps=false -g '
+               '--traceinput/stop_with_first_app=false -g '
+               '--traceinput/enabled=true -g '
+               '--traceinput/emulate_syscalls=true -g --traceinput/num_apps=1 '
+               '-g --traceinput/trace_prefix=/tmp/tmp8x92r1bn/run_benchmarks'],
+ 't_elapsed': 3.303860902786255,
+ 't_start': 1779635226.8528702,
+ 'tracecmds': [['/home/users/u7869833/spectre-research/snipersim/record-trace',
+                '-o',
+                '/tmp/tmp8x92r1bn/run_benchmarks',
+                '--frontend=pin',
+                '-e',
+                '1',
+                '-s',
+                '0',
+                '-r',
+                '1',
+                '--follow',
+                '--routine-tracing',
+                '--',
+                './bin/blackscholes',
+                '1',
+                'in_4K.txt',
+                'prices.txt']],
+ 'user': 'u7869833',
+ 'vmem': 376258560}
