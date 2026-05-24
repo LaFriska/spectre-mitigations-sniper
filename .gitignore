@@ -1,3 +1,8 @@
+# parsec sift files can be very large
+# transfer using sftp instead
+*.sift
+sift-traces/
+
 # object files
 *.d
 *.o

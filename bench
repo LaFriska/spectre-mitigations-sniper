@@ -48,7 +48,7 @@ echo "Info: running $name in sniper"
 
 result_dir=$ROOT/sim-results/$name
 
-$ROOT/run-sniper -d $result_dir --frontend=pin -- $run_exec $run_args
+$ROOT/run-sniper -n 4 --frontend=pin -d $result_dir -- $run_exec $run_args
 
 cd $ROOT
 $ROOT/tools/cpistack.py -d $result_dir
