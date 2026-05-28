@@ -46,7 +46,8 @@ run_exec=./$run_exec
 
 echo "Info: running $name in sniper"
 
-result_dir=$ROOT/sift-traces/$name
+# Sift traces are very large so let's do it in hdd
+result_dir=/mnt/hdd/sift-traces/$name
 result_path=$result_dir/$name
 mkdir -p $result_dir
 

@@ -5,8 +5,8 @@
 # Author: Harold Gao
 
 
-if [ -z $1 ]; then 
-    echo "Usage: ./bench <benchmark>"
+if [ -z $2 ]; then 
+    echo "Usage: ./bench <benchmark> <result_name>"
     exit
 fi 
 
@@ -46,9 +46,9 @@ run_exec=./$run_exec
 
 echo "Info: running $name in sniper"
 
-result_dir=$ROOT/sim-results/$name
+result_dir=$ROOT/sim-results/$2/$name
 
-$ROOT/run-sniper -n 4 --frontend=pin -d $result_dir -- $run_exec $run_args
+$ROOT/run-sniper -d $result_dir -- $run_exec $run_args
 
 cd $ROOT
 $ROOT/tools/cpistack.py -d $result_dir

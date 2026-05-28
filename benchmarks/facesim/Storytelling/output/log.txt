@@ -1,1 +1,21 @@
 Simulation                                        
+  Frame 1                                         
+    ADB                                           
+      UPBS                                        
+        UPBS (FEM) - Initialize                    25.3030 s
+        UPBS (FEM) - Element Loop                 946.7860 s
+        UPBS (CPF)                                  0.0010 s
+      END UPBS                                    972.1898 s
+      ADO                                         
+        ADO - Update collision bodies               0.0014 s
+        AOTSQ                                     
+          AOTSQ - Initialize                        0.1380 s
+          AOTSQ - NR loop                         
+            AOTSQ - NR loop - Initialize            0.4882 s
+            UCPF                                   44.9075 s
+            NRS                                   
+              NRS - Initialize                      0.0012 s
+              NRS - Boundary conditions 1           0.2669 s
+              UPBS                                
+                UPBS (FEM) - Initialize             0.0013 s
+                UPBS (FEM) - Element Loop         
