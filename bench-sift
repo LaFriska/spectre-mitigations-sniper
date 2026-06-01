@@ -33,7 +33,7 @@ mkdir -p $result_dir
 echo "running sniper with $name sift traces"
 
 #Use --sim-end=last to troubleshoot trace ordering
-command="$root/run-sniper -d $result_dir --frontend=pin --sim-end=last --traces=$tracesString"
+command="$root/run-sniper -d $result_dir --frontend=pin --traces=$tracesString"
 echo $command
 $command
 
