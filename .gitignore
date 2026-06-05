@@ -3,6 +3,9 @@
 *.sift
 sift-traces/
 gapbs
+gapbs/*
+parsec
+parsec/*
 
 # object files
 *.d
