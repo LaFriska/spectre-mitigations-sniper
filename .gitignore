@@ -2,6 +2,7 @@
 # transfer using sftp instead
 *.sift
 sift-traces/
+gapbs
 
 # object files
 *.d
