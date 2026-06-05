@@ -1,3 +1,21 @@
 #!/bin/sh
 
+if [ -z $2 ]; then
+    echo "usage: ./bgapbs <kernel> <size>"
+    exit
+fi
 
+kernel=$1
+size=$2
+result_dir_name="gapbs_results"
+
+result_dir=./$result_dir_name/$kernel/
+
+mkdir -p $result_dir
+
+command="./run-sniper -d $result_dir -- ./gapbs/$kernel -u $size -n 1"
+echo $command
+$command
+
+./tools/cpistack.py -d $result_dir
+mv cpi-stack.png $result_dir
