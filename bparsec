@@ -10,8 +10,9 @@ if [ -z $2 ]; then
     exit
 fi 
 
-VERSION_NAME=benchmarks # TODO later parameterise this
+VERSION_NAME=parsec
 NTHREADS=1              # Run configurations will be expecting this variable.
+RESULT_DIR_NAME=parsec_results
 
 if [ "finch1" = $(hostname) ]; then
     path_from_home=/spectre-research/snipersim
@@ -46,9 +47,11 @@ run_exec=./$run_exec
 
 echo "Info: running $name in sniper"
 
-result_dir=$ROOT/sim-results/$2/$name
+result_dir=$ROOT/$RESULT_DIR_NAME/$2/$name
 
-$ROOT/run-sniper -d $result_dir -- $run_exec $run_args
+command="$ROOT/run-sniper -n 1 -c gainestown -c rob -d $result_dir -- $run_exec $run_args"
+echo $command
+$command
 
 cd $ROOT
 $ROOT/tools/cpistack.py -d $result_dir
