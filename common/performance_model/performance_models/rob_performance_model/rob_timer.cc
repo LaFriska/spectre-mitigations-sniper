@@ -762,9 +762,9 @@ SubsecondTime RobTimer::doIssue()
       else if (!m_rob_contention && num_issued == dispatchWidth)
          canIssue = false;          // no issue contention: issue width == dispatch width
 
-      //TODO add config
+      // Spectre mitigation: loads cannot issue unless it is at head of rob. 
       else if (Sim()->getCfg()->getString("spectre_mitigation/type") == "NoSpecLoad" && uop->getMicroOp()->isLoad() && !head_of_queue)
-         canIssue = false;          // Trivial mitigation of spectre by disabling all speculative loads.
+         canIssue = false; 
 
       else if (uop->getMicroOp()->isLoad() && !load_queue.hasFreeSlot(now))
          canIssue = false;          // load queue full
