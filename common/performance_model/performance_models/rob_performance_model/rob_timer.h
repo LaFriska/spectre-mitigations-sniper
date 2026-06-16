@@ -44,7 +44,7 @@ private:
          SubsecondTime issued;
          SubsecondTime done;
    };
-
+   const String spectre_mitigation;
    const uint64_t dispatchWidth;
    const uint64_t commitWidth;
    const uint64_t windowSize;
@@ -142,6 +142,7 @@ private:
 
    void execute(uint64_t& instructionsExecuted, SubsecondTime& latency);
    SubsecondTime doDispatch(SubsecondTime **cpiComponent);
+   bool isVisible(uint64_t instIndex);
    SubsecondTime doIssue();
    SubsecondTime doCommit(uint64_t& instructionsExecuted);
 

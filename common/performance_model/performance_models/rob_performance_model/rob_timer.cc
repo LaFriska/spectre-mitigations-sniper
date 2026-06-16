@@ -30,7 +30,8 @@ RobTimer::RobTimer(
          int misprediction_penalty,
          int dispatch_width,
          int window_size)
-      : dispatchWidth(dispatch_width)
+      : spectre_mitigation(Sim()->getCfg()->getString("spectre_mitigation/type"))
+      , dispatchWidth(dispatch_width)
       , commitWidth(Sim()->getCfg()->getIntArray("perf_model/core/rob_timer/commit_width", core->getId()))
       , windowSize(window_size) // windowSize = ROB length = 96 for Core2
       , rsEntries(Sim()->getCfg()->getIntArray("perf_model/core/rob_timer/rs_entries", core->getId()))
@@ -707,6 +708,24 @@ void RobTimer::issueInstruction(uint64_t idx, SubsecondTime &next_event)
    }
 }
 
+/**
+* Check whether a load is non-speculative, used in 
+* the DelayExecute setting. A visibility point is
+* defined as a point in the ROB where all older 
+* branches are resolved.
+* TODO: optimise!
+*/
+bool RobTimer::isVisible(uint64_t instIndex){
+   for(uint64_t i = 0; i < instIndex; i++){
+      RobEntry *entry = &rob.at(i);
+      DynamicMicroOp *duop = entry->uop;
+      const MicroOp *uop = duop->getMicroOp();
+      if(uop->isBranch() && entry->done > now) 
+         return false;
+   }
+   return true;
+}
+
 SubsecondTime RobTimer::doIssue()
 {
    uint64_t num_issued = 0;
@@ -762,9 +781,13 @@ SubsecondTime RobTimer::doIssue()
       else if (!m_rob_contention && num_issued == dispatchWidth)
          canIssue = false;          // no issue contention: issue width == dispatch width
 
-      // Spectre mitigation: loads cannot issue unless it is at head of rob. 
-      else if (Sim()->getCfg()->getString("spectre_mitigation/type") == "NoSpecLoad" && uop->getMicroOp()->isLoad() && !head_of_queue)
+      // Disable loads from executing unless it is at the head of ROB.
+      else if (spectre_mitigation == "NoSpecLoad" && uop->getMicroOp()->isLoad() && !head_of_queue)
          canIssue = false; 
+      
+      // Disable loads from executing unless it is visible. (DelayExecute)
+      else if (spectre_mitigation == "DelayExecute" && uop->getMicroOp()->isLoad() && !isVisible(i))
+         canIssue = false;
 
       else if (uop->getMicroOp()->isLoad() && !load_queue.hasFreeSlot(now))
          canIssue = false;          // load queue full
