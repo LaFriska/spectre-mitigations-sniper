@@ -6,6 +6,7 @@ gapbs
 gapbs/*
 parsec
 parsec/*
+gapbs_results
 
 # object files
 *.d
