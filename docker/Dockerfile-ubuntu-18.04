@@ -95,3 +95,27 @@ RUN apt-get update && apt-get install -y \
  RUN apt-get update && apt-get install -y \
     gnuplot \
  && rm -rf /var/lib/apt/lists/*
+
+RUN apt-get update && apt-get install -y \
+   clang libomp-dev \
+ && rm -rf /var/lib/apt/lists/*
+
+RUN apt-get update && apt-get install -y \
+    strace \
+&& rm -rf /var/lib/apt/lists/*
+
+RUN apt-get update && apt-get install -y \
+    libgomp1 \
+    libomp-dev \
+    numactl \
+    libnuma1 \
+    libnuma-dev \
+    wget \
+ && rm -rf /var/lib/apt/lists/*
+
+RUN apt-get update && apt-get install -y \
+    openmpi-bin \
+    libopenmpi-dev \
+    openmpi-bin \
+    libopenmpi-dev \
+ && rm -rf /var/lib/apt/lists/*

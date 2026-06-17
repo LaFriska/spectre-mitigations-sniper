@@ -23,5 +23,13 @@ run-root:
 
 run:
 	docker run --rm -it -v "${HOME}:${HOME}" --user $(shell id -u):$(shell id -g) -w "${PWD}" $(DOCKER_IMAGE)
+# 	docker run --rm -it \
+# 		--cap-add=SYS_PTRACE \
+# 		--security-opt seccomp=unconfined \
+# 		--ipc=host \
+# 		--ulimit stack=-1:-1 \
+# 		-v "${HOME}:${HOME}" \
+# 		-w "${PWD}" \
+# 		$(DOCKER_IMAGE)
 
 .PHONY: all build-all run-root run
