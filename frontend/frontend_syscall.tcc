@@ -73,7 +73,7 @@ void FrontendSyscallModelBase <T>::setTID(threadid_t threadid)
       m_thread_data[threadid].should_send_threadinfo = false;
 
       Sift::EmuRequest req;
-      //Sift::EmuReply res;
+      Sift::EmuReply res;
       req.setthreadinfo.tid = syscall(__NR_gettid);  // obtains unique thread identifier on Linux
       if (m_options->get_verbose())
       {
@@ -83,7 +83,7 @@ void FrontendSyscallModelBase <T>::setTID(threadid_t threadid)
          else
             std::cerr << "Output is open" << std::endl;
       }
-      //m_thread_data[threadid].output->Emulate(Sift::EmuTypeSetThreadInfo, req, res);
+      m_thread_data[threadid].output->Emulate(Sift::EmuTypeSetThreadInfo, req, res);
       if (m_options->get_verbose())
       {
          std::cerr << "TID is set" << std::endl;
@@ -122,6 +122,26 @@ void FrontendSyscallModelBase <T>::doSyscall
    {
       switch(syscall_number)
       {
+         case SYS_clone3_sniper:
+         {
+            if (args[0])
+            {
+               clone_args_sniper clone3_args = {};
+               m_copy.copy_from_memory(args[0], reinterpret_cast<uint8_t*>(&clone3_args), sizeof(clone3_args));
+
+               if (clone3_args.flags & CLONE_THREAD)
+               {
+                  m_new_threadid_lock->acquire_lock(threadid);
+                  tidptrs->push_back(clone3_args.parent_tid);
+                  m_new_threadid_lock->release_lock();
+
+                  /* New thread */
+                  m_thread_data[threadid].output->NewThread();
+               }
+            }
+            break;
+         }
+
          // Handle SYS_clone child tid capture for proper pthread_join emulation.
          // When the CLONE_CHILD_CLEARTID option is enabled, remember its child_tidptr and
          // then when the thread ends, write 0 to the tid mutex and futex_wake it
