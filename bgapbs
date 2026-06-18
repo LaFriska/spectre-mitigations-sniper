@@ -16,7 +16,7 @@ mkdir -p $result_dir
 
 shift 3
 
-command="./run-sniper --frontend=pin -c gainestown -c rob -d $result_dir $@ -- ./gapbs/$kernel -u $size -n 1"
+command="./run-sniper -n 2 --frontend=pin -c gainestown -c rob -d $result_dir $@ -- ./gapbs/$kernel -u $size -n 1"
 echo $command
 $command
 
