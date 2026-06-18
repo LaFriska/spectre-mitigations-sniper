@@ -1,22 +1,25 @@
 #!/bin/sh
 
-if [ -z $3 ]; then
-    echo "usage: ./bgapbs <kernel> <size> <result_name>"
+if [ -z $4 ]; then
+    echo "usage: ./bgapbs <kernel> <size> <result_name> <num_threads> <spectre_mitigation> ?<additional_sniper_flags>"
     exit
 fi
 
 kernel=$1
 size=$2
 result_name=$3
+num_threads=$4
+spectre_mitigation=$5
 result_dir_name="gapbs_results"
 
 result_dir=./$result_dir_name/$result_name/$kernel/
 
 mkdir -p $result_dir
 
-shift 3
+shift 5
 
-command="./run-sniper -n 2 --frontend=pin -c gainestown -c rob -d $result_dir $@ -- ./gapbs/$kernel -u $size -n 1"
+export OMP_NUM_THREADS=4
+command="./run-sniper -n $num_threads --frontend=pin -c gainestown -c rob -c $spectre_mitigation -d $result_dir $@ -- ./gapbs/$kernel -u $size -n 1"
 echo $command
 $command
 
