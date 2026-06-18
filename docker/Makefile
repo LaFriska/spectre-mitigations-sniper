@@ -3,7 +3,7 @@ DOCKER_IMAGE?=ubuntu:$(UBUNTU_VERSION)-sniper-$(USER)
 DOCKER_FILE?=Dockerfile-ubuntu-$(UBUNTU_VERSION)
 DOCKER_FILES=$(wildcard Dockerfile*)
 # For use with --no-cache, etc.
-DOCKER_BUILD_OPT?=--no-cache
+DOCKER_BUILD_OPT?=
 # Reconstruct the timezone for tzdata
 TZFULL=$(subst /, ,$(shell readlink /etc/localtime))
 TZ=$(word $(shell expr $(words $(TZFULL)) - 1 ),$(TZFULL))/$(word $(words $(TZFULL)),$(TZFULL))

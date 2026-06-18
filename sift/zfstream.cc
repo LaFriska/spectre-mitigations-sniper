@@ -163,9 +163,7 @@ int izstream::peek()
 
 #endif /*SIFT_USE_ZLIB*/
 
-#include <cerrno>
 #include <cstdio>
-
 cvifstream::cvifstream(const char * filename, std::ios_base::openmode mode)
 {
 	std::string mode_str;
@@ -182,22 +180,16 @@ cvifstream::cvifstream(const char * filename, std::ios_base::openmode mode)
 
 	this->stream = std::fopen(filename, mode_str.c_str());
 	assert(this->stream != NULL);
-	this->peek_buffer = 0;
 	this->buffer_in_use = false;
-	this->m_fail = false;
 }
 
 cvifstream::~cvifstream()
 {
-	if(this->stream)
-		std::fclose(this->stream);
+	std::fclose(this->stream);
 }
 
 void cvifstream::read(char* s, std::streamsize n)
 {
-	if(this->m_fail || n <= 0)
-		return;
-
 	size_t nr_to_read = n;
 	char* start_buffer = s;
 	if(this->buffer_in_use)
@@ -209,33 +201,8 @@ void cvifstream::read(char* s, std::streamsize n)
 	}
 	if(nr_to_read > 0)
     {
-		while(nr_to_read > 0)
-      {
-			errno = 0;
-			size_t num_read = std::fread(start_buffer, sizeof(char), nr_to_read, this->stream);
-			start_buffer += num_read;
-			nr_to_read -= num_read;
-
-			if(nr_to_read == 0)
-				return;
-
-			if(std::ferror(this->stream))
-         {
-				if(errno == EINTR)
-            {
-					std::clearerr(this->stream);
-					continue;
-				}
-				this->m_fail = true;
-				return;
-			}
-
-			if(std::feof(this->stream) || num_read == 0)
-         {
-				this->m_fail = true;
-				return;
-			}
-		}
+		ssize_t num_read = std::fread(start_buffer, sizeof(char), nr_to_read, this->stream);
+		assert(num_read == n || std::ferror(this->stream) == 0);
 	}
 }
 
@@ -244,8 +211,6 @@ int cvifstream::peek()
 	if(!this->buffer_in_use)
     {
 		this->read(&this->peek_buffer, 1);
-		if(this->fail())
-			return EOF;
 		this->buffer_in_use = true;
 	}
 	return this->peek_buffer;
@@ -253,5 +218,5 @@ int cvifstream::peek()
 
 bool cvifstream::fail() const 
 {
-	return this->stream == NULL || this->m_fail || std::ferror(this->stream);
+	return this->stream == NULL;
 }

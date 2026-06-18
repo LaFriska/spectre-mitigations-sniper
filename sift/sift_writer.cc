@@ -458,10 +458,6 @@ int32_t Sift::Writer::NewThread()
    {
       Record respRec;
       response->read(reinterpret_cast<char*>(&respRec), sizeof(rec.Other));
-      if (response->fail())
-      {
-         return -1;
-      }
       if (respRec.Other.zero != 0)
       {
          return -1;
@@ -478,10 +474,6 @@ int32_t Sift::Writer::NewThread()
                return -1;
             }
             response->read(reinterpret_cast<char*>(&retcode), sizeof(retcode));
-            if (response->fail())
-            {
-               return -1;
-            }
             #if VERBOSE > 0
             std::cerr << "[DEBUG:" << m_id << "] Got NewThreadResponse thread=" << retcode << std::endl;
             #endif
@@ -783,29 +775,16 @@ uint64_t Sift::Writer::Magic(uint64_t a, uint64_t b, uint64_t c)
    {
       Record respRec;
       response->read(reinterpret_cast<char*>(&respRec), sizeof(rec.Other));
-      if (response->fail())
-      {
-         return 1;
-      }
-      if (respRec.Other.zero != 0)
-      {
-         return 1;
-      }
+      sift_assert(!response->fail());
+      sift_assert(respRec.Other.zero == 0);
 
       switch(respRec.Other.type)
       {
          case RecOtherMagicInstructionResponse:
          {
-            if (respRec.Other.size != sizeof(uint64_t))
-            {
-               return 1;
-            }
+            sift_assert(respRec.Other.size == sizeof(uint64_t));
             uint64_t result;
             response->read(reinterpret_cast<char*>(&result), sizeof(uint64_t));
-            if (response->fail())
-            {
-               return 1;
-            }
             return result;
          }
          case RecOtherMemoryRequest:
@@ -849,31 +828,18 @@ bool Sift::Writer::Emulate(Sift::EmuType type, Sift::EmuRequest &req, Sift::EmuR
    {
       Record respRec;
       response->read(reinterpret_cast<char*>(&respRec), sizeof(rec.Other));
-      if (response->fail())
-      {
-         return false;
-      }
-      if (respRec.Other.zero != 0)
-      {
-         return false;
-      }
+      sift_assert(!response->fail());
+      sift_assert(respRec.Other.zero == 0);
 
       switch(respRec.Other.type)
       {
          case RecOtherEmuResponse:
          {
-            if (respRec.Other.size > sizeof(uint8_t) + sizeof(EmuReply))
-            {
-               return false;
-            }
+            sift_assert(respRec.Other.size <= sizeof(uint8_t) + sizeof(EmuReply));
             uint8_t result;
             response->read(reinterpret_cast<char*>(&result), sizeof(uint8_t));
             // Support servers which still use a smaller EmuReply
             response->read(reinterpret_cast<char*>(&res), respRec.Other.size - sizeof(uint8_t));
-            if (response->fail())
-            {
-               return false;
-            }
             return result;
          }
          case RecOtherMemoryRequest:

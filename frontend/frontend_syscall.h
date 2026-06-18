@@ -8,31 +8,6 @@
 #include "sift_assert.h"
 #include <syscall.h>
 
-// Early versions of Pin and SDE do not include clone3 support.
-#if !defined(SYS_clone3)
-// x86_64 specific.
-#define SYS_clone3_sniper 435
-#else
-#define SYS_clone3_sniper SYS_clone3
-#endif
-
-#if !defined(clone_args)
-// From the Linux clone3 ABI.
-struct clone_args_sniper {
-    uint64_t flags;
-    uint64_t pidfd;
-    uint64_t child_tid;
-    uint64_t parent_tid;
-    uint64_t exit_signal;
-    uint64_t stack;
-    uint64_t stack_size;
-    uint64_t tls;
-    uint64_t set_tid;
-    uint64_t set_tid_size;
-    uint64_t cgroup;
-};
-#endif
-
 namespace frontend
 {
 

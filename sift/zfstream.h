@@ -98,15 +98,10 @@ class cvifstream : public vistream
 	   std::FILE *stream;
 	   char peek_buffer;
 	   bool buffer_in_use;
-	   bool m_fail;
    public:
 	   cvifstream(const char * filename, std::ios_base::openmode mode = std::ios_base::in);
 	   cvifstream(std::FILE *stream)
-		   : stream(stream)
-		   , peek_buffer(0)
-		   , buffer_in_use(false)
-		   , m_fail(stream == NULL)
-      {}
+		   : stream(stream) {}
 	   virtual ~cvifstream();
 	   virtual void read(char* s, std::streamsize n);
 	   virtual int peek();
