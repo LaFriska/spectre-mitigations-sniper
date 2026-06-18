@@ -1,16 +1,33 @@
 # Not going to fix, make sure python is at least python3.8
 FROM ubuntu:18.04
+
+ENV DEBIAN_FRONTEND=noninteractive
+
 # Add i386 support for support for Pin
 RUN dpkg --add-architecture i386
+
 RUN apt-get update && apt-get install -y \
+    software-properties-common \
+    curl \
+    wget \
+ && add-apt-repository -y ppa:deadsnakes/ppa \
+ && apt-get update && apt-get install -y \
     python \
+    python3.8 \
+    python3.8-dev \
+    python3.8-venv \
+    python3.8-distutils \
     screen \
     tmux \
     binutils \
     libc6:i386 \
     libncurses5:i386 \
     libstdc++6:i386 \
+ && ln -sf /usr/bin/python3.8 /usr/local/bin/python3 \
+ && ln -sf /usr/bin/python3.8-config /usr/local/bin/python3-config \
+ && python3 --version \
  && rm -rf /var/lib/apt/lists/*
+
 # For building Sniper
 RUN apt-get update && apt-get install -y \
     automake \
@@ -24,6 +41,7 @@ RUN apt-get update && apt-get install -y \
     libbz2-dev \
     g++-5 \
  && rm -rf /var/lib/apt/lists/*
+
 # For building RISC-V Tools
 RUN apt-get update && apt-get install -y \
     autoconf \
@@ -47,11 +65,57 @@ RUN apt-get update && apt-get install -y \
     texinfo \
     zlib1g-dev \
  && rm -rf /var/lib/apt/lists/*
+
 # Helper utilities
 RUN apt-get update && apt-get install -y \
+    software-properties-common \
+ && add-apt-repository -y ppa:ubuntu-toolchain-r/test \
+ && apt-get update && apt-get install -y \
     gdb \
     gfortran \
     git \
-    g++-9 \
+    gcc-10 \
+    g++-10 \
     vim \
+ && update-alternatives --install /usr/bin/gcc gcc /usr/bin/gcc-10 100 \
+ && update-alternatives --install /usr/bin/g++ g++ /usr/bin/g++-10 100 \
+ && gcc --version \
+ && g++ --version \
+ && rm -rf /var/lib/apt/lists/*
+
+RUN mkdir -p /usr/local/include
+RUN ln -s /usr/include/python3.8 /usr/local/include/python3.8
+
+RUN apt-get update && apt-get install -y \
+    python3-pip \
+ && curl -sS https://bootstrap.pypa.io/pip/3.8/get-pip.py | python3.8 \
+ && python3.8 -m pip install --no-cache-dir numpy \
+ && rm -rf /var/lib/apt/lists/*
+
+ RUN apt-get update && apt-get install -y \
+    gnuplot \
+ && rm -rf /var/lib/apt/lists/*
+
+RUN apt-get update && apt-get install -y \
+   clang libomp-dev \
+ && rm -rf /var/lib/apt/lists/*
+
+RUN apt-get update && apt-get install -y \
+    strace \
+&& rm -rf /var/lib/apt/lists/*
+
+RUN apt-get update && apt-get install -y \
+    libgomp1 \
+    libomp-dev \
+    numactl \
+    libnuma1 \
+    libnuma-dev \
+    wget \
+ && rm -rf /var/lib/apt/lists/*
+
+RUN apt-get update && apt-get install -y \
+    openmpi-bin \
+    libopenmpi-dev \
+    openmpi-bin \
+    libopenmpi-dev \
  && rm -rf /var/lib/apt/lists/*

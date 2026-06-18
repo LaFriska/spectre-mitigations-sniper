@@ -2,8 +2,6 @@
 # transfer using sftp instead
 *.sift
 sift-traces/
-gapbs
-gapbs/*
 parsec
 parsec/*
 gapbs_results
