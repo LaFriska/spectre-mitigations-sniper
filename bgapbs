@@ -24,5 +24,9 @@ command="./run-sniper -n $num_threads --frontend=pin -c gainestown -c rob -c $sp
 echo $command
 $command
 
-./tools/cpistack.py -d $result_dir
-mv cpi-stack.png $result_dir
+image_name=$result_name-cpistack
+cpistat_name=$result_name-cpistat.txt
+cpicomm="./tools/cpistack.py -d $result_dir --cpi -o $result_dir/$image_name"
+echo $cpicomm
+$cpicomm > $result_dir/$cpistat_name
+#mv $image_name $result_dir
