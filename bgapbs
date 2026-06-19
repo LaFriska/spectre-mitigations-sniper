@@ -17,8 +17,9 @@ result_dir=./$result_dir_name/$result_name/$kernel/
 mkdir -p $result_dir
 
 shift 5
-
-export OMP_NUM_THREADS=$num_threds
+echo "number of threads: $num_threads"
+export OMP_NUM_THREADS=$num_threads
+export OMP_THREAD_LIMIT=$num_threads
 command="./run-sniper -n $num_threads --frontend=pin --roi -c gainestown -c rob -c $spectre_mitigation -d $result_dir $@ -- ./gapbs/$kernel -u $size -n 1"
 echo $command
 $command

@@ -2,8 +2,8 @@
 
 export SNIPER_ROOT=$(pwd)
 #export KMP_AFFINITY=disabled
-export OMP_NUM_THREADS=2
-export OMP_THREAD_LIMIT=2
+#export OMP_NUM_THREADS=2
+export OMP_THREAD_LIMIT=16
 #export OMP_DYNAMIC=false
 #unset OMP_PLACES
 #unset GOMP_CPU_AFFINITY
