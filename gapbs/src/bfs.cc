@@ -14,7 +14,7 @@
 #include "sliding_queue.h"
 #include "timer.h"
 
-#include <sim_api.h>
+//#include <sim_api.h>
 
 /*
 GAP Benchmark Suite
@@ -249,7 +249,7 @@ bool BFSVerifier(const Graph &g, NodeID source,
 
 
 int main(int argc, char* argv[]) {
-  SimRoiStart(); 
+//  SimRoiStart(); 
   CLApp cli(argc, argv, "breadth-first search");
   if (!cli.ParseArgs())
     return -1;
@@ -264,6 +264,6 @@ int main(int argc, char* argv[]) {
     return BFSVerifier(g, vsp.PickNext(), parent);
   };
   BenchmarkKernel(cli, g, BFSBound, PrintBFSStats, VerifierBound);
-  SimRoiEnd();
+//  SimRoiEnd();
   return 0;
 }
