@@ -18,8 +18,8 @@ mkdir -p $result_dir
 
 shift 5
 
-export OMP_NUM_THREADS=4
-command="./run-sniper -n $num_threads --frontend=pin -c gainestown -c rob -c $spectre_mitigation -d $result_dir $@ -- ./gapbs/$kernel -u $size -n 1"
+export OMP_NUM_THREADS=$num_threds
+command="./run-sniper -n $num_threads --frontend=pin --roi -c gainestown -c rob -c $spectre_mitigation -d $result_dir $@ -- ./gapbs/$kernel -u $size -n 1"
 echo $command
 $command
 

@@ -11,6 +11,9 @@
 #include <utility>
 #include <vector>
 
+//for sniper ROI regions
+//#include <sim_api.h>
+
 #include "builder.h"
 #include "graph.h"
 #include "timer.h"
@@ -25,7 +28,6 @@ Author: Scott Beamer
 
 Various helper functions to ease writing of kernels
 */
-
 
 // Default type signatures for commonly used types
 typedef int32_t NodeID;
@@ -101,6 +103,7 @@ void BenchmarkKernel(const CLApp &cli, const GraphT_ &g,
                      GraphFunc kernel, AnalysisFunc stats,
                      VerifierFunc verify) {
   g.PrintStats();
+ // SimRoiStart();
   double total_seconds = 0;
   Timer trial_timer;
   for (int iter=0; iter < cli.num_trials(); iter++) {
@@ -119,6 +122,7 @@ void BenchmarkKernel(const CLApp &cli, const GraphT_ &g,
       PrintTime("Verification Time", trial_timer.Seconds());
     }
   }
+//  SimRoiEnd();
   PrintTime("Average Time", total_seconds / cli.num_trials());
 }
 
