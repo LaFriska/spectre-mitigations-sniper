@@ -1,0 +1,9 @@
+#!/bin/sh
+
+if [ -z "$SNIPER_ROOT" ]; then 
+    echo "please run '. env.sh' fist" 
+    exit 0
+fi
+
+cd $SNIPER_ROOT/docker
+make UBUNTU_VERSION=18.04 run
