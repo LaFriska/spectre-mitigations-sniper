@@ -4,6 +4,8 @@
 
 #include "rob_timer.h"
 
+#include "dynamic_micro_op.h"
+#include "simulator.h"
 #include "tools.h"
 #include "stats.h"
 #include "config.hpp"
@@ -30,7 +32,7 @@ RobTimer::RobTimer(
          int misprediction_penalty,
          int dispatch_width,
          int window_size)
-      : spectre_mitigation(Sim()->getCfg()->getString("spectre_mitigation/type"))
+      : spectre_mitigation(Sim()->getCfg()->hasKey("spectre_mitigation/type") ? Sim()->getCfg()->getString("spectre_mitigation/type") : "Baseline")
       , dispatchWidth(dispatch_width)
       , commitWidth(Sim()->getCfg()->getIntArray("perf_model/core/rob_timer/commit_width", core->getId()))
       , windowSize(window_size) // windowSize = ROB length = 96 for Core2
@@ -61,6 +63,7 @@ RobTimer::RobTimer(
       , perf(_perf)
       , m_cpiCurrentFrontEndStall(NULL)
       , m_mlp_histogram(Sim()->getCfg()->getBoolArray("perf_model/core/rob_timer/mlp_histogram", core->getId()))
+      , vp_idx(0)
 {
 
    registerStatsMetric("rob_timer", core->getId(), "time_skipped", &time_skipped);

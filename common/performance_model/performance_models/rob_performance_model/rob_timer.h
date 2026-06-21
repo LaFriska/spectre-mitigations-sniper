@@ -111,6 +111,7 @@ private:
    std::vector<uint64_t> m_producerInsDistance;
 
    PerformanceModel *perf;
+   
 
 #if DEBUG_IT_INSN_PRINT
    FILE *m_insn_log;
@@ -134,6 +135,11 @@ private:
    static const unsigned int MAX_OUTSTANDING = 32;
    std::vector<std::vector<SubsecondTime> > m_outstandingLoads;
    std::vector<SubsecondTime> m_outstandingLoadsAll;
+
+   // Used for speculative taint tracking: index into the Rob in which older instructions are known to be nonspeculative. 
+   // Note that many comparisons should be between the sequence numbers of instruction pointed by the VP, not by this index
+   // itself.
+   UInt32 vp_idx;
 
    RobEntry *findEntryBySequenceNumber(UInt64 sequenceNumber);
    SubsecondTime* findCpiComponent();
