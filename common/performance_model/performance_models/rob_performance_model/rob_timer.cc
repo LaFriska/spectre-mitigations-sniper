@@ -1117,112 +1117,123 @@ void RobTimer::countOutstandingMemop(SubsecondTime time)
 // printing rob with taint states for debug
 void RobTimer::printRobSTT()
 {
-   if(spectre_mitigation != "STT"){
+   if (spectre_mitigation != "STT")
+   {
       printRob();
       return;
    }
 
-   std::cout<<"** ROB state @ "<<SubsecondTime::divideRounded(now, now.getPeriod())<<"  size("<<m_num_in_rob<<") total("<<rob.size()<<")"<<std::endl;
+   std::cout << "** ROB state @ "
+             << SubsecondTime::divideRounded(now, now.getPeriod())
+             << "  size(" << m_num_in_rob << ") total(" << rob.size() << ")"
+             << std::endl;
+
    if (frontend_stalled_until > now)
    {
-      std::cout<<"   Front-end stalled";
+      std::cout << "   Front-end stalled";
       if (frontend_stalled_until != SubsecondTime::MaxTime())
-         std::cout << " until " << SubsecondTime::divideRounded(frontend_stalled_until, now.getPeriod());
+         std::cout << " until "
+                   << SubsecondTime::divideRounded(frontend_stalled_until,
+                                                   now.getPeriod());
       if (in_icache_miss)
          std::cout << ", in I-cache miss";
-      std::cout<<std::endl;
+      std::cout << std::endl;
    }
-   std::cout<<"   RS entries: "<<m_rs_entries_used<<std::endl;
-   std::cout<<"   Outstanding loads: "<<load_queue.getNumUsed(now)<<"  stores: "<<store_queue.getNumUsed(now)<<std::endl;
-   std::cout<<"   Tainted instructions are coloured red."<<std::endl;
-   for(unsigned int i = 0; i < rob.size(); ++i)
-   {
 
+   std::cout << "   RS entries: " << m_rs_entries_used << std::endl;
+   std::cout << "   Outstanding loads: " << load_queue.getNumUsed(now)
+             << "  stores: " << store_queue.getNumUsed(now) << std::endl;
+   std::cout << "   Tainted instructions are coloured red." << std::endl;
+
+   for (unsigned int i = 0; i < rob.size(); ++i){
       RobEntry *e = &rob.at(i);
       DynamicMicroOp *uop = e->uop;
+      const MicroOp *mop = uop->getMicroOp();
 
-      if(e->isOutputTainted)
+      if (e->isOutputTainted)
          std::cout << ANSI_RED;
 
-      std::cout<<"   ["<<std::setw(3)<<i<<"]  ";
-      
-
       std::ostringstream state;
-      if (i >= m_num_in_rob) state<<"PREROB ";
-      else if (e->done != SubsecondTime::MaxTime()) {
-         uint64_t cycles;
-         if (e->done > now)
-            cycles = SubsecondTime::divideRounded(e->done-now, now.getPeriod());
-         else
-            cycles = 0;
-         state<<"DONE@+"<<cycles<<"  ";
-      }
-      else if (e->ready != SubsecondTime::MaxTime()) {
-         uint64_t cycles;
-         if (e->ready > now)
-            cycles = SubsecondTime::divideRounded(e->ready-now, now.getPeriod());
-         else
-            cycles = 0;
-         state<<"READY@+"<<cycles<<"  ";
-      }
-      else
+      if (i >= m_num_in_rob)
       {
-         state<<"DEPS ";
-         for(uint32_t j = 0; j < uop->getDependenciesLength(); j++)
-            state << std::dec << uop->getDependency(j) << " ";
+         state << "PREROB";
       }
-      std::cout<<std::left<<std::setw(20)<<state.str()<<"   ";
-      std::cout<<std::right<<std::setw(10)<<uop->getSequenceNumber()<<"  ";
-      if (uop->getMicroOp()->isLoad())
-         std::cout<<"LOAD      ";
-      else if (uop->getMicroOp()->isStore())
-         std::cout<<"STORE     ";
-      else if (uop->getMicroOp()->isBranch())
-         std::cout<<"BRANCH ("<<std::right<<std::setw(2)<<uop->getExecLatency()<<") ";
+      else if (e->done != SubsecondTime::MaxTime())
+      {
+         uint64_t cycles = e->done > now
+            ? SubsecondTime::divideRounded(e->done - now, now.getPeriod())
+            : 0;
+         state << "DONE@+" << cycles;
+      }
+      else if (e->ready != SubsecondTime::MaxTime()){
+         uint64_t cycles = e->ready > now
+            ? SubsecondTime::divideRounded(e->ready - now, now.getPeriod())
+            : 0;
+         state << "READY@+" << cycles;
+      }
+      else{
+         state << "DEPS";
+         for (uint32_t j = 0; j < uop->getDependenciesLength(); ++j)
+            state << " " << std::dec << uop->getDependency(j);
+      }
+
+      std::ostringstream type;
+      if (mop->isLoad())
+         type << "LOAD";
+      else if (mop->isStore())
+         type << "STORE";
+      else if (mop->isBranch())
+         type << "BRANCH (" << std::setw(2) << uop->getExecLatency() << ")";
       else
-         std::cout<<"EXEC ("<<std::right<<std::setw(2)<<uop->getExecLatency()<<") ";
+         type << "EXEC (" << std::setw(2) << uop->getExecLatency() << ")";
 
-      // DEF <- USE relations
-
-      std::cout << "    ";
-
-      const MicroOp *mop = uop->getMicroOp();
-      for(uint32_t i = 0; i < mop->getDestinationRegistersLength(); i++){
-         if(i != 0) std::cout << ", ";
-         dl::Decoder::decoder_reg dst = mop->getDestinationRegister(i);
-         String dstName = Sim()->getDecoder()->reg_name(dst);
-         std::cout << dstName;
+      std::ostringstream registers;
+      for (uint32_t j = 0; j < mop->getDestinationRegistersLength(); ++j)
+      {
+         if (j != 0)
+            registers << ", ";
+         registers << Sim()->getDecoder()->reg_name(
+            mop->getDestinationRegister(j));
       }
 
-      std::cout << " <- ";
-      for(uint32_t i = 0; i < mop->getSourceRegistersLength(); i++){
-         if(i != 0) std::cout << ", ";
-         dl::Decoder::decoder_reg src = mop->getSourceRegister(i);
-         String srcName = Sim()->getDecoder()->reg_name(src);
-         std::cout << srcName;
+      registers << " <- ";
+
+      for (uint32_t j = 0; j < mop->getSourceRegistersLength(); ++j)
+      {
+         if (j != 0)
+            registers << ", ";
+         registers << Sim()->getDecoder()->reg_name(
+            mop->getSourceRegister(j));
       }
 
-      if(e->isOutputTainted || e->areInputsTainted){
-         std::cout << "    ";
-         if(e->isOutputTainted && e->areInputsTainted){
-            std::cout << "output tainted, input tainted";
-         }else if (e->isOutputTainted){
-            std::cout << "output tainted";
-         }else{
-            std::cout << "input tainted";
-         }
-      }
+      std::ostringstream taint;
+      if (e->isOutputTainted && e->areInputsTainted)
+         taint << "OT, IT";
+      else if (e->isOutputTainted)
+         taint << "OT";
+      else if (e->areInputsTainted)
+         taint << "IT";
 
-      if(i == vp){
-         std::cout << "        <- Visibility Point";
-      }
+      std::cout << "   [" << std::right << std::setw(3) << i << "]  "
+                << std::left << std::setw(20) << state.str()
+                << std::right << std::setw(10) << uop->getSequenceNumber()
+                << "  "
+                << std::left << std::setw(12) << type.str()
+                << std::setw(32) << registers.str()
+                << std::setw(10) << taint.str()
+                << Sim()->getDecoder()->inst_name(
+                      mop->getInstructionOpcode());
 
-      if(e->isOutputTainted)
+      if (i == vp)
+         std::cout << "  <- Visibility Point";
+
+      if (e->isOutputTainted)
          std::cout << ANSI_RESET;
-      
-      std::cout<<std::endl;
+
+      std::cout << std::endl;
    }
 }
+
 
 void RobTimer::printRob()
 {
