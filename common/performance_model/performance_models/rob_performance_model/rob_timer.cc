@@ -6,6 +6,7 @@
 
 #include "dynamic_micro_op.h"
 #include "inst_mode.h"
+#include "log.h"
 #include "simulator.h"
 #include "tools.h"
 #include "stats.h"
@@ -17,6 +18,7 @@
 #include "rob_contention.h"
 #include "instruction.h"
 
+#include <cstdint>
 #include <iostream>
 #include <sstream>
 #include <iomanip>
@@ -201,6 +203,12 @@ void RobTimer::RobEntry::init(DynamicMicroOp *_uop, UInt64 sequenceNumber)
 
    numInlineDependants = 0;
    vectorDependants = NULL;
+
+   // We'll decouple taint tracking logic from rob entry.
+   yrot = 0;
+   isAccess = false;
+   isOutputTainted = false; 
+   areInputsTainted = false;
 }
 
 void RobTimer::RobEntry::free()
@@ -254,6 +262,64 @@ RobTimer::RobEntry *RobTimer::findEntryBySequenceNumber(UInt64 sequenceNumber)
    RobEntry *entry = &rob[position];
    LOG_ASSERT_ERROR(entry->uop->getSequenceNumber() == sequenceNumber, "Sequence number %ld unexpectedly not at ROB position %ld", sequenceNumber, position);
    return entry;
+}
+
+/*
+   This function may change when I implement some 
+   proposed optimisations over stt.
+*/
+bool RobTimer::isAccess(DynamicMicroOp *uop){
+   return uop->getMicroOp()->isLoad();
+}
+
+/*
+Given a new rob entry let's taint it using
+STT tainting rules abstracted for sniper for analysing performance.
+1. Access instructions (loads) have tainted output
+2. An instruction depending on tainted arguments must have yrot set 
+   as the youngest access instruction sequence number that caused the taint.
+3. An instruciton with tainted arguments which sets a destination register must 
+   have isOutputTainted = true.
+*/
+void RobTimer::taint(RobEntry *ent){
+
+   // typedef dl::Decoder::decoder_reg reg;
+
+   // //Check for tainted input registers
+   DynamicMicroOp *duop = ent->uop;
+   for(uint32_t i = 0; i < duop->getDependenciesLength(); i++){
+      UInt32 prodseq = duop->getDependency(i);
+      LOG_ASSERT_ERROR(prodseq < duop->getSequenceNumber(), "a producer must be older than a consumer.")
+
+      RobEntry *prodEntry = findEntryBySequenceNumber(prodseq);
+      if(!prodEntry->isOutputTainted) continue;
+      
+      // we found a tainted input (producer output tainted)
+      ent->areInputsTainted = true;
+      ent->isOutputTainted = true; 
+      ent->yrot = std::max(ent->yrot, prodEntry->yrot);
+   }
+
+   // address dependencies
+   // todo: this might be redundant
+   // for(uint32_t i = 0; i < ent->getNumAddressProducers(); i++){
+   //    UInt32 prodseq = ent->getAddressProducer(i);
+   //    LOG_ASSERT_ERROR(prodseq < duop->getSequenceNumber(), "a producer must be older than a consumer.")
+
+   //    RobEntry *prodEntry = findEntryBySequenceNumber(prodseq);
+   //    if(!prodEntry->isOutputTainted) continue;
+      
+   //    ent->areInputsTainted = true;
+   //    ent->isOutputTainted = true; 
+   //    ent->yrot = std::max(ent->yrot, prodEntry->yrot);
+   // }
+
+   //Check for access instructions
+   if(isAccess(ent->uop)){
+      ent->isAccess = true;
+      ent->isOutputTainted = true;
+      ent->yrot = ent->uop->getSequenceNumber();
+   }
 }
 
 boost::tuple<uint64_t,SubsecondTime> RobTimer::simulate(const std::vector<DynamicMicroOp*>& insts)
@@ -393,6 +459,10 @@ boost::tuple<uint64_t,SubsecondTime> RobTimer::simulate(const std::vector<Dynami
 
       if (m_uops_total > 10000 && m_uops_x87 > m_uops_total / 20)
          LOG_PRINT_WARNING_ONCE("Significant fraction of x87 instructions encountered, accuracy will be low. Compile without -mno-sse2 -mno-sse3 to avoid.");
+      
+      // taint
+      if(spectre_mitigation == "STT")
+         taint(entry);
    }
 
 #ifdef DEBUG_PERCYCLE
@@ -967,6 +1037,7 @@ void RobTimer::execute(uint64_t& instructionsExecuted, SubsecondTime& latency)
 
    SubsecondTime next_dispatch = doDispatch(&cpiComponent);
    updateVisibilityPoint();
+   //printRob();
    SubsecondTime next_issue    = doIssue();
    SubsecondTime next_commit   = doCommit(instructionsExecuted);
 
@@ -1091,8 +1162,11 @@ void RobTimer::printRob()
          std::cout<<"LOAD      ";
       else if (e->uop->getMicroOp()->isStore())
          std::cout<<"STORE     ";
+      else if (e->uop->getMicroOp()->isBranch())
+         std::cout<<"BRANCH ("<<std::right<<std::setw(2)<<e->uop->getExecLatency()<<") ";
       else
          std::cout<<"EXEC ("<<std::right<<std::setw(2)<<e->uop->getExecLatency()<<") ";
+      
       if (e->uop->getMicroOp()->getInstruction())
       {
          std::cout<<std::hex<<e->uop->getMicroOp()->getInstruction()->getAddress()<<std::dec<<": "
@@ -1102,6 +1176,11 @@ void RobTimer::printRob()
       }
       else
          std::cout<<"(dynamic)";
+
+      if(i == vp){
+         std::cout << "                <- Visibility Point";
+      }
+      
       std::cout<<std::endl;
    }
 }

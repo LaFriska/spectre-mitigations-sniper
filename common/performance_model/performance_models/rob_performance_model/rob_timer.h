@@ -43,6 +43,13 @@ private:
          SubsecondTime addressReadyMax;
          SubsecondTime issued;
          SubsecondTime done;
+
+         // Speculative taint tracking
+         // set/get these fields directly. 
+         bool isAccess;
+         bool isOutputTainted;
+         bool areInputsTainted;
+         UInt64 yrot;
    };
    const String spectre_mitigation;
    const uint64_t dispatchWidth;
@@ -158,6 +165,10 @@ private:
    void updateVisibilityPoint();
    bool spectreVpModelInstructionPredicate(RobEntry *ent);
    bool futuristicVpModelInstructionPredicate(RobEntry *ent);
+
+   //tainting
+   void taint(RobEntry *ent);
+   bool isAccess(DynamicMicroOp *uop);
 
 public:
 
