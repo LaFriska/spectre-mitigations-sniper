@@ -5,6 +5,7 @@
 #include "rob_timer.h"
 
 #include "dynamic_micro_op.h"
+#include "inst_mode.h"
 #include "simulator.h"
 #include "tools.h"
 #include "stats.h"
@@ -63,7 +64,7 @@ RobTimer::RobTimer(
       , perf(_perf)
       , m_cpiCurrentFrontEndStall(NULL)
       , m_mlp_histogram(Sim()->getCfg()->getBoolArray("perf_model/core/rob_timer/mlp_histogram", core->getId()))
-      , vp_idx(0)
+      , vp(0)
 {
 
    registerStatsMetric("rob_timer", core->getId(), "time_skipped", &time_skipped);
@@ -712,21 +713,22 @@ void RobTimer::issueInstruction(uint64_t idx, SubsecondTime &next_event)
 }
 
 /**
-* Check whether a load is non-speculative, used in 
-* the DelayExecute setting. A visibility point is
-* defined as a point in the ROB where all older 
-* branches are resolved.
-* TODO: optimise!
+* Check whether a load is no longer speculative.
 */
 bool RobTimer::isVisible(uint64_t instIndex){
-   for(uint64_t i = 0; i < instIndex; i++){
-      RobEntry *entry = &rob.at(i);
-      DynamicMicroOp *duop = entry->uop;
-      const MicroOp *uop = duop->getMicroOp();
-      if(uop->isBranch() && entry->done > now) 
-         return false;
-   }
-   return true;
+
+   // for(uint64_t i = 0; i < instIndex; i++){
+   //    RobEntry *entry = &rob.at(i);
+   //    DynamicMicroOp *duop = entry->uop;
+   //    const MicroOp *uop = duop->getMicroOp();
+   //    if(uop->isBranch() && entry->done > now) 
+   //       return false;
+   // }
+   // return true;
+
+   if(vp == m_num_in_rob) return true; 
+   assert(vp < m_num_in_rob);
+   return instIndex < vp;
 }
 
 SubsecondTime RobTimer::doIssue()
@@ -914,6 +916,29 @@ SubsecondTime RobTimer::doCommit(uint64_t& instructionsExecuted)
       return SubsecondTime::MaxTime();
 }
 
+bool RobTimer::spectreVpModelInstructionPredicate(RobEntry *ent){
+   const DynamicMicroOp *duop = ent->uop;
+   const MicroOp *uop = duop->getMicroOp();
+   return uop->isBranch() && ent->done > now;
+}
+
+bool RobTimer::futuristicVpModelInstructionPredicate(RobEntry *ent){
+   // TODO: futuristic vp model checks for page faults, execeptions, permission errors etc. 
+   // This project does not necessarily need this predicate, but it's here in case.
+   return spectreVpModelInstructionPredicate(ent);
+}
+
+
+// Updates visibility point, assuming the current vp pointer
+// points to a valid older or equal entry in the rob as the new
+// vp.
+void RobTimer::updateVisibilityPoint(){
+   vp = 0;
+   while(vp < m_num_in_rob && !spectreVpModelInstructionPredicate(&rob.at(vp))){
+      vp++;
+   }
+}
+
 void RobTimer::execute(uint64_t& instructionsExecuted, SubsecondTime& latency)
 {
    latency = SubsecondTime::Zero();
@@ -941,6 +966,7 @@ void RobTimer::execute(uint64_t& instructionsExecuted, SubsecondTime& latency)
    // Decode stage is not modeled, assumes the decoders can keep up with (up to) dispatchWidth uops per cycle
 
    SubsecondTime next_dispatch = doDispatch(&cpiComponent);
+   updateVisibilityPoint();
    SubsecondTime next_issue    = doIssue();
    SubsecondTime next_commit   = doCommit(instructionsExecuted);
 

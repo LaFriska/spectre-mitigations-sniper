@@ -139,7 +139,7 @@ private:
    // Used for speculative taint tracking: index into the Rob in which older instructions are known to be nonspeculative. 
    // Note that many comparisons should be between the sequence numbers of instruction pointed by the VP, not by this index
    // itself.
-   UInt32 vp_idx;
+   UInt32 vp;
 
    RobEntry *findEntryBySequenceNumber(UInt64 sequenceNumber);
    SubsecondTime* findCpiComponent();
@@ -153,6 +153,11 @@ private:
    SubsecondTime doCommit(uint64_t& instructionsExecuted);
 
    void issueInstruction(uint64_t idx, SubsecondTime &next_event);
+
+   // Visibility point tracking
+   void updateVisibilityPoint();
+   bool spectreVpModelInstructionPredicate(RobEntry *ent);
+   bool futuristicVpModelInstructionPredicate(RobEntry *ent);
 
 public:
 
