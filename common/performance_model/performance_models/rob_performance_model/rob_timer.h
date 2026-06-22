@@ -5,6 +5,9 @@
 #ifndef ROBTIMER_HPP_
 #define ROBTIMER_HPP_
 
+#define ANSI_RED "\033[31m"
+#define ANSI_RESET "\033[0m"
+
 #include "interval_timer.h"
 #include "rob_contention.h"
 #include "stats.h"
@@ -151,6 +154,7 @@ private:
    RobEntry *findEntryBySequenceNumber(UInt64 sequenceNumber);
    SubsecondTime* findCpiComponent();
    void countOutstandingMemop(SubsecondTime time);
+   void printRobSTT();
    void printRob();
 
    void execute(uint64_t& instructionsExecuted, SubsecondTime& latency);

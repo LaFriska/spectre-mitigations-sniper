@@ -1037,7 +1037,7 @@ void RobTimer::execute(uint64_t& instructionsExecuted, SubsecondTime& latency)
 
    SubsecondTime next_dispatch = doDispatch(&cpiComponent);
    updateVisibilityPoint();
-   //printRob();
+   printRobSTT();
    SubsecondTime next_issue    = doIssue();
    SubsecondTime next_commit   = doCommit(instructionsExecuted);
 
@@ -1111,6 +1111,117 @@ void RobTimer::countOutstandingMemop(SubsecondTime time)
          m_outstandingLoads[h][counts[h] >= MAX_OUTSTANDING ? MAX_OUTSTANDING-1 : counts[h]] += time;
    if (total > 0)
       m_outstandingLoadsAll[total >= MAX_OUTSTANDING ? MAX_OUTSTANDING-1 : total] += time;
+}
+
+
+// printing rob with taint states for debug
+void RobTimer::printRobSTT()
+{
+   if(spectre_mitigation != "STT"){
+      printRob();
+      return;
+   }
+
+   std::cout<<"** ROB state @ "<<SubsecondTime::divideRounded(now, now.getPeriod())<<"  size("<<m_num_in_rob<<") total("<<rob.size()<<")"<<std::endl;
+   if (frontend_stalled_until > now)
+   {
+      std::cout<<"   Front-end stalled";
+      if (frontend_stalled_until != SubsecondTime::MaxTime())
+         std::cout << " until " << SubsecondTime::divideRounded(frontend_stalled_until, now.getPeriod());
+      if (in_icache_miss)
+         std::cout << ", in I-cache miss";
+      std::cout<<std::endl;
+   }
+   std::cout<<"   RS entries: "<<m_rs_entries_used<<std::endl;
+   std::cout<<"   Outstanding loads: "<<load_queue.getNumUsed(now)<<"  stores: "<<store_queue.getNumUsed(now)<<std::endl;
+   std::cout<<"   Tainted instructions are coloured red."<<std::endl;
+   for(unsigned int i = 0; i < rob.size(); ++i)
+   {
+
+      RobEntry *e = &rob.at(i);
+      DynamicMicroOp *uop = e->uop;
+
+      if(e->isOutputTainted)
+         std::cout << ANSI_RED;
+
+      std::cout<<"   ["<<std::setw(3)<<i<<"]  ";
+      
+
+      std::ostringstream state;
+      if (i >= m_num_in_rob) state<<"PREROB ";
+      else if (e->done != SubsecondTime::MaxTime()) {
+         uint64_t cycles;
+         if (e->done > now)
+            cycles = SubsecondTime::divideRounded(e->done-now, now.getPeriod());
+         else
+            cycles = 0;
+         state<<"DONE@+"<<cycles<<"  ";
+      }
+      else if (e->ready != SubsecondTime::MaxTime()) {
+         uint64_t cycles;
+         if (e->ready > now)
+            cycles = SubsecondTime::divideRounded(e->ready-now, now.getPeriod());
+         else
+            cycles = 0;
+         state<<"READY@+"<<cycles<<"  ";
+      }
+      else
+      {
+         state<<"DEPS ";
+         for(uint32_t j = 0; j < uop->getDependenciesLength(); j++)
+            state << std::dec << uop->getDependency(j) << " ";
+      }
+      std::cout<<std::left<<std::setw(20)<<state.str()<<"   ";
+      std::cout<<std::right<<std::setw(10)<<uop->getSequenceNumber()<<"  ";
+      if (uop->getMicroOp()->isLoad())
+         std::cout<<"LOAD      ";
+      else if (uop->getMicroOp()->isStore())
+         std::cout<<"STORE     ";
+      else if (uop->getMicroOp()->isBranch())
+         std::cout<<"BRANCH ("<<std::right<<std::setw(2)<<uop->getExecLatency()<<") ";
+      else
+         std::cout<<"EXEC ("<<std::right<<std::setw(2)<<uop->getExecLatency()<<") ";
+
+      // DEF <- USE relations
+
+      std::cout << "    ";
+
+      const MicroOp *mop = uop->getMicroOp();
+      for(uint32_t i = 0; i < mop->getDestinationRegistersLength(); i++){
+         if(i != 0) std::cout << ", ";
+         dl::Decoder::decoder_reg dst = mop->getDestinationRegister(i);
+         String dstName = Sim()->getDecoder()->reg_name(dst);
+         std::cout << dstName;
+      }
+
+      std::cout << " <- ";
+      for(uint32_t i = 0; i < mop->getSourceRegistersLength(); i++){
+         if(i != 0) std::cout << ", ";
+         dl::Decoder::decoder_reg src = mop->getSourceRegister(i);
+         String srcName = Sim()->getDecoder()->reg_name(src);
+         std::cout << srcName;
+      }
+
+      if(e->isOutputTainted || e->areInputsTainted){
+         std::cout << "    ";
+         if(e->isOutputTainted && e->areInputsTainted){
+            std::cout << "output tainted, input tainted";
+         }else if (e->isOutputTainted){
+            std::cout << "output tainted";
+         }else{
+            std::cout << "input tainted";
+         }
+      }
+
+      if(i == vp){
+         std::cout << "        <- Visibility Point";
+      }
+
+      if(e->isOutputTainted)
+         std::cout << ANSI_RESET;
+      
+      std::cout<<std::endl;
+   }
 }
 
 void RobTimer::printRob()
