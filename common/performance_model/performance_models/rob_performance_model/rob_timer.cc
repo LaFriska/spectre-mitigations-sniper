@@ -862,7 +862,7 @@ SubsecondTime RobTimer::doIssue()
          // std::cout << "HELLO " << blockExplicitLoads << std::endl;
          // explicit loads
          if(blockExplicitLoads && uop->getMicroOp()->isLoad() && entry->isTainted){
-            std::cout << "blocked explicit load: cycle=" << now << " seq" << uop->getSequenceNumber() << std::endl;
+            // std::cout << "blocked explicit load: cycle=" << now << " seq" << uop->getSequenceNumber() << std::endl;
             canIssue = false;
          }else{
             canIssue = true;
@@ -1057,7 +1057,7 @@ void RobTimer::execute(uint64_t& instructionsExecuted, SubsecondTime& latency)
    updateVisibilityPoint();
    if(spectre_mitigation == "STT")
       untaint();
-   printRobSTT();
+   // printRobSTT();
    SubsecondTime next_issue    = doIssue();
    SubsecondTime next_commit   = doCommit(instructionsExecuted);
 
