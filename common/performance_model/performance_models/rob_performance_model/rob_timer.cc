@@ -855,6 +855,21 @@ SubsecondTime RobTimer::doIssue()
       else if (uop->getMicroOp()->isStore() && (!head_of_queue || !store_queue.hasFreeSlot(now)))
          canIssue = false;          // store queue full
 
+      //blocking transmit instructions
+      else if(spectre_mitigation == "STT"){
+
+         bool blockExplicitLoads = Sim()->getCfg()->getBoolDefault("spectre_mitigation/stt/blockExplicitLoads", false);
+         // std::cout << "HELLO " << blockExplicitLoads << std::endl;
+         // explicit loads
+         if(blockExplicitLoads && uop->getMicroOp()->isLoad() && entry->isTainted){
+            std::cout << "blocked explicit load: cycle=" << now << " seq" << uop->getSequenceNumber() << std::endl;
+            canIssue = false;
+         }else{
+            canIssue = true;
+         }
+
+      }
+
       else
          canIssue = true;           // issue!
 
@@ -932,6 +947,7 @@ SubsecondTime RobTimer::doCommit(uint64_t& instructionsExecuted)
    while(rob.size() && (rob.front().done <= now))
    {
       RobEntry *entry = &rob.front();
+      // std::cout<<"COMMIT   "<<entry->uop->getSequenceNumber()<<std::endl;
 
       #ifdef DEBUG_PERCYCLE
          std::cout<<"COMMIT   "<<entry->uop->getMicroOp()->toShortString()<<std::endl;
@@ -1039,7 +1055,8 @@ void RobTimer::execute(uint64_t& instructionsExecuted, SubsecondTime& latency)
 
    SubsecondTime next_dispatch = doDispatch(&cpiComponent);
    updateVisibilityPoint();
-   untaint();
+   if(spectre_mitigation == "STT")
+      untaint();
    printRobSTT();
    SubsecondTime next_issue    = doIssue();
    SubsecondTime next_commit   = doCommit(instructionsExecuted);
@@ -1217,13 +1234,18 @@ void RobTimer::printRobSTT()
       else if (e->isAccess)
          stt << "ACC";
 
+      std::ostringstream yrot;
+      if(e->isTainted)
+         yrot << "yrot=" << e->yrot;
+
       std::cout << "   [" << std::right << std::setw(3) << i << "]  "
-                << std::left << std::setw(20) << state.str()
+                << std::left << std::setw(10) << state.str()
                 << std::right << std::setw(10) << uop->getSequenceNumber()
                 << "  "
-                << std::left << std::setw(12) << type.str()
+                << std::left << std::setw(18) << type.str()
                 << std::setw(32) << registers.str()
-                << std::setw(10) << stt.str()
+                << std::setw(15) << stt.str()
+                << std::setw(15) << yrot.str()
                 << Sim()->getDecoder()->inst_name(
                       mop->getInstructionOpcode());
 
