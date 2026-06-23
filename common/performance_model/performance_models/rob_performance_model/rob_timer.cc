@@ -207,8 +207,7 @@ void RobTimer::RobEntry::init(DynamicMicroOp *_uop, UInt64 sequenceNumber)
    // We'll decouple taint tracking logic from rob entry.
    yrot = 0;
    isAccess = false;
-   isOutputTainted = false; 
-   areInputsTainted = false;
+   isTainted = false;
 }
 
 void RobTimer::RobEntry::free()
@@ -292,33 +291,16 @@ void RobTimer::taint(RobEntry *ent){
       LOG_ASSERT_ERROR(prodseq < duop->getSequenceNumber(), "a producer must be older than a consumer.")
 
       RobEntry *prodEntry = findEntryBySequenceNumber(prodseq);
-      if(!prodEntry->isOutputTainted) continue;
-      
-      // we found a tainted input (producer output tainted)
-      ent->areInputsTainted = true;
-      ent->isOutputTainted = true; 
-      ent->yrot = std::max(ent->yrot, prodEntry->yrot);
+      if(prodEntry->isTainted || prodEntry->isAccess) {
+         // we found a tainted input (producer output tainted)
+         ent->isTainted = true;
+         ent->yrot = std::max(ent->yrot, prodEntry->isAccess ? prodEntry->uop->getSequenceNumber() : prodEntry->yrot);
+      }
    }
-
-   // address dependencies
-   // todo: this might be redundant
-   // for(uint32_t i = 0; i < ent->getNumAddressProducers(); i++){
-   //    UInt32 prodseq = ent->getAddressProducer(i);
-   //    LOG_ASSERT_ERROR(prodseq < duop->getSequenceNumber(), "a producer must be older than a consumer.")
-
-   //    RobEntry *prodEntry = findEntryBySequenceNumber(prodseq);
-   //    if(!prodEntry->isOutputTainted) continue;
-      
-   //    ent->areInputsTainted = true;
-   //    ent->isOutputTainted = true; 
-   //    ent->yrot = std::max(ent->yrot, prodEntry->yrot);
-   // }
 
    //Check for access instructions
    if(isAccess(ent->uop)){
       ent->isAccess = true;
-      ent->isOutputTainted = true;
-      ent->yrot = ent->uop->getSequenceNumber();
    }
 }
 
@@ -1009,6 +991,26 @@ void RobTimer::updateVisibilityPoint(){
    }
 }
 
+/*
+After updating visibility point we are going to untaint. This is done
+by looping through the ROB and untainting any instructions whose yrot
+is past the visibility point. 
+*/
+void RobTimer::untaint(){
+   for(uint32_t i = 0; i < m_num_in_rob; ++i){
+      RobEntry *ent = &rob.at(i);
+
+      if(!ent->isTainted)
+         continue;
+      
+      UInt32 vp_seq = rob.at(vp).uop->getSequenceNumber();
+      if(ent->yrot <= vp_seq){
+         ent->isTainted = false;
+         //can leave yrot undefined
+      }
+   }
+}
+
 void RobTimer::execute(uint64_t& instructionsExecuted, SubsecondTime& latency)
 {
    latency = SubsecondTime::Zero();
@@ -1037,6 +1039,7 @@ void RobTimer::execute(uint64_t& instructionsExecuted, SubsecondTime& latency)
 
    SubsecondTime next_dispatch = doDispatch(&cpiComponent);
    updateVisibilityPoint();
+   untaint();
    printRobSTT();
    SubsecondTime next_issue    = doIssue();
    SubsecondTime next_commit   = doCommit(instructionsExecuted);
@@ -1150,7 +1153,7 @@ void RobTimer::printRobSTT()
       DynamicMicroOp *uop = e->uop;
       const MicroOp *mop = uop->getMicroOp();
 
-      if (e->isOutputTainted)
+      if (e->isTainted)
          std::cout << ANSI_RED;
 
       std::ostringstream state;
@@ -1206,13 +1209,13 @@ void RobTimer::printRobSTT()
             mop->getSourceRegister(j));
       }
 
-      std::ostringstream taint;
-      if (e->isOutputTainted && e->areInputsTainted)
-         taint << "OT, IT";
-      else if (e->isOutputTainted)
-         taint << "OT";
-      else if (e->areInputsTainted)
-         taint << "IT";
+      std::ostringstream stt;
+      if (e->isTainted && e->isAccess)
+         stt << "TNT, ACC";
+      else if (e->isTainted)
+         stt << "TNT";
+      else if (e->isAccess)
+         stt << "ACC";
 
       std::cout << "   [" << std::right << std::setw(3) << i << "]  "
                 << std::left << std::setw(20) << state.str()
@@ -1220,14 +1223,14 @@ void RobTimer::printRobSTT()
                 << "  "
                 << std::left << std::setw(12) << type.str()
                 << std::setw(32) << registers.str()
-                << std::setw(10) << taint.str()
+                << std::setw(10) << stt.str()
                 << Sim()->getDecoder()->inst_name(
                       mop->getInstructionOpcode());
 
       if (i == vp)
          std::cout << "  <- Visibility Point";
 
-      if (e->isOutputTainted)
+      if (e->isTainted)
          std::cout << ANSI_RESET;
 
       std::cout << std::endl;

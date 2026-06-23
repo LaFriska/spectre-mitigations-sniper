@@ -50,8 +50,7 @@ private:
          // Speculative taint tracking
          // set/get these fields directly. 
          bool isAccess;
-         bool isOutputTainted;
-         bool areInputsTainted;
+         bool isTainted;
          UInt64 yrot;
    };
    const String spectre_mitigation;
@@ -170,8 +169,9 @@ private:
    bool spectreVpModelInstructionPredicate(RobEntry *ent);
    bool futuristicVpModelInstructionPredicate(RobEntry *ent);
 
-   //tainting
+   //tainting / untainting
    void taint(RobEntry *ent);
+   void untaint();
    bool isAccess(DynamicMicroOp *uop);
 
 public:
