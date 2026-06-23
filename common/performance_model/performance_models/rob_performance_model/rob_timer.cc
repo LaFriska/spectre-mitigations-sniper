@@ -35,7 +35,11 @@ RobTimer::RobTimer(
          int misprediction_penalty,
          int dispatch_width,
          int window_size)
+      
+      // stores spectre mitigation config variables
       : spectre_mitigation(Sim()->getCfg()->hasKey("spectre_mitigation/type") ? Sim()->getCfg()->getString("spectre_mitigation/type") : "Baseline")
+      , doPrintRob(Sim()->getCfg()->getBoolDefault("spectre_mitigation/printRob", false))
+
       , dispatchWidth(dispatch_width)
       , commitWidth(Sim()->getCfg()->getIntArray("perf_model/core/rob_timer/commit_width", core->getId()))
       , windowSize(window_size) // windowSize = ROB length = 96 for Core2
@@ -1055,9 +1059,13 @@ void RobTimer::execute(uint64_t& instructionsExecuted, SubsecondTime& latency)
 
    SubsecondTime next_dispatch = doDispatch(&cpiComponent);
    updateVisibilityPoint();
-   if(spectre_mitigation == "STT")
+
+   if(spectre_mitigation == "STT"){
       untaint();
-   // printRobSTT();
+   }
+   
+   if(doPrintRob) printRobSTT();
+
    SubsecondTime next_issue    = doIssue();
    SubsecondTime next_commit   = doCommit(instructionsExecuted);
 

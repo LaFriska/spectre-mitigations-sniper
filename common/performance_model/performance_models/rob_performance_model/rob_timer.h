@@ -54,6 +54,7 @@ private:
          UInt64 yrot;
    };
    const String spectre_mitigation;
+   const bool doPrintRob;
    const uint64_t dispatchWidth;
    const uint64_t commitWidth;
    const uint64_t windowSize;
