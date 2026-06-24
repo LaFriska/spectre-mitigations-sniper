@@ -11,6 +11,8 @@
 #include "interval_timer.h"
 #include "rob_contention.h"
 #include "stats.h"
+#include <unordered_map>
+#include <unordered_set>
 
 #include <deque>
 
@@ -63,6 +65,9 @@ private:
    const bool m_store_to_load_forwarding;
    const bool m_no_address_disambiguation;
    const bool inorder;
+
+   // std::unordered_map<std::string, int> ages;
+   std::unordered_set<UInt64> recordedAccessSeqs;
 
    Core *m_core;
 

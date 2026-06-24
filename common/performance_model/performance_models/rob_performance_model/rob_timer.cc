@@ -863,11 +863,16 @@ SubsecondTime RobTimer::doIssue()
       else if(spectre_mitigation == "STT"){
 
          bool blockExplicitLoads = Sim()->getCfg()->getBoolDefault("spectre_mitigation/stt/blockExplicitLoads", false);
-         // std::cout << "HELLO " << blockExplicitLoads << std::endl;
-         // explicit loads
          if(blockExplicitLoads && uop->getMicroOp()->isLoad() && entry->isTainted){
-            // std::cout << "blocked explicit load: cycle=" << now << " seq" << uop->getSequenceNumber() << std::endl;
+
             canIssue = false;
+
+            UInt64 yrot = entry->yrot;
+            if(!recordedAccessSeqs.contains(yrot)){
+               std::cout<< "   {yrot=" << yrot << ", " << "  0x"<<std::hex<<findEntryBySequenceNumber(yrot)->uop->getAddress().address<<std::dec<<"}";
+               recordedAccessSeqs.insert(yrot);
+            }
+            
          }else{
             canIssue = true;
          }
@@ -893,7 +898,7 @@ SubsecondTime RobTimer::doIssue()
          {
             if (m_lastAccountedMemoryCycle < now) m_lastAccountedMemoryCycle = now;
 
-            SubsecondTime done = std::max( now.getElapsedTime(), entry->done );
+            SubsecondTime done = std::max( now.getElapsedTime(), entry->done);
             // Ins will be outstanding for until it is done. By account beforehand I don't need to
             // worry about fast-forwarding simulations
             m_outstandingLongLatencyInsns += (done - now);
@@ -968,6 +973,10 @@ SubsecondTime RobTimer::doCommit(uint64_t& instructionsExecuted)
 
       if (entry->uop->isLast())
          instructionsExecuted++;
+
+      if(entry->isAccess){
+         recordedAccessSeqs.erase(entry->uop->getSequenceNumber());
+      }
 
       entry->free();
       rob.pop();
