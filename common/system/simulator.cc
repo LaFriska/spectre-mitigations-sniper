@@ -2,6 +2,8 @@
 #include "log.h"
 #include "core.h"
 #include "core_manager.h"
+#include "performance_model.h"
+#include "rob_performance_model.h"
 #include "thread_manager.h"
 #include "sync_server.h"
 #include "syscall_server.h"
@@ -27,6 +29,8 @@
 #include "instruction_tracer.h"
 #include "memory_tracker.h"
 #include "circular_log.h"
+#include <fstream>
+#include <iostream>
 
 #include <sstream>
 
@@ -201,16 +205,43 @@ void Simulator::start()
    m_running = true;
 }
 
+
 Simulator::~Simulator()
 {
+
    // Done with all the Pin stuff, allow using Config::Config again
    m_config_file_allowed = true;
 
-   // In case we're still in ROI (ROI is the full application, or someone forgot to turn it off), end ROI now
-   if (getMagicServer()->inROI())
-   {
-      // roi-end
-      getMagicServer()->setPerformance(false);
+   //TODO make this multi-threaded
+   Core *core0 = getCoreManager()->getCoreFromID(0);
+   PerformanceModel *perfmodel = core0->getPerformanceModel();
+
+   //store fsid sequence into a output file. 
+   if(Sim()->getCfg()->hasKey("spectre_mitigation/type") && Sim()->getCfg()->getString("spectre_mitigation/type") == "STT"){
+       try {
+         RobPerformanceModel& robpm = dynamic_cast<RobPerformanceModel&>(*perfmodel);
+         std::vector<UInt64> fsidSequence = robpm.getFSIDSequence();
+         String fn = Sim()->getConfig()->formatOutputFileName("fsidSequence.out");
+         std::cout << "file name: " << fn << std::endl;
+         std::ofstream file(fn.c_str());
+
+         for(uint32_t i = 0; i < fsidSequence.size(); i++){
+            file << fsidSequence[i];
+            if(i != fsidSequence.size() - 1){
+               file << ",";
+            }
+         }
+
+         file.close();
+         
+      }catch (const std::bad_cast&) {}
+
+      // In case we're still in ROI (ROI is the full application, or someone forgot to turn it off), end ROI now
+      if (getMagicServer()->inROI())
+      {
+         // roi-end
+         getMagicServer()->setPerformance(false);
+      }
    }
 
    m_stats_manager->recordStats("stop");

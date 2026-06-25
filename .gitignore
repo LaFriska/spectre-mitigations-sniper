@@ -26,6 +26,7 @@ tmp/
 
 # test output
 *.log
+fsidSequence.out
 sim.out
 sim.cfg
 sim.info

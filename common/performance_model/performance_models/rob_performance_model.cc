@@ -29,3 +29,7 @@ void RobPerformanceModel::notifyElapsedTimeUpdate()
 {
    rob_timer.synchronize(m_elapsed_time.getElapsedTime());
 }
+
+std::vector<UInt64>& RobPerformanceModel::getFSIDSequence(){
+   return rob_timer.fsidSequence;
+}

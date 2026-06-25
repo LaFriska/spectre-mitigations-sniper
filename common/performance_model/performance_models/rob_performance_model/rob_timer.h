@@ -54,9 +54,18 @@ private:
          bool isAccess;
          bool isTainted;
          UInt64 yrot;
+
+         //Finding FSL. fsid only makes sense if isAccess = true
+         // we define fsid=0 as undefined or nonexistent value
+         UInt64 fsid;
    };
    const String spectre_mitigation;
    const bool doPrintRob;
+
+   // For finding false secret Locality and other important data to optimise stt
+   std::unordered_map<UInt64, UInt64> addressToFSID;
+   UInt64 nextFSID;
+
    const uint64_t dispatchWidth;
    const uint64_t commitWidth;
    const uint64_t windowSize;
@@ -181,6 +190,9 @@ private:
    bool isAccess(DynamicMicroOp *uop);
 
 public:
+
+//public to record data in performance model
+   std::vector<UInt64> fsidSequence;
 
    RobTimer(Core *core, PerformanceModel *perf, const CoreModel *core_model, int misprediction_penalty, int dispatch_width, int window_size);
    ~RobTimer();

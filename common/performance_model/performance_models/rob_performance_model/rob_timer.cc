@@ -40,6 +40,9 @@ RobTimer::RobTimer(
       : spectre_mitigation(Sim()->getCfg()->hasKey("spectre_mitigation/type") ? Sim()->getCfg()->getString("spectre_mitigation/type") : "Baseline")
       , doPrintRob(Sim()->getCfg()->getBoolDefault("spectre_mitigation/printRob", false))
 
+      //Finding FSL
+      , nextFSID(1)
+
       , dispatchWidth(dispatch_width)
       , commitWidth(Sim()->getCfg()->getIntArray("perf_model/core/rob_timer/commit_width", core->getId()))
       , windowSize(window_size) // windowSize = ROB length = 96 for Core2
@@ -210,6 +213,7 @@ void RobTimer::RobEntry::init(DynamicMicroOp *_uop, UInt64 sequenceNumber)
 
    // We'll decouple taint tracking logic from rob entry.
    yrot = 0;
+   fsid = 0;
    isAccess = false;
    isTainted = false;
 }
@@ -286,7 +290,11 @@ STT tainting rules abstracted for sniper for analysing performance.
 */
 void RobTimer::taint(RobEntry *ent){
 
-   // typedef dl::Decoder::decoder_reg reg;
+   //evict fsid entry from the unordered map if we see a store:
+   // a store to a address changes the secret held in that address.
+   if(ent->uop->getMicroOp()->isStore() && addressToFSID.contains(ent->uop->getAddress().address)){
+      addressToFSID.erase(ent->uop->getAddress().address);
+   }
 
    // //Check for tainted input registers
    DynamicMicroOp *duop = ent->uop;
@@ -305,6 +313,16 @@ void RobTimer::taint(RobEntry *ent){
    //Check for access instructions
    if(isAccess(ent->uop)){
       ent->isAccess = true;
+
+      //fsid things
+      UInt64 addr = ent->uop->getAddress().address;
+      if(addressToFSID.contains(addr)){
+         ent->fsid = addressToFSID[addr];
+      }else{
+         ent->fsid = nextFSID;
+         addressToFSID[addr] = nextFSID;
+         nextFSID++;
+      }
    }
 }
 
@@ -869,7 +887,8 @@ SubsecondTime RobTimer::doIssue()
 
             UInt64 yrot = entry->yrot;
             if(!recordedAccessSeqs.contains(yrot)){
-               std::cout<< "   {yrot=" << yrot << ", " << "  0x"<<std::hex<<findEntryBySequenceNumber(yrot)->uop->getAddress().address<<std::dec<<"}";
+               // std::cout << findEntryBySequenceNumber(yrot)->fsid << ", ";
+               fsidSequence.push_back(findEntryBySequenceNumber(yrot)->fsid);
                recordedAccessSeqs.insert(yrot);
             }
             
