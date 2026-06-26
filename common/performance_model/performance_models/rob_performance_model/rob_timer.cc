@@ -886,7 +886,7 @@ SubsecondTime RobTimer::doIssue()
             canIssue = false;
 
             UInt64 yrot = entry->yrot;
-            if(!recordedAccessSeqs.contains(yrot)){
+            if(Sim()->getCfg()->getBoolDefault("spectre_mitigation/recordFSIDSequence", false) && !recordedAccessSeqs.contains(yrot)){
                // std::cout << findEntryBySequenceNumber(yrot)->fsid << ", ";
                fsidSequence.push_back(findEntryBySequenceNumber(yrot)->fsid);
                recordedAccessSeqs.insert(yrot);
