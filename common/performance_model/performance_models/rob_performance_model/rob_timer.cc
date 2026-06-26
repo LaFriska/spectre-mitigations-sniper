@@ -38,6 +38,8 @@ RobTimer::RobTimer(
       
       // stores spectre mitigation config variables
       : spectre_mitigation(Sim()->getCfg()->hasKey("spectre_mitigation/type") ? Sim()->getCfg()->getString("spectre_mitigation/type") : "Baseline")
+      , useFSAB(Sim()->getCfg()->getBoolDefault("spectre_mitigation/stt/useFSAB", false))
+      , fsabSize(Sim()->getCfg()->hasKey("spectre_mitigation/stt/fsabSize") ? Sim()->getCfg()->getInt("spectre_mitigation/stt/fsabSize") : 256) //defaults fsab size to 256
       , doPrintRob(Sim()->getCfg()->getBoolDefault("spectre_mitigation/printRob", false))
 
       //Finding FSL

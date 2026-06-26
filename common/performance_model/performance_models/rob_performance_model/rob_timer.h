@@ -13,7 +13,7 @@
 #include "stats.h"
 #include <unordered_map>
 #include <unordered_set>
-
+#include "fsab.hpp"
 #include <deque>
 
 class RobTimer
@@ -27,6 +27,9 @@ private:
          RobEntry* inlineDependants[MAX_INLINE_DEPENDANTS];
          std::vector<RobEntry*> *vectorDependants;
          std::vector<uint64_t> addressProducers;
+
+         //used to cache false secret addresses.
+         FSABuffer fsab;
 
       public:
          void init(DynamicMicroOp *uop, UInt64 sequenceNumber);
@@ -59,7 +62,11 @@ private:
          // we define fsid=0 as undefined or nonexistent value
          UInt64 fsid;
    };
+
+   // configs
    const String spectre_mitigation;
+   const bool useFSAB;
+   const uint64_t fsabSize;
    const bool doPrintRob;
 
    // For finding false secret Locality and other important data to optimise stt
