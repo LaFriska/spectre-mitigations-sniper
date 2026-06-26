@@ -217,7 +217,10 @@ Simulator::~Simulator()
    PerformanceModel *perfmodel = core0->getPerformanceModel();
 
    //store fsid sequence into a output file. 
-   if(Sim()->getCfg()->hasKey("spectre_mitigation/type") && Sim()->getCfg()->getString("spectre_mitigation/type") == "STT"){
+   config::Config *c = Sim()->getCfg();
+   if( c->getBoolDefault("spectre_mitigation/recordFSIDSequence", false)
+      && c->hasKey("spectre_mitigation/type") 
+      && c->getString("spectre_mitigation/type") == "STT"){
        try {
          RobPerformanceModel& robpm = dynamic_cast<RobPerformanceModel&>(*perfmodel);
          std::vector<UInt64> fsidSequence = robpm.getFSIDSequence();
