@@ -44,7 +44,8 @@ RobTimer::RobTimer(
 
       //Finding FSL
       , nextFSID(1)
-
+      , fsab(fsabSize)
+      
       , dispatchWidth(dispatch_width)
       , commitWidth(Sim()->getCfg()->getIntArray("perf_model/core/rob_timer/commit_width", core->getId()))
       , windowSize(window_size) // windowSize = ROB length = 96 for Core2
@@ -218,6 +219,9 @@ void RobTimer::RobEntry::init(DynamicMicroOp *_uop, UInt64 sequenceNumber)
    fsid = 0;
    isAccess = false;
    isTainted = false;
+
+   allowTaintedTransmitters = 0; //by default do NOT allow tainted transmitters
+   updateFSAB = NO_UPDATE_FSAB;
 }
 
 void RobTimer::RobEntry::free()
@@ -298,6 +302,11 @@ void RobTimer::taint(RobEntry *ent){
       addressToFSID.erase(ent->uop->getAddress().address);
    }
 
+   // stores always update fsab
+   if(useFSAB && ent->uop->getMicroOp()->isStore()){
+      ent->updateFSAB = UPDATE_FSAB;
+   }
+
    // //Check for tainted input registers
    DynamicMicroOp *duop = ent->uop;
    for(uint32_t i = 0; i < duop->getDependenciesLength(); i++){
@@ -311,7 +320,7 @@ void RobTimer::taint(RobEntry *ent){
          ent->yrot = std::max(ent->yrot, prodEntry->isAccess ? prodEntry->uop->getSequenceNumber() : prodEntry->yrot);
       }
    }
-
+   
    //Check for access instructions
    if(isAccess(ent->uop)){
       ent->isAccess = true;
@@ -657,6 +666,28 @@ SubsecondTime RobTimer::doDispatch(SubsecondTime **cpiComponent)
       return std::min(frontend_stalled_until, next_event);
 }
 
+/* 
+Check for store-to-load forwarding for whether we want to allow transmitters to speculatively
+execute when accessor is speculative, in actual uarch we don't need such a complex
+search, we can reuse store-to-load forwarding logic.
+
+Return nullptr if there are none
+
+NOT TO BE CONFUSED with youngest older matching store, this function does not consider 
+stores past the visibility point, as non-speculative stores would have already updated FSAB.
+*/
+RobTimer::RobEntry *RobTimer::getYoungestOlderMatchingSpeculativeStore(uint64_t idx, UInt64 addr){
+   if(idx == 0) return nullptr;
+   for(int i = idx - 1; i >= 0; i--){
+      RobEntry *e = &rob.at(i);
+      //we don't consider 
+      if((UInt32) i < vp) return nullptr;
+      if(e->uop->getMicroOp()->isStore() && e->uop->getAddress().address == addr)
+         return e;
+   }
+   return nullptr;
+}
+
 void RobTimer::issueInstruction(uint64_t idx, SubsecondTime &next_event)
 {
    RobEntry *entry = &rob[idx];
@@ -683,6 +714,15 @@ void RobTimer::issueInstruction(uint64_t idx, SubsecondTime &next_event)
 
    if (uop.getMicroOp()->isLoad())
    {
+
+      if(useFSAB){
+          //Load instructions that hit FSAB should not stall transmitters.
+         bool hit = fsab.access(uop.getAddress().address);
+         // FSAB hit and no store-to-load forwarding
+         if(hit && getYoungestOlderMatchingSpeculativeStore(idx, uop.getAddress().address) == nullptr) 
+            entry->allowTaintedTransmitters = true;
+      }
+
       load_queue.getCompletionTime(now, uop.getExecLatency() * now.getPeriod(), uop.getAddress().address);
    }
    else if (uop.getMicroOp()->isStore())
@@ -883,26 +923,36 @@ SubsecondTime RobTimer::doIssue()
       else if(spectre_mitigation == "STT"){
 
          bool blockExplicitLoads = Sim()->getCfg()->getBoolDefault("spectre_mitigation/stt/blockExplicitLoads", false);
-         if(blockExplicitLoads && uop->getMicroOp()->isLoad() && entry->isTainted){
+         if(blockExplicitLoads && uop->getMicroOp()->isLoad() && entry->isTainted && !entry->allowTaintedTransmitters){
 
             canIssue = false;
-
             UInt64 yrot = entry->yrot;
+
+            RobEntry *accessor = findEntryBySequenceNumber(yrot);
+
+            // we can assume here that fsab does not contain the accessor address,
+            // which means that we can mark accessor to update FSAB, which means
+            // now the FSAB will be updated with our accessor address iff accessor becomes
+            // visible (we know it won't get squashed.)
+            if(useFSAB){
+               accessor->updateFSAB = UPDATE_FSAB;
+            }
+
             if(Sim()->getCfg()->getBoolDefault("spectre_mitigation/recordFSIDSequence", false) && !recordedAccessSeqs.contains(yrot)){
                // std::cout << findEntryBySequenceNumber(yrot)->fsid << ", ";
-               fsidSequence.push_back(findEntryBySequenceNumber(yrot)->fsid);
+               fsidSequence.push_back(accessor->fsid);
                recordedAccessSeqs.insert(yrot);
             }
             
-         }else{
-            canIssue = true;
-         }
+         }else goto CAN_ISSUE;
 
       }
 
-      else
+      else {
+      CAN_ISSUE:
          canIssue = true;           // issue!
-
+      }
+      
 
       // canIssue already marks issue ports as in use, so do this one last
       if (canIssue && m_rob_contention && ! m_rob_contention->tryIssue(*uop))
@@ -1034,9 +1084,25 @@ bool RobTimer::futuristicVpModelInstructionPredicate(RobEntry *ent){
 // Updates visibility point, assuming the current vp pointer
 // points to a valid older or equal entry in the rob as the new
 // vp.
+
+// If using FSAB also modify fsab in program order.
 void RobTimer::updateVisibilityPoint(){
    vp = 0;
    while(vp < m_num_in_rob && !spectreVpModelInstructionPredicate(&rob.at(vp))){
+
+      if(useFSAB){
+         RobEntry *e = &rob.at(vp);
+         if(e->updateFSAB == UPDATE_FSAB){
+            const MicroOp *m = e->uop->getMicroOp();
+            if(m->isStore()){
+               fsab.invalidate(e->uop->getAddress().address);
+            }else if(m->isLoad()){
+               fsab.insert(e->uop->getAddress().address);
+            }
+            e->updateFSAB = UPDATED_FSAB;
+         }
+      }
+      
       vp++;
    }
 }
@@ -1097,6 +1163,10 @@ void RobTimer::execute(uint64_t& instructionsExecuted, SubsecondTime& latency)
    if(doPrintRob) printRobSTT();
 
    SubsecondTime next_issue    = doIssue();
+
+   if(useFSAB){
+      updateVisibilityPoint();
+   }
    SubsecondTime next_commit   = doCommit(instructionsExecuted);
 
 

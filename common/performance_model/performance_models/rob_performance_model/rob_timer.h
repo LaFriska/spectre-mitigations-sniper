@@ -8,6 +8,10 @@
 #define ANSI_RED "\033[31m"
 #define ANSI_RESET "\033[0m"
 
+#define NO_UPDATE_FSAB 0
+#define UPDATE_FSAB 1
+#define UPDATED_FSAB 2
+
 #include "interval_timer.h"
 #include "rob_contention.h"
 #include "stats.h"
@@ -27,9 +31,6 @@ private:
          RobEntry* inlineDependants[MAX_INLINE_DEPENDANTS];
          std::vector<RobEntry*> *vectorDependants;
          std::vector<uint64_t> addressProducers;
-
-         //used to cache false secret addresses.
-         FSABuffer fsab;
 
       public:
          void init(DynamicMicroOp *uop, UInt64 sequenceNumber);
@@ -55,6 +56,17 @@ private:
          // Speculative taint tracking
          // set/get these fields directly. 
          bool isAccess;
+         // FSAB optimisation allowing tainted transmitters given that this is an access instruction.
+         bool allowTaintedTransmitters; 
+         
+         /*
+         A load instruction updates FSAB at visibility point (by creating a new entry) if and only if
+         it has at least one STT-stalled transmitter on the speculative correct execution path.
+         This can be encoded as a single bit in actual uarch, but in sniper I want to use an int to also
+         encode an additional state of "already updated"
+         */
+         int updateFSAB;
+
          bool isTainted;
          UInt64 yrot;
 
@@ -72,6 +84,9 @@ private:
    // For finding false secret Locality and other important data to optimise stt
    std::unordered_map<UInt64, UInt64> addressToFSID;
    UInt64 nextFSID;
+
+   //used to cache false secret addresses.
+   FSABuffer fsab;
 
    const uint64_t dispatchWidth;
    const uint64_t commitWidth;
@@ -183,7 +198,7 @@ private:
    bool isVisible(uint64_t instIndex);
    SubsecondTime doIssue();
    SubsecondTime doCommit(uint64_t& instructionsExecuted);
-
+   RobEntry *getYoungestOlderMatchingSpeculativeStore(uint64_t idx, UInt64 addr);
    void issueInstruction(uint64_t idx, SubsecondTime &next_event);
 
    // Visibility point tracking
