@@ -12,6 +12,8 @@ public:
    ~RobPerformanceModel();
 
    std::vector<UInt64>& getFSIDSequence();
+   uint64_t getFsabHits();
+   uint64_t getFsabMisses();
 protected:
    virtual boost::tuple<uint64_t,uint64_t> simulate(const std::vector<DynamicMicroOp*>& insts);
    virtual void notifyElapsedTimeUpdate();

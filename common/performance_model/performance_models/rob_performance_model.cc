@@ -33,3 +33,11 @@ void RobPerformanceModel::notifyElapsedTimeUpdate()
 std::vector<UInt64>& RobPerformanceModel::getFSIDSequence(){
    return rob_timer.fsidSequence;
 }
+
+uint64_t RobPerformanceModel::getFsabHits(){
+   return rob_timer.fsabHits;
+}
+
+uint64_t RobPerformanceModel::getFsabMisses(){
+   return rob_timer.fsabMisses;
+}

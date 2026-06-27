@@ -30,6 +30,7 @@
 #include "memory_tracker.h"
 #include "circular_log.h"
 #include <fstream>
+#include <iomanip>
 #include <iostream>
 
 #include <sstream>
@@ -205,22 +206,20 @@ void Simulator::start()
    m_running = true;
 }
 
+void Simulator::collectFSABData(){
 
-Simulator::~Simulator()
-{
+   config::Config *c = Sim()->getCfg();
+   if(c->getString("spectre_mitigation/type") != "STT") return; //require stt
+   uint64_t numCores = Config::getSingleton()->getTotalCores();
 
-   // Done with all the Pin stuff, allow using Config::Config again
-   m_config_file_allowed = true;
+   //-- FSID --
 
    //TODO make this multi-threaded
    Core *core0 = getCoreManager()->getCoreFromID(0);
    PerformanceModel *perfmodel = core0->getPerformanceModel();
-
    //store fsid sequence into a output file. 
-   config::Config *c = Sim()->getCfg();
    if( c->getBoolDefault("spectre_mitigation/recordFSIDSequence", false)
-      && c->hasKey("spectre_mitigation/type") 
-      && c->getString("spectre_mitigation/type") == "STT"){
+      && c->hasKey("spectre_mitigation/type")){
        try {
          RobPerformanceModel& robpm = dynamic_cast<RobPerformanceModel&>(*perfmodel);
          std::vector<UInt64> fsidSequence = robpm.getFSIDSequence();
@@ -238,13 +237,40 @@ Simulator::~Simulator()
          file.close();
          
       }catch (const std::bad_cast&) {}
+   }
 
-      // In case we're still in ROI (ROI is the full application, or someone forgot to turn it off), end ROI now
-      if (getMagicServer()->inROI())
-      {
-         // roi-end
-         getMagicServer()->setPerformance(false);
+   //-- FSAB --
+   if(c->getBoolDefault("spectre_mitigation/stt/useFSAB", false)){
+      for(uint64_t i = 0; i < numCores; i++){
+         Core *core = getCoreManager()->getCoreFromID(i);
+         PerformanceModel *perfmodel = core->getPerformanceModel();
+         try {
+            RobPerformanceModel& robpm = dynamic_cast<RobPerformanceModel&>(*perfmodel);
+            uint64_t fsabHits = robpm.getFsabHits();
+            uint64_t fsabMisses = robpm.getFsabMisses();
+            std::cout << "Core " << i << " FSAB hits / misses: " << fsabHits << "/" << fsabMisses
+                     << " hit rate = " << std::fixed << std::setprecision(2)
+                     << (fsabHits + fsabMisses == 0 ? 0.0 : 100.0 * fsabHits / (fsabHits + fsabMisses))
+                     << "%" << std::endl;
+            
+         }catch (const std::bad_cast&) {}
       }
+   }
+}
+
+Simulator::~Simulator()
+{
+
+   // Done with all the Pin stuff, allow using Config::Config again
+   m_config_file_allowed = true;
+
+   collectFSABData();
+
+   // In case we're still in ROI (ROI is the full application, or someone forgot to turn it off), end ROI now
+   if (getMagicServer()->inROI())
+   {
+      // roi-end
+      getMagicServer()->setPerformance(false);
    }
 
    m_stats_manager->recordStats("stop");

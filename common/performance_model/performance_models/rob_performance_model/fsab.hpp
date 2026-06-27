@@ -11,6 +11,8 @@ false secret address buffer.
 #include <list>
 #include <fixed_types.h>
 #include <unordered_map>
+#include <iostream>
+#include <cassert>
 
 class FSABuffer {
     private:
@@ -18,11 +20,13 @@ class FSABuffer {
         std::unordered_map<UInt64, uint64_t> addressToIndex;
         std::list<uint64_t> freeIndices;
         uint64_t nextEvict;
+        // uint64_t ins;
         const uint64_t capacity;
     public:
         FSABuffer(uint64_t c)
         : cache(c)
         , nextEvict(0)
+        // , ins(0)
         , capacity(c)
         {
             for(uint64_t i = 0; i < capacity; i++)
@@ -34,6 +38,7 @@ class FSABuffer {
         * the address. Returns whether the address was held here in the first place.
         */
         bool invalidate(UInt64 address){
+            // std::cout << "invalidate" << std::endl;
             if(!addressToIndex.contains(address)) return false;
             uint64_t i = addressToIndex[address];
             addressToIndex.erase(address);
@@ -50,6 +55,7 @@ class FSABuffer {
         a hit or a miss. True means hit, false means miss.
         */
         bool access(UInt64 address){
+            // std::cout << "access" << std::endl;
             return addressToIndex.contains(address);
         }
 
@@ -57,7 +63,9 @@ class FSABuffer {
         Updates cache to contain address.
         */
         void insert(UInt64 address){
-            // assert !addressToIndex.contains(address)) ;
+            // std::cout << "insert: " << ins++ << std::endl;
+            assert(!addressToIndex.contains(address));
+            if(addressToIndex.contains(address)) return;
             if(!freeIndices.empty()){
                 uint64_t i = freeIndices.front();
                 cache[i] = address;

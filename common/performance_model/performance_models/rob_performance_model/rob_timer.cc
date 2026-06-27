@@ -77,6 +77,8 @@ RobTimer::RobTimer(
       , m_cpiCurrentFrontEndStall(NULL)
       , m_mlp_histogram(Sim()->getCfg()->getBoolArray("perf_model/core/rob_timer/mlp_histogram", core->getId()))
       , vp(0)
+      , fsabHits(0)
+      , fsabMisses(0)
 {
 
    registerStatsMetric("rob_timer", core->getId(), "time_skipped", &time_skipped);
@@ -220,7 +222,7 @@ void RobTimer::RobEntry::init(DynamicMicroOp *_uop, UInt64 sequenceNumber)
    isAccess = false;
    isTainted = false;
 
-   allowTaintedTransmitters = 0; //by default do NOT allow tainted transmitters
+   allowTaintedTransmitters = false; //by default do NOT allow tainted transmitters
    updateFSAB = NO_UPDATE_FSAB;
 }
 
@@ -923,19 +925,31 @@ SubsecondTime RobTimer::doIssue()
       else if(spectre_mitigation == "STT"){
 
          bool blockExplicitLoads = Sim()->getCfg()->getBoolDefault("spectre_mitigation/stt/blockExplicitLoads", false);
-         if(blockExplicitLoads && uop->getMicroOp()->isLoad() && entry->isTainted && !entry->allowTaintedTransmitters){
+
+         if(blockExplicitLoads && uop->getMicroOp()->isLoad() && entry->isTainted){
+
+            UInt64 yrot = entry->yrot;
+            RobEntry *accessor = findEntryBySequenceNumber(yrot);
+            assert(yrot >= rob.at(vp).uop->getSequenceNumber());
+            
+            //optimisation: FSAB hit
+            if(useFSAB && accessor->allowTaintedTransmitters){
+               fsabHits += 1;
+               goto CAN_ISSUE;
+            }
 
             canIssue = false;
-            UInt64 yrot = entry->yrot;
-
-            RobEntry *accessor = findEntryBySequenceNumber(yrot);
+            
 
             // we can assume here that fsab does not contain the accessor address,
             // which means that we can mark accessor to update FSAB, which means
             // now the FSAB will be updated with our accessor address iff accessor becomes
             // visible (we know it won't get squashed.)
-            if(useFSAB){
+            if(useFSAB && accessor->updateFSAB == NO_UPDATE_FSAB){
+               fsabMisses += 1;
                accessor->updateFSAB = UPDATE_FSAB;
+               // std::cout << "current FSAB misses: " << fsabMisses;
+               // printRobSTT();
             }
 
             if(Sim()->getCfg()->getBoolDefault("spectre_mitigation/recordFSIDSequence", false) && !recordedAccessSeqs.contains(yrot)){
@@ -949,8 +963,8 @@ SubsecondTime RobTimer::doIssue()
       }
 
       else {
-      CAN_ISSUE:
-         canIssue = true;           // issue!
+         CAN_ISSUE:
+            canIssue = true;           // issue!
       }
       
 
@@ -1164,7 +1178,7 @@ void RobTimer::execute(uint64_t& instructionsExecuted, SubsecondTime& latency)
 
    SubsecondTime next_issue    = doIssue();
 
-   if(useFSAB){
+   if(spectre_mitigation == "STT" && useFSAB){
       updateVisibilityPoint();
    }
    SubsecondTime next_commit   = doCommit(instructionsExecuted);
@@ -1346,6 +1360,8 @@ void RobTimer::printRobSTT()
       if(e->isTainted)
          yrot << "yrot=" << e->yrot;
 
+      
+
       std::cout << "   [" << std::right << std::setw(3) << i << "]  "
                 << std::left << std::setw(10) << state.str()
                 << std::right << std::setw(10) << uop->getSequenceNumber()
@@ -1353,8 +1369,13 @@ void RobTimer::printRobSTT()
                 << std::left << std::setw(18) << type.str()
                 << std::setw(32) << registers.str()
                 << std::setw(15) << stt.str()
-                << std::setw(15) << yrot.str()
-                << Sim()->getDecoder()->inst_name(
+                << std::setw(15) << yrot.str();
+      
+      if(useFSAB){
+         std::cout << std::setw(15) << e->updateFSAB;
+      }
+
+      std::cout << Sim()->getDecoder()->inst_name(
                       mop->getInstructionOpcode());
 
       if (i == vp)

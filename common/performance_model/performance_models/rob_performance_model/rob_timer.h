@@ -213,6 +213,10 @@ private:
 
 public:
 
+   //FSAB hit/miss rates
+   uint64_t fsabHits;
+   uint64_t fsabMisses;
+
 //public to record data in performance model
    std::vector<UInt64> fsidSequence;
 
