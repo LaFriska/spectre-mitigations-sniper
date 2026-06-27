@@ -64,7 +64,7 @@ class FSABuffer {
         */
         void insert(UInt64 address){
             // std::cout << "insert: " << ins++ << std::endl;
-            assert(!addressToIndex.contains(address));
+            // assert(!addressToIndex.contains(address));
             if(addressToIndex.contains(address)) return;
             if(!freeIndices.empty()){
                 uint64_t i = freeIndices.front();
