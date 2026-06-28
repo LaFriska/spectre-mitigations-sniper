@@ -3,3 +3,11 @@
 - Running sniper on finch requires SDE to emulate a different CPU than native one. Use flag `--sde-arch=tgl` to emulate tigerlake.
 - sift:
     - ./run-sniper -v --frontend=pin -d /tmp/sniper_blackscholes -- benchmarks/blackscholes/bin/blackscholes 1 benchmarks/blackscholes/in_4K.txt /tmp/output.txt
+
+iAverage CPI by setting:
+  Baseline: 0.6500
+  STTExplicitLoads+FSAB: 0.7138
+  STTExplicitLoads: 0.7650
+  DelayExecute: 1.1663
+Wrote /home/harold/Dev/snipersim/my_scripts/cpi_all.png
+

@@ -69,6 +69,9 @@ private:
 
          bool isTainted;
          UInt64 yrot;
+         //whether there's multiple accessors, FSAB optimisations do not apply to 
+         // transmitters with multiple accessors for security reasons.
+         bool multipleAccessors;
 
          //Finding FSL. fsid only makes sense if isAccess = true
          // we define fsid=0 as undefined or nonexistent value
@@ -186,6 +189,8 @@ private:
    // Note that many comparisons should be between the sequence numbers of instruction pointed by the VP, not by this index
    // itself.
    UInt32 vp;
+   uint64_t multiAccessorStallCount;
+   std::unordered_set<uint64_t> stalledTransmittersWithMultiAccessors;
 
    RobEntry *findEntryBySequenceNumber(UInt64 sequenceNumber);
    SubsecondTime* findCpiComponent();

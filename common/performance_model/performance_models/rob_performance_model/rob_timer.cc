@@ -77,6 +77,7 @@ RobTimer::RobTimer(
       , m_cpiCurrentFrontEndStall(NULL)
       , m_mlp_histogram(Sim()->getCfg()->getBoolArray("perf_model/core/rob_timer/mlp_histogram", core->getId()))
       , vp(0)
+      , multiAccessorStallCount(0)
       , fsabHits(0)
       , fsabMisses(0)
 {
@@ -221,6 +222,7 @@ void RobTimer::RobEntry::init(DynamicMicroOp *_uop, UInt64 sequenceNumber)
    fsid = 0;
    isAccess = false;
    isTainted = false;
+   multipleAccessors = false;
 
    allowTaintedTransmitters = false; //by default do NOT allow tainted transmitters
    updateFSAB = NO_UPDATE_FSAB;
@@ -317,10 +319,21 @@ void RobTimer::taint(RobEntry *ent){
 
       RobEntry *prodEntry = findEntryBySequenceNumber(prodseq);
       if(prodEntry->isTainted || prodEntry->isAccess) {
+
+         uint64_t prodYrot = prodEntry->isAccess ? prodEntry->uop->getSequenceNumber() : prodEntry->yrot;
+         
+         if(ent->isTainted && ent->yrot != prodYrot){
+            //this instruction already tainted by a different accessor
+            ent->multipleAccessors = true;
+         }
+
          // we found a tainted input (producer output tainted)
          ent->isTainted = true;
-         ent->yrot = std::max(ent->yrot, prodEntry->isAccess ? prodEntry->uop->getSequenceNumber() : prodEntry->yrot);
+         ent->yrot = std::max(ent->yrot, prodYrot);
       }
+
+      if(useFSAB && ent->multipleAccessors)
+         LOG_ASSERT_ERROR(duop->getDependenciesLength() > 1, "Instructions that depend on less than one producers should not be marked as having multiple accessors.")
    }
    
    //Check for access instructions
@@ -934,8 +947,17 @@ SubsecondTime RobTimer::doIssue()
             
             //optimisation: FSAB hit
             if(useFSAB && accessor->allowTaintedTransmitters){
-               fsabHits += 1;
-               goto CAN_ISSUE;
+               
+               //only do if doesn't have multiple accessors through
+               if(!entry->multipleAccessors){
+                  fsabHits += 1;
+                  goto CAN_ISSUE;
+               }else if(!stalledTransmittersWithMultiAccessors.contains(entry->uop->getSequenceNumber())){
+                  multiAccessorStallCount += 1;
+                  // std::cout << "Transmitter stalled due to multiple accessors " << multiAccessorStallCount << " seq: " << uop->getSequenceNumber() << std::endl;
+                  stalledTransmittersWithMultiAccessors.insert(entry->uop->getSequenceNumber()); //just for book keeping
+               }
+               
             }
 
             canIssue = false;
@@ -1059,9 +1081,9 @@ SubsecondTime RobTimer::doCommit(uint64_t& instructionsExecuted)
       if (entry->uop->isLast())
          instructionsExecuted++;
 
-      if(entry->isAccess){
-         recordedAccessSeqs.erase(entry->uop->getSequenceNumber());
-      }
+   
+      recordedAccessSeqs.erase(entry->uop->getSequenceNumber());
+      stalledTransmittersWithMultiAccessors.erase(entry->uop->getSequenceNumber());
 
       entry->free();
       rob.pop();
