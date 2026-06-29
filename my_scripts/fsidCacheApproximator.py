@@ -102,8 +102,7 @@ def simulateRoundRobin(sz, fsidSequence, bestHitRate, fsidSize):
     return hitRate
 
 
-def main():
-    path = "./fsidSequence.out" if len(argv) <= 1 else argv[1] + "/fsidSequence.out"
+def simall(path):
     fsidSequence = read_fsids(path)
     fsidSize = len(fsidSequence)
     coldMisses = getColdMisses(fsidSequence)
@@ -114,6 +113,7 @@ def main():
     print(f"Best theoretical cache hit rate: {bestHitRate:.2f}%")
 
     sizes = [1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 2048, 4096, 8192, 16384, 32768]
+    roundRobinHitRates = []
     diffs = []
 
     print("\n-- Cache Simulation --\n")
@@ -121,6 +121,7 @@ def main():
         print(f"Setting cache size to {sz}:")
         hrLRU = simulateLRU(sz, fsidSequence, bestHitRate, fsidSize)
         hrRR = simulateRoundRobin(sz, fsidSequence, bestHitRate, fsidSize)
+        roundRobinHitRates.append(hrRR)
         diff = hrLRU - hrRR 
         print(f"Difference in LRU and RR hit rates: {diff:.2f}%")
         diffs.append(diff)
@@ -128,8 +129,15 @@ def main():
 
     meanDiff = np.mean(diffs)
     print(f"Average difference in LRU and RR hit rates: {meanDiff:.2f}")
+    
+    # returns the theoretical maximum and round robin hit rates.
+    return bestHitRate, roundRobinHitRates 
 
+    
 
+def main():
+    path = "./fsidSequence.out" if len(argv) <= 1 else argv[1] + "/fsidSequence.out"
+    simall(path)
     # simulate(128, fsidSequence)
 
 if __name__ == "__main__":

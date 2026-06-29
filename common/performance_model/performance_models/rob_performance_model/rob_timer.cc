@@ -944,6 +944,13 @@ SubsecondTime RobTimer::doIssue()
             UInt64 yrot = entry->yrot;
             RobEntry *accessor = findEntryBySequenceNumber(yrot);
             assert(yrot >= rob.at(vp).uop->getSequenceNumber());
+
+            if(Sim()->getCfg()->getBoolDefault("spectre_mitigation/recordFSIDSequence", false) && !recordedAccessSeqs.contains(yrot)){
+               // std::cout << findEntryBySequenceNumber(yrot)->fsid << ", ";
+               fsidSequence.push_back(accessor->fsid);
+               recordedAccessSeqs.insert(yrot);
+            }
+            
             
             //optimisation: FSAB hit
             if(useFSAB && accessor->allowTaintedTransmitters){
@@ -973,13 +980,6 @@ SubsecondTime RobTimer::doIssue()
                // std::cout << "current FSAB misses: " << fsabMisses;
                // printRobSTT();
             }
-
-            if(Sim()->getCfg()->getBoolDefault("spectre_mitigation/recordFSIDSequence", false) && !recordedAccessSeqs.contains(yrot)){
-               // std::cout << findEntryBySequenceNumber(yrot)->fsid << ", ";
-               fsidSequence.push_back(accessor->fsid);
-               recordedAccessSeqs.insert(yrot);
-            }
-            
          }else goto CAN_ISSUE;
 
       }

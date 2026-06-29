@@ -9,5 +9,11 @@ iAverage CPI by setting:
   STTExplicitLoads+FSAB: 0.7138
   STTExplicitLoads: 0.7650
   DelayExecute: 1.1663
+
+Degradations:
+fsab: 9.8%
+stt: 17.7%
+delay: 79.4%
+
 Wrote /home/harold/Dev/snipersim/my_scripts/cpi_all.png
 
