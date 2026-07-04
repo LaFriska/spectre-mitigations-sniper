@@ -88,12 +88,13 @@ def calculate_ipc_deltas(benchmarks):
             mitigation_ipc = read_ipc(mitigation_path)
             ipc_delta = baseline_ipc - mitigation_ipc
 
-            deltas[mode].append(ipc_delta)
+            deltas[mode].append(ipc_delta * 100) #percentage
 
     return deltas
 
 
 def plot_ipc_deltas(benchmarks, deltas):
+
     colors = {
         "DelayExecute": "#4C78A8",
         "STTExplicitLoads": "#F58518",
@@ -126,9 +127,9 @@ def plot_ipc_deltas(benchmarks, deltas):
     ax.set_xticks(x_positions)
     ax.set_xticklabels(benchmarks, rotation=30, ha="right")
 
-    ax.set_ylabel("Precise IPC delta vs Baseline")
+    ax.set_ylabel("CPI overhead compared to baseline (%)")
     ax.set_xlabel("Benchmark")
-    ax.set_title("GAPBS IPC Overhead Relative to Baseline")
+    ax.set_title("GAPBS CPI Overhead Relative to Baseline")
 
     ax.legend(frameon=False)
     ax.grid(axis="y", linestyle="--", linewidth=0.6, alpha=0.35)

@@ -6,7 +6,7 @@ import matplotlib.pyplot as plt
 
 SETTINGS_TO_PLOT = [
     "Baseline",
-    # "STTExplicitLoads+FSAB",
+    "STTExplicitLoads+FSAB",
     "STTExplicitLoads",
     "DelayExecute",
 ]
