@@ -1,9 +1,9 @@
-UBUNTU_VERSION?=22.04
+UBUNTU_VERSION?=18.04
 DOCKER_IMAGE?=ubuntu:$(UBUNTU_VERSION)-sniper-$(USER)
 DOCKER_FILE?=Dockerfile-ubuntu-$(UBUNTU_VERSION)
 DOCKER_FILES=$(wildcard Dockerfile*)
 # For use with --no-cache, etc.
-DOCKER_BUILD_OPT?=
+DOCKER_BUILD_OPT?=--no-cache
 # Reconstruct the timezone for tzdata
 TZFULL=$(subst /, ,$(shell readlink /etc/localtime))
 TZ=$(word $(shell expr $(words $(TZFULL)) - 1 ),$(TZFULL))/$(word $(words $(TZFULL)),$(TZFULL))
@@ -23,13 +23,5 @@ run-root:
 
 run:
 	docker run --rm -it -v "${HOME}:${HOME}" --user $(shell id -u):$(shell id -g) -w "${PWD}" $(DOCKER_IMAGE)
-# 	docker run --rm -it \
-# 		--cap-add=SYS_PTRACE \
-# 		--security-opt seccomp=unconfined \
-# 		--ipc=host \
-# 		--ulimit stack=-1:-1 \
-# 		-v "${HOME}:${HOME}" \
-# 		-w "${PWD}" \
-# 		$(DOCKER_IMAGE)
 
 .PHONY: all build-all run-root run

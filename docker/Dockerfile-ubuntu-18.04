@@ -1,4 +1,6 @@
-# Not going to fix, make sure python is at least python3.8
+# Dockerfile needed to run multi-threaded benchmarks,
+# since openMP fails on newer (native) versions of ubuntu.
+
 FROM ubuntu:18.04
 
 ENV DEBIAN_FRONTEND=noninteractive
@@ -97,25 +99,9 @@ RUN apt-get update && apt-get install -y \
  && rm -rf /var/lib/apt/lists/*
 
 RUN apt-get update && apt-get install -y \
-   clang libomp-dev \
- && rm -rf /var/lib/apt/lists/*
-
-RUN apt-get update && apt-get install -y \
-    strace \
-&& rm -rf /var/lib/apt/lists/*
-
-RUN apt-get update && apt-get install -y \
-    libgomp1 \
-    libomp-dev \
-    numactl \
-    libnuma1 \
-    libnuma-dev \
-    wget \
- && rm -rf /var/lib/apt/lists/*
-
-RUN apt-get update && apt-get install -y \
-    openmpi-bin \
-    libopenmpi-dev \
     openmpi-bin \
     libopenmpi-dev \
  && rm -rf /var/lib/apt/lists/*
+
+ RUN useradd -m sniperuser
+ USER sniperuser

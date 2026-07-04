@@ -12,3 +12,4 @@ export OMP_THREAD_LIMIT=16
 #./run-sniper -n 2 --frontend=pin -c gainestown -c rob -c NoSpecLoad -- ./omp_test
 #./run-sniper --frontend=pin -c gainestown -c rob -c STTExplicitLoads -- /bin/ls
 #gcc omp_test.c -fopenmp -static -L./lib -o omp_test -lm
+# ./bgapbs bfs 4 test 4 STTExplicitLoads+FSAB
