@@ -1,5 +1,8 @@
 #!/bin/sh
 
+# This is my script to run a single gapbs benchmark, while collecting the necessary
+# data and store it in gapbs_results directory. 
+
 if [ -z $4 ]; then
     echo "usage: ./run-benchmark <kernel> <size> <result_name> <num_threads> <spectre_mitigation> ?<additional_sniper_flags>"
     exit
@@ -20,7 +23,7 @@ shift 5
 echo "number of threads: $num_threads"
 export OMP_NUM_THREADS=$num_threads
 #export OMP_THREAD_LIMIT=$num_threads
-command="./run-sniper -n $num_threads --frontend=pin -c gainestown -c rob -c $spectre_mitigation -d $result_dir $@ -- ./gapbs/$kernel -u $size -n 8"
+command="./run-sniper -n $num_threads --frontend=pin -c gainestown -c rob -c $spectre_mitigation -d $result_dir $@ -- ./gapbs/$kernel -u $size -n 2"
 echo $command
 $command
 
@@ -29,4 +32,8 @@ cpistat_name=$result_name-cpistat.txt
 cpicomm="./tools/cpistack.py -d $result_dir --cpi -o $result_dir/$image_name"
 echo $cpicomm
 $cpicomm > $result_dir/$cpistat_name
-#mv $image_name $result_dir
+
+# generate mlp stacks
+mlpcomm="./tools/mlpstack.py -d $result_dir -c cpi"
+echo $mlpcomm
+$mlpcomm
