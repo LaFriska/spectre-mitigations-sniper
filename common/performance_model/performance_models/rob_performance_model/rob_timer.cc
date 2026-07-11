@@ -168,6 +168,10 @@ RobTimer::RobTimer(
       registerStatsMetric("rob_timer", core->getId(), name, &(m_producerInsDistance[i]));
    }
 
+   // Register FSAB related stats
+   registerStatsMetric("rob_timer", core->getId(), "fsabHits", &fsabHits);
+   registerStatsMetric("rob_timer", core->getId(), "fsabMisses", &fsabMisses);
+
    if (m_mlp_histogram)
    {
       m_outstandingLoads.resize(HitWhere::NUM_HITWHERES);

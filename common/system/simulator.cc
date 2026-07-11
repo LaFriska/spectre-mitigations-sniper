@@ -238,47 +238,6 @@ void Simulator::collectFSABData(){
          
       }catch (const std::bad_cast&) {}
    }
-
-   //-- FSAB --
-   if(c->getBoolDefault("spectre_mitigation/stt/useFSAB", false)){
-      
-      // for(uint64_t i = 0; i < numCores; i++){
-      //    Core *core = getCoreManager()->getCoreFromID(i);
-      //    PerformanceModel *perfmodel = core->getPerformanceModel();
-      //    try {
-      //       RobPerformanceModel& robpm = dynamic_cast<RobPerformanceModel&>(*perfmodel);
-      //       uint64_t fsabHits = robpm.getFsabHits();
-      //       uint64_t fsabMisses = robpm.getFsabMisses();
-      //       std::cout << "Core " << i << " FSAB hits / misses: " << fsabHits << "/" << fsabMisses
-      //                << " hit rate = " << std::fixed << std::setprecision(2)
-      //                << (fsabHits + fsabMisses == 0 ? 0.0 : 100.0 * fsabHits / (fsabHits + fsabMisses))
-      //                << "%" << std::endl;
-            
-      //    }catch (const std::bad_cast&) {}
-      // }
-
-      String fn = Sim()->getConfig()->formatOutputFileName("fsabHitRates.out");
-      //record FSAB hits, miss and hit rates for each core as a CSV file with file name fn.
-      std::ofstream fsabOut(fn.c_str());
-      fsabOut << "core,fsab_hits,fsab_misses,hit_rate\n";
-
-      for(uint64_t i = 0; i < numCores; i++){
-         Core *core = getCoreManager()->getCoreFromID(i);
-         PerformanceModel *perfmodel = core->getPerformanceModel();
-         try {
-            RobPerformanceModel& robpm = dynamic_cast<RobPerformanceModel&>(*perfmodel);
-            uint64_t fsabHits = robpm.getFsabHits();
-            uint64_t fsabMisses = robpm.getFsabMisses();
-            double hitRate = fsabHits + fsabMisses == 0 ? 0.0 : 100.0 * fsabHits / (fsabHits + fsabMisses);
-
-            fsabOut << i << ","
-                  << fsabHits << ","
-                  << fsabMisses << ","
-                  << std::fixed << std::setprecision(2) << hitRate
-                  << "\n";
-         }catch (const std::bad_cast&) {}
-      }
-   }
 }
 
 Simulator::~Simulator()
