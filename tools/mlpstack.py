@@ -429,24 +429,31 @@ def graph_wim(data, cpistack, mlpstack, title="MLP Stack", show=True, legend=Tru
   # - width = DP-bound and ST-bound MLPs
   # - heights = "rs-full" component of CPI stack
   # - bottom = mem-total component of CPI stack (everything exposed below this bar is memory components)
-  if "DP_BOUND" in mlpstack["total"]["numerical"].keys():
+
+  # Note: a patch has been made to this section. The original implementation incorrectly overlays
+  # DP_BOUND with ST_BOUND box. This contradicts to the paper's claim that the two sections width represent
+  # their MLPs repectively. 
+  bound_offset = 0
+  if "ST_BOUND" in mlpstack["total"]["numerical"].keys():
+    bound_offset = mlpstack["total"]["numerical"]["ST_BOUND"]["core-0"]
     plt.bar(x=0, 
+            height=cpistack.get_data(cpiFormat)[0]["rs_full"], 
+            width=bound_offset, 
+            bottom=bottom, 
+            label="st-bound", 
+            align='edge', 
+            color=colors[i+3],
+            edgecolor="black")
+    
+
+  if "DP_BOUND" in mlpstack["total"]["numerical"].keys():
+    plt.bar(x=bound_offset, 
             height=cpistack.get_data(cpiFormat)[0]["rs_full"], 
             width=mlpstack["total"]["numerical"]["DP_BOUND"]["core-0"], 
             bottom=bottom, 
             label="dp-bound", 
             align='edge', 
             color=colors[i+2],
-            edgecolor="black")
-
-  if "ST_BOUND" in mlpstack["total"]["numerical"].keys():
-    plt.bar(x=0, 
-            height=cpistack.get_data(cpiFormat)[0]["rs_full"], 
-            width=mlpstack["total"]["numerical"]["ST_BOUND"]["core-0"], 
-            bottom=bottom, 
-            label="st-bound", 
-            align='edge', 
-            color=colors[i+3],
             edgecolor="black")
   
   plt.xlabel("Parallelism")

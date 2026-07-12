@@ -1297,7 +1297,7 @@ void RobTimer::execute(uint64_t& instructionsExecuted, SubsecondTime& latency)
 }
 
 /*
-* Bulk MLP computation derived from here: https://github.com/Tridecatrix/mlp-stacks-sniper
+* Instantaneous MLP computation. Original source: https://github.com/Tridecatrix/mlp-stacks-sniper
 */
 void RobTimer::countOutstandingMemop(SubsecondTime time)
 {
@@ -1322,14 +1322,11 @@ void RobTimer::countOutstandingMemop(SubsecondTime time)
                
                ++total;
             }
+         // In MLP stack, st-bound parallelism hides dp-bound parallelism
          } else if (now >= e->dispatched && now < e->ready) {
-            // LOG_PRINT("count load dispatched not ready");
             ++counts[MLPMemoryLevels::DEPENDENCY_BOUND];
-            // note: DO NOT increment total since these are hypothetical loads and should not add to timeAtLeastOneAccessOutstandingAll
          } else if (now >= e->ready && now < e->issued) {
-            // LOG_PRINT("count load ready not issued");
             ++counts[MLPMemoryLevels::STRUCTURAL_BOUND];
-            // note: DO NOT increment total since these are hypothetical loads and should not add to timeAtLeastOneAccessOutstandingAll
          }
       }
    }
