@@ -1,5 +1,5 @@
 /*
-* Courtesy to Adnan Hasnat, Wim Heirman and Shoaib Akram. (2024). This file is directly incorporated
+* Courtesy to Adnan Hasnat, Wim Heirman and Shoaib Akram. (2024). This file is forked
 * from their original open-sourced MLP stack implementation found here: https://github.com/Tridecatrix/mlp-stacks-sniper.
 */
 #ifndef __MLP_MEMLEVELS
@@ -16,6 +16,7 @@ class MLPMemoryLevels {
     enum memlevel_t {
         ENUM_START, 
         DEPENDENCY_BOUND, // pre-L1 level counting hypothetical MLP from loads unable to issue due to dependencies
+        SPECTRE_BOUND, // pre-L1 level counting hypothetical MLP from loads unable to issue due to spectre mitigations (DelayExecute, NoSpecLoad, variations of STT)
         STRUCTURAL_BOUND, // pre-L1 level counting hypothetical MLP from loads unable to issue due to structural hazards
         L1,
         L2,

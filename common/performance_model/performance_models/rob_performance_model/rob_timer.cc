@@ -1,6 +1,6 @@
 ﻿/*This file is covered under the Interval Academic License, see LICENCE.academic
 *
-* Courtesy to Adnan Hasnat, Wim Heirman and Shoaib Akram. (2024). This file incorporates
+* Courtesy to Adnan Hasnat, Wim Heirman and Shoaib Akram. (2024). This file merges
 * their original open-sourced MLP stack implementation found here: https://github.com/Tridecatrix/mlp-stacks-sniper.
 */
 
@@ -46,8 +46,6 @@ RobTimer::RobTimer(
       , useFSAB(Sim()->getCfg()->getBoolDefault("spectre_mitigation/stt/useFSAB", false))
       , fsabSize(Sim()->getCfg()->hasKey("spectre_mitigation/stt/fsabSize") ? Sim()->getCfg()->getInt("spectre_mitigation/stt/fsabSize") : 256) //defaults fsab size to 256
       , doPrintRob(Sim()->getCfg()->getBoolDefault("spectre_mitigation/printRob", false))
-
-      //Finding FSL
       , nextFSID(1)
       , fsab(fsabSize)
       
@@ -257,6 +255,8 @@ void RobTimer::RobEntry::init(DynamicMicroOp *_uop, UInt64 sequenceNumber)
 
    allowTaintedTransmitters = false; //by default do NOT allow tainted transmitters
    updateFSAB = NO_UPDATE_FSAB;
+
+   cantIssueBecauseOfSpectre = false; // by default an issue can't issue not because of spectre
 }
 
 void RobTimer::RobEntry::free()
@@ -878,16 +878,6 @@ void RobTimer::issueInstruction(uint64_t idx, SubsecondTime &next_event)
 * Check whether a load is no longer speculative.
 */
 bool RobTimer::isVisible(uint64_t instIndex){
-
-   // for(uint64_t i = 0; i < instIndex; i++){
-   //    RobEntry *entry = &rob.at(i);
-   //    DynamicMicroOp *duop = entry->uop;
-   //    const MicroOp *uop = duop->getMicroOp();
-   //    if(uop->isBranch() && entry->done > now) 
-   //       return false;
-   // }
-   // return true;
-
    if(vp == m_num_in_rob) return true; 
    assert(vp < m_num_in_rob);
    return instIndex < vp;
@@ -906,7 +896,7 @@ SubsecondTime RobTimer::doIssue()
    {
       RobEntry *entry = &rob.at(i);
       DynamicMicroOp *uop = entry->uop;
-
+      entry->cantIssueBecauseOfSpectre = false;
 
       if (entry->done != SubsecondTime::MaxTime())
       {
@@ -948,14 +938,6 @@ SubsecondTime RobTimer::doIssue()
       else if (!m_rob_contention && num_issued == dispatchWidth)
          canIssue = false;          // no issue contention: issue width == dispatch width
 
-      // Disable loads from executing unless it is at the head of ROB.
-      else if (spectre_mitigation == "NoSpecLoad" && uop->getMicroOp()->isLoad() && !head_of_queue)
-         canIssue = false; 
-      
-      // Disable loads from executing unless it is visible. (DelayExecute)
-      else if (spectre_mitigation == "DelayExecute" && uop->getMicroOp()->isLoad() && !isVisible(i))
-         canIssue = false;
-
       else if (uop->getMicroOp()->isLoad() && !load_queue.hasFreeSlot(now))
          canIssue = false;          // load queue full
 
@@ -965,7 +947,23 @@ SubsecondTime RobTimer::doIssue()
       else if (uop->getMicroOp()->isStore() && (!head_of_queue || !store_queue.hasFreeSlot(now)))
          canIssue = false;          // store queue full
 
-      //blocking transmit instructions
+      // Disable loads from executing unless it is at the head of ROB.
+      else if (spectre_mitigation == "NoSpecLoad" && uop->getMicroOp()->isLoad() && !head_of_queue){
+         canIssue = false;
+         entry->cantIssueBecauseOfSpectre = true;
+      }
+      
+      // Disable loads from executing unless it is visible. (DelayExecute)
+      else if (spectre_mitigation == "DelayExecute" && uop->getMicroOp()->isLoad() && !isVisible(i)){
+         canIssue = false;
+         entry->cantIssueBecauseOfSpectre = true;
+      }
+
+      /*
+      * This section implements STT's transmit instruction blocker, along with my FSAB optimisation.
+      * In theory all performance degradation of STT should come from this part, as the baseline 
+      * CPU skips this block and issues regardlessly. 
+      */
       else if(spectre_mitigation == "STT"){
 
          bool blockExplicitLoads = Sim()->getCfg()->getBoolDefault("spectre_mitigation/stt/blockExplicitLoads", false);
@@ -974,14 +972,12 @@ SubsecondTime RobTimer::doIssue()
 
             UInt64 yrot = entry->yrot;
             RobEntry *accessor = findEntryBySequenceNumber(yrot);
-            assert(yrot >= rob.at(vp).uop->getSequenceNumber());
+            LOG_ASSERT_ERROR(yrot >= rob.at(vp).uop->getSequenceNumber(), "If a transmitter is tainted, accessor must be younger than VP, which implies accessor is speculative.");
 
             if(Sim()->getCfg()->getBoolDefault("spectre_mitigation/recordFSIDSequence", false) && !recordedAccessSeqs.contains(yrot)){
-               // std::cout << findEntryBySequenceNumber(yrot)->fsid << ", ";
                fsidSequence.push_back(accessor->fsid);
                recordedAccessSeqs.insert(yrot);
             }
-            
             
             //optimisation: FSAB hit
             if(useFSAB && accessor->allowTaintedTransmitters){
@@ -992,27 +988,22 @@ SubsecondTime RobTimer::doIssue()
                   goto CAN_ISSUE;
                }else if(!stalledTransmittersWithMultiAccessors.contains(entry->uop->getSequenceNumber())){
                   multiAccessorStallCount += 1;
-                  // std::cout << "Transmitter stalled due to multiple accessors " << multiAccessorStallCount << " seq: " << uop->getSequenceNumber() << std::endl;
                   stalledTransmittersWithMultiAccessors.insert(entry->uop->getSequenceNumber()); //just for book keeping
                }
                
             }
 
             canIssue = false;
+            entry->cantIssueBecauseOfSpectre = true;
             
-
-            // we can assume here that fsab does not contain the accessor address,
-            // which means that we can mark accessor to update FSAB, which means
-            // now the FSAB will be updated with our accessor address iff accessor becomes
-            // visible (we know it won't get squashed.)
+            // Mark access instruction with the updateFSAB flag, which
+            // means when it becomes visible, it updates the FSAB.
             if(useFSAB && accessor->updateFSAB == NO_UPDATE_FSAB){
                fsabMisses += 1;
                accessor->updateFSAB = UPDATE_FSAB;
-               // std::cout << "current FSAB misses: " << fsabMisses;
-               // printRobSTT();
             }
-         }else goto CAN_ISSUE;
 
+         }else goto CAN_ISSUE;
       }
 
       else {
@@ -1022,8 +1013,10 @@ SubsecondTime RobTimer::doIssue()
       
 
       // canIssue already marks issue ports as in use, so do this one last
-      if (canIssue && m_rob_contention && ! m_rob_contention->tryIssue(*uop))
+      if (canIssue && m_rob_contention && ! m_rob_contention->tryIssue(*uop)){
          canIssue = false;          // blocked by structural hazard
+         entry->cantIssueBecauseOfSpectre = false; //blocked loads due to spectre couldn't have issued anyway
+      }
 
 
       if (canIssue)
@@ -1135,24 +1128,33 @@ SubsecondTime RobTimer::doCommit(uint64_t& instructionsExecuted)
       return SubsecondTime::MaxTime();
 }
 
+/*
+* Predicate that tells whether an instruction is visible under the spectre
+* security model. 
+*/
 bool RobTimer::spectreVpModelInstructionPredicate(RobEntry *ent){
    const DynamicMicroOp *duop = ent->uop;
    const MicroOp *uop = duop->getMicroOp();
    return uop->isBranch() && ent->done > now;
 }
 
+/*
+* TODO (out of this project's coverage): Predicate that tells whether an instruction is visible under the spectre
+* futuristic model. Need to consider anything that causes pipeline flushes, such as exceptions, not only control
+* flow instructions.
+*/
 bool RobTimer::futuristicVpModelInstructionPredicate(RobEntry *ent){
-   // TODO: futuristic vp model checks for page faults, execeptions, permission errors etc. 
-   // This project does not necessarily need this predicate, but it's here in case.
    return spectreVpModelInstructionPredicate(ent);
 }
 
 
-// Updates visibility point, assuming the current vp pointer
-// points to a valid older or equal entry in the rob as the new
-// vp.
 
-// If using FSAB also modify fsab in program order.
+
+/*
+* Updates visibility point, assuming the current vp pointer
+* points to a valid older or equal entry in the rob as the new
+* vp. If using FSAB also modify fsab in program order.
+*/
 void RobTimer::updateVisibilityPoint(){
    vp = 0;
    while(vp < m_num_in_rob && !spectreVpModelInstructionPredicate(&rob.at(vp))){
@@ -1322,11 +1324,14 @@ void RobTimer::countOutstandingMemop(SubsecondTime time)
                
                ++total;
             }
-         // In MLP stack, st-bound parallelism hides dp-bound parallelism
          } else if (now >= e->dispatched && now < e->ready) {
             ++counts[MLPMemoryLevels::DEPENDENCY_BOUND];
          } else if (now >= e->ready && now < e->issued) {
-            ++counts[MLPMemoryLevels::STRUCTURAL_BOUND];
+            //here we count additional spectre speculative mlp
+            if(e->cantIssueBecauseOfSpectre)
+               ++counts[MLPMemoryLevels::SPECTRE_BOUND];
+            else
+               ++counts[MLPMemoryLevels::STRUCTURAL_BOUND];
          }
       }
    }

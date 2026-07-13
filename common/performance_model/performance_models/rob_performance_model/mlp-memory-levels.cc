@@ -1,5 +1,5 @@
 /*
-* Courtesy to Adnan Hasnat, Wim Heirman and Shoaib Akram. (2024). This file is directly incorporated
+* Courtesy to Adnan Hasnat, Wim Heirman and Shoaib Akram. (2024). This file is forked
 * from their original open-sourced MLP stack implementation found here: https://github.com/Tridecatrix/mlp-stacks-sniper.
 */
 #include "mlp-memory-levels.h"
@@ -11,6 +11,7 @@ const char * MemLevelString(MLPMemoryLevels::memlevel_t memlevel) {
 
     switch (memlevel) {
         case MLPMemoryLevels::DEPENDENCY_BOUND:    return "DP_BOUND";
+        case MLPMemoryLevels::SPECTRE_BOUND:       return "SPECTRE_BOUND";
         case MLPMemoryLevels::STRUCTURAL_BOUND:    return "ST_BOUND";
         case MLPMemoryLevels::L1:                  return "L1";
         case MLPMemoryLevels::L2:                  return "L2";

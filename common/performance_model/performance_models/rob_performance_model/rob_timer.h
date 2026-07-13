@@ -80,6 +80,8 @@ private:
          //Finding FSL. fsid only makes sense if isAccess = true
          // we define fsid=0 as undefined or nonexistent value
          UInt64 fsid;
+         // set if and only if the instruction cannot issue *solely* because of spectre mitigations,
+         bool cantIssueBecauseOfSpectre;
    };
 
    // configs

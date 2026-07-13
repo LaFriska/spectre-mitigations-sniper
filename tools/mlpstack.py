@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
 
+"""
+Courtesy to Adnan Hasnat, Wim Heirman and Shoaib Akram. (2024). This file incorporates
+their original open-sourced MLP stack implementation found here: https://github.com/Tridecatrix/mlp-stacks-sniper.
+Modifications have been made to this file for my project.
+"""
+
 import os, sys, re, collections, gnuplot, getopt
 import numpy as np
 import pandas as pd
@@ -88,7 +94,7 @@ def calc_memlevels(config, results):
     print("NOTE: This run does not include DP bound and ST bound bars. Proceeding without them.")
     memlevels = ["L1", "L2"]
   else:
-    memlevels = ["DP_BOUND", "ST_BOUND", "L1", "L2"]
+    memlevels = ["DP_BOUND", "SPECTRE_BOUND", "ST_BOUND", "L1", "L2"]
   
   if (int(config["perf_model/cache/levels"]) >= 3): 
     memlevels.append("L3")
@@ -101,9 +107,9 @@ def calc_memlevels(config, results):
   memlevels.append("DRAM")
   return memlevels
 
-# helper: filters out DP_BOUND and ST_BOUND from memlevels returned by calc_memlevels
+# helper: filters out DP_BOUND, ST_BOUND and SPECTRE_BOUND from memlevels returned by calc_memlevels
 def real_memlevels(memlevels):
-  return filter(lambda x: x != "DP_BOUND" and x != "ST_BOUND", memlevels) 
+  return filter(lambda x: x != "DP_BOUND" and x != "ST_BOUND" and x != "SPECTRE_BOUND", memlevels) 
 
 # helper: filters out only the cache levels in memlevels returned by calc_memlevels (i.e. remove DRAM)
 def cache_memlevels(memlevels): 
@@ -445,6 +451,16 @@ def graph_wim(data, cpistack, mlpstack, title="MLP Stack", show=True, legend=Tru
             color=colors[i+3],
             edgecolor="black")
     
+  if "SPECTRE_BOUND" in mlpstack["total"]["numerical"].keys():
+    plt.bar(x=bound_offset, 
+            height=cpistack.get_data(cpiFormat)[0]["rs_full"], 
+            width=mlpstack["total"]["numerical"]["SPECTRE_BOUND"]["core-0"], 
+            bottom=bottom, 
+            label="spectre-bound", 
+            align='edge', 
+            color='#000000',
+            edgecolor="black")
+    bound_offset += mlpstack["total"]["numerical"]["SPECTRE_BOUND"]["core-0"]
 
   if "DP_BOUND" in mlpstack["total"]["numerical"].keys():
     plt.bar(x=bound_offset, 
