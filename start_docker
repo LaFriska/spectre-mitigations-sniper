@@ -1,7 +1,7 @@
 #!/bin/sh
 
 if [ -z "$SNIPER_ROOT" ]; then 
-    echo "please run '. env.sh' fist" 
+    echo "please run '. env.sh' in sniper root first" 
     exit 0
 fi
 

@@ -1,6 +1,8 @@
-﻿/*
- * This file is covered under the Interval Academic License, see LICENCE.academic
- */
+﻿/*This file is covered under the Interval Academic License, see LICENCE.academic
+*
+* Courtesy to Adnan Hasnat, Wim Heirman and Shoaib Akram. (2024). This file incorporates
+* their original open-sourced MLP stack implementation found here: https://github.com/Tridecatrix/mlp-stacks-sniper.
+*/
 
 #include "rob_timer.h"
 
@@ -17,11 +19,14 @@
 #include "core_model.h"
 #include "rob_contention.h"
 #include "instruction.h"
+#include "mlp-memory-levels.h"
+#include "mlp-prefetch-accounting.h"
 
 #include <cstdint>
 #include <iostream>
 #include <sstream>
 #include <iomanip>
+#include <list>
 
 // Define to get per-cycle printout of dispatch, issue, writeback stages
 //#define DEBUG_PERCYCLE
@@ -75,7 +80,12 @@ RobTimer::RobTimer(
       , memoryDependencies(new MemoryDependencies())
       , perf(_perf)
       , m_cpiCurrentFrontEndStall(NULL)
-      , m_mlp_histogram(Sim()->getCfg()->getBoolArray("perf_model/core/rob_timer/mlp_histogram", core->getId()))
+      , m_mlp_histogram(Sim()->getCfg()->hasKey("perf_model/core/rob_timer/mlp_histogram", core->getId()) ?
+                        Sim()->getCfg()->getBoolArray("perf_model/core/rob_timer/mlp_histogram", core->getId())
+                        : 0)
+      , m_mlp_count_interval(Sim()->getCfg()->hasKey("perf_model/core/rob_timer/mlp_histogram/count_interval", core->getId()) ?
+                           Sim()->getCfg()->getIntArray("perf_model/core/rob_timer/mlp_histogram/count_interval", core->getId()) : 1)
+
       , vp(0)
       , multiAccessorStallCount(0)
       , fsabHits(0)
@@ -174,25 +184,42 @@ RobTimer::RobTimer(
 
    if (m_mlp_histogram)
    {
-      m_outstandingLoads.resize(HitWhere::NUM_HITWHERES);
-      for (unsigned int h = HitWhere::WHERE_FIRST ; h < HitWhere::NUM_HITWHERES ; h++)
+      m_intervalsSinceLastCount = 0;
+      m_timeSinceLastCount = SubsecondTime::Zero();
+
+      m_outstandingLoads.resize(MLPMemoryLevels::NUM_MEMLEVELS);
+      m_outstandingPrefetches.resize(MLPMemoryLevels::NUM_MEMLEVELS);
+      m_timeAtLeastOneAccessOutstanding.resize(MLPMemoryLevels::NUM_MEMLEVELS, SubsecondTime::Zero());
+      for (unsigned int h = MLPMemoryLevels::ENUM_START; h < MLPMemoryLevels::NUM_MEMLEVELS; h++)
       {
-         if (HitWhereIsValid((HitWhere::where_t)h))
+         if (MemLevelIsValid((MLPMemoryLevels::memlevel_t)h))
          {
+            String name = String("timeAtLeastOneAccessOutstanding.") + MemLevelString((MLPMemoryLevels::memlevel_t)h);
+            registerStatsMetric("rob_timer", core->getId(), name, &(m_timeAtLeastOneAccessOutstanding[h]));
+
             m_outstandingLoads[h].resize(MAX_OUTSTANDING, SubsecondTime::Zero());
+            m_outstandingPrefetches[h].resize(MAX_OUTSTANDING, SubsecondTime::Zero());
             for(unsigned int i = 0; i < MAX_OUTSTANDING; ++i)
             {
-               String name = String("outstandingLoads.") + HitWhereString((HitWhere::where_t)h) + "[" + itostr(i) + "]";
+               name = String("outstandingLoads.") + MemLevelString((MLPMemoryLevels::memlevel_t)h) + "[" + itostr(i) + "]";
                registerStatsMetric("rob_timer", core->getId(), name, &(m_outstandingLoads[h][i]));
+               name = String("outstandingPrefetches.") + MemLevelString((MLPMemoryLevels::memlevel_t)h) + "[" + itostr(i) + "]";
+               registerStatsMetric("rob_timer", core->getId(), name, &(m_outstandingPrefetches[h][i]));
             }
          }
       }
 
       m_outstandingLoadsAll.resize(MAX_OUTSTANDING, SubsecondTime::Zero());
+      m_outstandingPrefetchesAll.resize(MAX_OUTSTANDING, SubsecondTime::Zero());
+
+      String name = String("timeAtLeastOneAccessOutstandingAll");
+      registerStatsMetric("rob_timer", core->getId(), name, &m_timeAtLeastOneAccessOutstandingAll);
       for(unsigned int i = 0; i < MAX_OUTSTANDING; ++i)
       {
-         String name = String("outstandingLoadsAll") + "[" + itostr(i) + "]";
+         name = String("outstandingLoadsAll") + "[" + itostr(i) + "]";
          registerStatsMetric("rob_timer", core->getId(), name, &(m_outstandingLoadsAll[i]));
+         name = String("outstandingPrefetchesAll") + "[" + itostr(i) + "]";
+         registerStatsMetric("rob_timer", core->getId(), name, &(m_outstandingPrefetchesAll[i]));
       }
    }
 
@@ -1253,33 +1280,223 @@ void RobTimer::execute(uint64_t& instructionsExecuted, SubsecondTime& latency)
          time_skipped += skip - now.getPeriod();
    #endif
 
-   if (m_mlp_histogram)
-      countOutstandingMemop(skip);
+   if (m_mlp_histogram) {
+      m_intervalsSinceLastCount++;
+      m_timeSinceLastCount += skip;
+
+      if (m_intervalsSinceLastCount >= m_mlp_count_interval) {
+         countOutstandingMemop(m_timeSinceLastCount);
+         m_intervalsSinceLastCount = 0;
+         m_timeSinceLastCount = SubsecondTime::Zero();
+      }
+   }
+
 
    LOG_ASSERT_ERROR(cpiComponent != NULL, "We expected cpiComponent to be set by doDispatch, but it wasn't");
    *cpiComponent += latency;
 }
 
+/*
+* Instantaneous MLP computation. Original source: https://github.com/Tridecatrix/mlp-stacks-sniper
+*/
 void RobTimer::countOutstandingMemop(SubsecondTime time)
 {
-   UInt64 counts[HitWhere::NUM_HITWHERES] = {0}, total = 0;
+   LOG_PRINT("CountOutstandingMemop called; current interval is %jd - %jd",(now.getElapsedTime() - time).getFS(), (now.getElapsedTime()).getFS());
+   LOG_PRINT("Skip time is %jd", time.getFS());
+
+   UInt64 counts[MLPMemoryLevels::NUM_MEMLEVELS] = {0}, total = 0;
 
    for(unsigned int i = 0; i < m_num_in_rob; ++i)
    {
       RobEntry *e = &rob.at(i);
-      if (e->done != SubsecondTime::MaxTime() && e->done > now && e->uop->getMicroOp()->isLoad())
-      {
-         ++counts[e->uop->getDCacheHitWhere()];
-         ++total;
+      if (e->uop->getMicroOp()->isLoad()) {
+         if (e->done != SubsecondTime::MaxTime() && e->done > now) {
+            // LOG_PRINT("count load issued");
+            HitWhere::where_t hitwhere = e->uop->getDCacheHitWhere();
+            MLPMemoryLevels::memlevel_t memlevel = HitWhereToMemLevel(hitwhere);
+
+            if (memlevel != MLPMemoryLevels::IGNORE) {
+               for (unsigned int level = MLPMemoryLevels::L1; level <= memlevel; ++level) {
+                  if (MemLevelIsValid((MLPMemoryLevels::memlevel_t) level)) ++counts[level];
+               }
+               
+               ++total;
+            }
+         // In MLP stack, st-bound parallelism hides dp-bound parallelism
+         } else if (now >= e->dispatched && now < e->ready) {
+            ++counts[MLPMemoryLevels::DEPENDENCY_BOUND];
+         } else if (now >= e->ready && now < e->issued) {
+            ++counts[MLPMemoryLevels::STRUCTURAL_BOUND];
+         }
       }
    }
 
-   for(unsigned int h = 0; h < HitWhere::NUM_HITWHERES; ++h)
-      if (counts[h] > 0)
+   // account prefetches; prefetches that overlap fully with the interval being simulated are directly added to counts, 
+   // while prefetches that only overlap partially are added to partial_ps to be dealt with seperately
+   UInt64 p_counts[MLPMemoryLevels::NUM_MEMLEVELS] = {0}, p_total = 0;
+   std::list<MLPPrefetchStats*> *partial_ps = new std::list<MLPPrefetchStats*>();
+
+   SubsecondTime current_interval_start = now.getElapsedTime() - time;
+   SubsecondTime current_interval_end = now.getElapsedTime();
+
+   LOG_PRINT("Number of pending prefetches: %i", prefetchesLog.size());
+
+   // iterate through prefetches currently pending to be processed
+   for (std::list<MLPPrefetchStats*>::iterator it = prefetchesLog.begin();
+        it != prefetchesLog.end();
+        it++) {
+      MLPPrefetchStats *prefetch = *it;
+
+      // prefetch already ended earlier, no longer needs to be considered
+      if (prefetch->end_time < current_interval_start) {
+         LOG_PRINT("Prefetch %jd-%jd has ended; removing", prefetch->start_time.getFS(), prefetch->end_time.getFS());
+         prefetchesLog.erase(it++);
+         delete prefetch;
+      }
+
+      // prefetch completely overlaps this interval
+      else if (prefetch->start_time <= current_interval_start
+               && prefetch->end_time >= current_interval_end) {
+         LOG_PRINT("Prefetch %jd-%jd completely overlaps with interval; adding. Levels %s-%s", prefetch->start_time.getFS(), prefetch->end_time.getFS(), MemLevelString(prefetch->start_level), MemLevelString(prefetch->end_level));
+         for (unsigned int level = prefetch->start_level + 1; // NOTE: add 1 because MLP is about accesses TO a level,
+                                                              // and prefetches from a level first access the NEXT level
+              level <= prefetch->end_level;
+              ++level) {
+            if (MemLevelIsValid((MLPMemoryLevels::memlevel_t) level)) p_counts[level]++;
+         }
+         p_total++;
+      }
+
+      // prefetch partially overlaps this interval
+      else if (prefetch->start_time < current_interval_end
+               && prefetch->end_time > current_interval_start) {
+         LOG_PRINT("Prefetch %jd-%jd overlaps partially with interval. Levels %s-%s", prefetch->start_time.getFS(), prefetch->end_time.getFS(), MemLevelString(prefetch->start_level), MemLevelString(prefetch->end_level));
+         partial_ps->push_back(prefetch);
+      }
+   }
+
+   // normal loads
+   for(unsigned int h = 0; h < MLPMemoryLevels::NUM_MEMLEVELS; ++h) {
+      if (counts[h] > 0) {
+         LOG_PRINT("COUNTING AT LEVEL %i WITH COUNT %i; ADDING TO ADDRESS %p", h, counts[h], m_outstandingLoads[h]);
+         LOG_PRINT("PREV COUNT WAS %jd", m_outstandingLoads[h][counts[h] >= MAX_OUTSTANDING ? MAX_OUTSTANDING-1 : counts[h]].getFS());
          m_outstandingLoads[h][counts[h] >= MAX_OUTSTANDING ? MAX_OUTSTANDING-1 : counts[h]] += time;
-   if (total > 0)
+      }
+   }
+   if (total > 0) {
+      LOG_PRINT("Counted %i total loads", total);
       m_outstandingLoadsAll[total >= MAX_OUTSTANDING ? MAX_OUTSTANDING-1 : total] += time;
+   }
+
+   if (partial_ps->size() == 0) {
+      // basic prefetch accounting
+      for(unsigned int h = 0; h < MLPMemoryLevels::NUM_MEMLEVELS; ++h) {
+         if (p_counts[h] > 0) {
+            LOG_PRINT("Counted %i complete prefetches at level %s", p_counts[h], MemLevelString((MLPMemoryLevels::memlevel_t)h));
+            m_outstandingPrefetches[h][p_counts[h] >= MAX_OUTSTANDING ? MAX_OUTSTANDING-1 : p_counts[h]] += time;
+         }
+         
+         if (counts[h] > 0 || p_counts[h] > 0) {
+            m_timeAtLeastOneAccessOutstanding[h] += time;
+         }
+      }
+
+      if (p_total > 0) {
+         LOG_PRINT("Counted %i total prefetches", p_total);
+         m_outstandingPrefetchesAll[p_total >= MAX_OUTSTANDING ? MAX_OUTSTANDING-1 : p_total] += time;
+      }
+
+      if (total > 0 || p_total > 0) {
+         m_timeAtLeastOneAccessOutstandingAll += time;
+         LOG_PRINT("Added time %jd to time at least one access outstanding (new value %jd)", 
+                   time.getFS(), m_timeAtLeastOneAccessOutstandingAll.getFS());
+      }
+   } else {
+      LOG_PRINT("Must account for partial prefetches (of which there are %i)", partial_ps->size());
+
+      // including partial prefetches; divide this time interval into sub-intervals and account each one individually.
+      std::list<SubsecondTime> *ts = getMLPAccountingSubIntervals(partial_ps, current_interval_start, current_interval_end);
+
+      std::list<SubsecondTime>::iterator prev = ts->begin();
+      for (std::list<SubsecondTime>::iterator it = next(ts->begin(), 1); it != ts->end(); it++) {
+         SubsecondTime subint_begin = *prev;
+         SubsecondTime subint_end = *it;
+         SubsecondTime subint_time = subint_end - subint_begin;
+
+         LOG_PRINT("Counting subinterval %jd-%jd of length %jd", subint_begin.getFS(), subint_end.getFS(), subint_time.getFS());
+
+         for(unsigned int h = 0; h < MLPMemoryLevels::NUM_MEMLEVELS; ++h) {
+            if (MemLevelIsValid((MLPMemoryLevels::memlevel_t)h)) {
+               unsigned int subint_p_count = p_counts[h] + countPartialPrefetchesForSubinterval(partial_ps, subint_begin, subint_end, (MLPMemoryLevels::memlevel_t)h);
+               if (subint_p_count > 0) {
+                  LOG_PRINT("Counted %i prefetches over level %s for this subinterval", subint_p_count, MemLevelString((MLPMemoryLevels::memlevel_t)h));
+                  m_outstandingPrefetches[h][subint_p_count >= MAX_OUTSTANDING ? MAX_OUTSTANDING-1 : subint_p_count] += subint_time;
+               }
+               if (counts[h] > 0 || p_counts[h] > 0 || subint_p_count > 0) {
+                  m_timeAtLeastOneAccessOutstanding[h] += subint_time;
+               }
+            }
+         }
+
+         unsigned int subint_p_total = p_total + countPartialPrefetchesForSubinterval(partial_ps, subint_begin, subint_end, MLPMemoryLevels::IGNORE);
+         LOG_PRINT("Counted %i total prefetches for this subinterval", subint_p_total);
+         if (subint_p_total > 0) {
+            m_outstandingPrefetchesAll[subint_p_total >= MAX_OUTSTANDING ? MAX_OUTSTANDING-1 : subint_p_total] += subint_time;
+         }
+
+         if (total > 0 || p_total > 0 || subint_p_total > 0) {
+            m_timeAtLeastOneAccessOutstandingAll += subint_time;
+            LOG_PRINT("Added time %jd to time at least one access outstanding (new value %jd)", 
+                      subint_time.getFS(), m_timeAtLeastOneAccessOutstandingAll.getFS());
+         }
+
+         prev++;
+      }
+
+      delete ts;
+   }
+
+   delete partial_ps;
 }
+
+// given list of partial prefetches, gives list of endpoints of prefetches, which is used to construct 
+// subintervals over which there are no partial prefetches. Must free the returned array.
+std::list<SubsecondTime> *RobTimer::getMLPAccountingSubIntervals(std::list<MLPPrefetchStats*> *partial_ps,
+                                                                 SubsecondTime interval_start,
+                                                                 SubsecondTime interval_end) {
+   std::list<SubsecondTime> *result = new std::list<SubsecondTime>();
+   result->push_back(interval_start);
+   result->push_back(interval_end);
+
+   for (auto &partial_p : *partial_ps) {
+      if (partial_p->start_time > interval_start && partial_p->start_time < interval_end)
+         result->push_back(partial_p->start_time);
+      if (partial_p->end_time > interval_start && partial_p->end_time < interval_end)
+         result->push_back(partial_p->end_time);
+   }
+
+   result->sort(); // sort
+   result->unique(); // remove duplicates
+
+   return result;
+}
+ 
+// only counts amount at the level specified, unless if level = IGNORE in which case all prefetches are included
+// (so can count total number of prefetches)
+int RobTimer::countPartialPrefetchesForSubinterval(std::list<MLPPrefetchStats*> *partial_ps,
+                                                   SubsecondTime interval_start, 
+                                                   SubsecondTime interval_end,
+                                                   MLPMemoryLevels::memlevel_t level) {
+   int count = 0;
+   for (auto& prefetch : *partial_ps) {
+      if (interval_start >= prefetch->start_time && interval_end <= prefetch->end_time
+         && ((level > prefetch->start_level && level <= prefetch->end_level) || level == MLPMemoryLevels::IGNORE)) {
+         count++;
+      }
+   }
+   return count;
+}
+
 
 
 // printing rob with taint states for debug
