@@ -3,6 +3,11 @@
 # This is my script to run a single gapbs benchmark, while collecting the necessary
 # data and store it in gapbs_results directory. 
 
+if [ -z "$SNIPER_ROOT" ]; then 
+    echo "please run '. env.sh' in sniper root first" 
+    exit 0
+fi
+
 if [ -z $4 ]; then
     echo "usage: ./run-benchmark <kernel> <size> <result_name> <num_threads> <spectre_mitigation> ?<additional_sniper_flags>"
     exit
