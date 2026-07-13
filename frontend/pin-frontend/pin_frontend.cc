@@ -398,6 +398,22 @@ void PinFrontend::traceCallback(TRACE trace, void *v)
 
     for(INS ins = BBL_InsHead(bbl); ; ins = INS_Next(ins))
     {
+      // Note from Harold: I patched pin frontend with similar handling of sim roi regions from recorder base.
+      if (INS_IsXchg(ins) && INS_OperandReg(ins, 0) == REG_BX && INS_OperandReg(ins, 1) == REG_BX)
+      {
+        INS_InsertPredicatedCall(ins, IPOINT_BEFORE,
+          AFUNPTR(m_callbacks->handleMagic),
+          IARG_THREAD_ID,
+          IARG_REG_VALUE, REG_GAX,
+      #ifdef TARGET_IA32
+          IARG_REG_VALUE, REG_GDX,
+      #else
+          IARG_REG_VALUE, REG_GBX,
+      #endif
+          IARG_REG_VALUE, REG_GCX,
+          IARG_RETURN_REGS, REG_GAX,
+          IARG_END);
+      }
       // Handle emulated syscalls
       if (INS_IsSyscall(ins))
       {

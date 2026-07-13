@@ -12,7 +12,7 @@
 #include <vector>
 
 //for sniper ROI regions
-//#include <sim_api.h>
+#include <sim_api.h>
 
 #include "builder.h"
 #include "graph.h"
@@ -102,8 +102,10 @@ template<typename GraphT_, typename GraphFunc, typename AnalysisFunc,
 void BenchmarkKernel(const CLApp &cli, const GraphT_ &g,
                      GraphFunc kernel, AnalysisFunc stats,
                      VerifierFunc verify) {
+
+  SimRoiStart();
+
   g.PrintStats();
- // SimRoiStart();
   double total_seconds = 0;
   Timer trial_timer;
   for (int iter=0; iter < cli.num_trials(); iter++) {
@@ -122,8 +124,9 @@ void BenchmarkKernel(const CLApp &cli, const GraphT_ &g,
       PrintTime("Verification Time", trial_timer.Seconds());
     }
   }
-//  SimRoiEnd();
   PrintTime("Average Time", total_seconds / cli.num_trials());
+
+  SimRoiEnd();
 }
 
 #endif  // BENCHMARK_H_
