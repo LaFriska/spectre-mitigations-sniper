@@ -8,7 +8,7 @@ if [ -z "$SNIPER_ROOT" ]; then
     exit 0
 fi
 
-if [ -z $4 ]; then
+if [ -z $5 ]; then
     echo "usage: ./run-benchmark <kernel> <size> <result_name> <num_threads> <spectre_mitigation> ?<additional_sniper_flags>"
     exit
 fi
