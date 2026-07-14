@@ -1,0 +1,75 @@
+{'cmdline': ['./run-sniper',
+             '-n',
+             '1',
+             '--frontend=pin',
+             '-c',
+             'gainestown',
+             '-c',
+             'rob',
+             '-c',
+             'DelayExecute',
+             '-d',
+             './gapbs_results/DelayExecute/bfs/',
+             '--',
+             './gapbs/bfs',
+             '-u',
+             '12',
+             '-n',
+             '8'],
+ 'git_revision': '9682fdc103d5524da1f379ccae9b5e620b512bdf',
+ 'host': 'e3182432cb30',
+ 'pin_version': 'unknown',
+ 'rusage': (39.251918,
+            0.8098259999999999,
+            166272,
+            0,
+            0,
+            0,
+            29711,
+            0,
+            0,
+            0,
+            224,
+            0,
+            0,
+            0,
+            233094,
+            229782),
+ 'snipercmd': ['bash',
+               '-c',
+               '/home/harold/Dev/snipersim/lib/sniper -c '
+               '/home/harold/Dev/snipersim/config/base.cfg '
+               '--general/total_cores=1 '
+               '--general/output_dir=/home/harold/Dev/snipersim/gapbs_results/DelayExecute/bfs '
+               '--config=/home/harold/Dev/snipersim/config/nehalem.cfg '
+               '--config=/home/harold/Dev/snipersim/config/gainestown.cfg '
+               '--config=/home/harold/Dev/snipersim/config/rob.cfg '
+               '--config=/home/harold/Dev/snipersim/config/DelayExecute.cfg -g '
+               '--traceinput/stop_with_first_app=true -g '
+               '--traceinput/restart_apps=false -g '
+               '--traceinput/stop_with_first_app=false -g '
+               '--traceinput/enabled=true -g '
+               '--traceinput/emulate_syscalls=true -g --traceinput/num_apps=1 '
+               '-g --traceinput/trace_prefix=/tmp/tmpyzsmi3ib/run_benchmarks'],
+ 't_elapsed': 53.86155605316162,
+ 't_start': 1782636456.8006585,
+ 'tracecmds': [['/home/harold/Dev/snipersim/record-trace',
+                '-o',
+                '/tmp/tmpyzsmi3ib/run_benchmarks',
+                '--frontend=pin',
+                '-e',
+                '1',
+                '-s',
+                '0',
+                '-r',
+                '1',
+                '--follow',
+                '--routine-tracing',
+                '--',
+                './gapbs/bfs',
+                '-u',
+                '12',
+                '-n',
+                '8']],
+ 'user': None,
+ 'vmem': 627146752}
