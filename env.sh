@@ -1,4 +1,9 @@
 #!/bin/sh
 
+# IMPORTANT NOTE: This file needs to be sourced before compiling sniper by running `make`
+# or before running any scripts in this project. This is because scripts need to know the
+# location of sniper root, which should be the path to the directory of this script. 
+
 export SNIPER_ROOT=$(pwd)
 export OMP_THREAD_LIMIT=16
+export PATH=$SNIPER_ROOT/spectre-research-scripts:$PATH

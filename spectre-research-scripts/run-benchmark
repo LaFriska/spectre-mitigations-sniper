@@ -1,0 +1,45 @@
+#!/bin/sh
+
+# This is my script to run a single gapbs benchmark, while collecting the necessary
+# data and store it in gapbs_results directory. Note that multi-threaded benchmarks
+# requires docker unless using older version of ubuntu.
+
+if [ -z "$SNIPER_ROOT" ]; then 
+    echo "SNIPER_ROOT undefined: please run '. env.sh' in sniper root first" 
+    exit 1
+fi
+
+if [ -z $5 ]; then
+    echo "usage: ./run-benchmark <kernel> <size> <result_name> <num_threads> <spectre_mitigation> ?<additional_sniper_flags>"
+    exit 1
+fi
+
+kernel=$1
+size=$2
+result_name=$3
+num_threads=$4
+spectre_mitigation=$5
+result_dir_name="$SNIPER_ROOT/gapbs_results"
+
+result_dir=$result_dir_name/$result_name/$kernel/
+
+mkdir -p $result_dir
+
+shift 5
+echo "number of threads: $num_threads"
+export OMP_NUM_THREADS=$num_threads
+command="$SNIPER_ROOT/run-sniper -n $num_threads --frontend=pin -c gainestown -c rob --roi -c $spectre_mitigation -d $result_dir $@ -- ./gapbs/$kernel -u $size -n 1"
+echo $command
+$command
+
+image_name=$result_name-cpistack
+cpistat_name=$result_name-cpistat.txt
+cpicomm="$SNIPER_ROOT/tools/cpistack.py -d $result_dir --cpi -o $result_dir/$image_name"
+echo $cpicomm
+$cpicomm > $result_dir/$cpistat_name
+
+# generate mlp stacks
+mlpcomm="$SNIPER_ROOT/tools/mlpstack.py -d $result_dir -c cpi"
+echo $mlpcomm
+$mlpcomm
+

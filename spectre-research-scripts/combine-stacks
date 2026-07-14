@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/bin/sh
 
 if [ -z $2 ]; then
     echo "usage: ./combine_stacks <src> <dst>"
@@ -8,11 +8,11 @@ fi
 r=$1
 d=$2
 targetImgName="mlp-stack-total-cpiformat-cpi-graph-pretty.png"
-kernels=("bc" "bfs" "cc" "cc_sv" "pr" "pr_spmv" "sssp" "tc")
+kernels="bc bfs cc cc_sv pr pr_spmv sssp tc"
 
 mkdir -p $d
 
-for k in "${kernels[@]}"; do
+for k in $kernels; do
     montage $r/Baseline/$k/$targetImgName \
             $r/DelayExecute/$k/$targetImgName \
             $r/STTExplicitLoads/$k/$targetImgName \

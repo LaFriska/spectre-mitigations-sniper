@@ -1,8 +1,8 @@
 #!/bin/sh
 
 if [ -z "$SNIPER_ROOT" ]; then 
-    echo "please run '. env.sh' in sniper root first" 
-    exit 0
+    echo "SNIPER_ROOT undefined: please run '. env.sh' in sniper root first" 
+    exit 1
 fi
 
 cd $SNIPER_ROOT/docker
