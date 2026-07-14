@@ -1,0 +1,81 @@
+{'benchmarks_revision': ("/bin/sh: 1: cd: can't cd to "
+                         '/home/users/u7869833/spectre-research/sniper-benchmarks',),
+ 'benchmarks_root': ('/home/users/u7869833/spectre-research/sniper-benchmarks',),
+ 'cmdline': ['./run-sniper',
+             '-n',
+             '1',
+             '--frontend=pin',
+             '-c',
+             'gainestown',
+             '-c',
+             'rob',
+             '--roi',
+             '-c',
+             'STTExplicitLoads+FSAB',
+             '-d',
+             './gapbs_results/STTExplicitLoads+FSAB/pr_spmv/',
+             '--',
+             './gapbs/pr_spmv',
+             '-u',
+             '16',
+             '-n',
+             '1'],
+ 'git_revision': '24300caa22be57df7bebb9981b9550b2ab8d584d',
+ 'host': 'finch1',
+ 'pin_version': 'unknown',
+ 'rusage': (2596.078861,
+            19.541356,
+            297328,
+            0,
+            0,
+            0,
+            1594059,
+            0,
+            0,
+            0,
+            384,
+            0,
+            0,
+            0,
+            5318556,
+            1817),
+ 'snipercmd': ['bash',
+               '-c',
+               '/home/users/u7869833/spectre-research/snipersim/lib/sniper -c '
+               '/home/users/u7869833/spectre-research/snipersim/config/base.cfg '
+               '--general/total_cores=1 '
+               '--general/output_dir=/home/users/u7869833/spectre-research/snipersim/gapbs_results/STTExplicitLoads+FSAB/pr_spmv '
+               '--config=/home/users/u7869833/spectre-research/snipersim/config/nehalem.cfg '
+               '--config=/home/users/u7869833/spectre-research/snipersim/config/gainestown.cfg '
+               '--config=/home/users/u7869833/spectre-research/snipersim/config/rob.cfg '
+               '--config=/home/users/u7869833/spectre-research/snipersim/config/STTExplicitLoads+FSAB.cfg '
+               '-g --general/magic=true -g '
+               '--traceinput/stop_with_first_app=true -g '
+               '--traceinput/restart_apps=false -g '
+               '--traceinput/stop_with_first_app=false -g '
+               '--traceinput/enabled=true -g '
+               '--traceinput/emulate_syscalls=true -g --traceinput/num_apps=1 '
+               '-g --traceinput/trace_prefix=/tmp/tmp8nhywi6x/run_benchmarks'],
+ 't_elapsed': 2609.548024892807,
+ 't_start': 1783926725.1726525,
+ 'tracecmds': [['/home/users/u7869833/spectre-research/snipersim/record-trace',
+                '-o',
+                '/tmp/tmp8nhywi6x/run_benchmarks',
+                '--frontend=pin',
+                '--roi',
+                '-e',
+                '1',
+                '-s',
+                '0',
+                '-r',
+                '1',
+                '--follow',
+                '--routine-tracing',
+                '--',
+                './gapbs/pr_spmv',
+                '-u',
+                '16',
+                '-n',
+                '1']],
+ 'user': 'u7869833',
+ 'vmem': 692903936}
