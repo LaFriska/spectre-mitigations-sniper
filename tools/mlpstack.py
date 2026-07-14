@@ -10,6 +10,7 @@ Changelog:
 - Fixed bug where st-bound and dp-bound boxes both start at x=0 (st-bound incorrectly hides dp-bound)
 - Added spectre-bound box 
 - Added flag to set title of graph
+- Updated axes of mlp stack graphs to use fixed limits, for easier comparisons.
 """
 
 import os, sys, re, collections, gnuplot, getopt
