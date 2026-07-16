@@ -1,8 +1,10 @@
+# my ignored files
 *.sift
 sift-traces/
 parsec
 parsec/*
 gapbs_results
+.DS_Store
 
 # object files
 *.d
