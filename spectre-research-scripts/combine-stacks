@@ -7,18 +7,23 @@ fi
 
 r=$1
 d=$2
-targetImgName="mlp-stack-total-cpiformat-cpi-graph-pretty.png"
-kernels="bc bfs cc cc_sv pr pr_spmv sssp tc"
-
 mkdir -p $d
 
-for k in $kernels; do
-    montage $r/Baseline/$k/$targetImgName \
+kernels="bc bfs cc cc_sv pr pr_spmv sssp tc"
+
+for t in "total hit miss"; do
+    targetImgName=mlp-stack-$t-cpiformat-cpi-graph-pretty.png
+
+    for k in $kernels; do
+        montage $r/Baseline/$k/$targetImgName \
             $r/DelayExecute/$k/$targetImgName \
             $r/STTExplicitLoads/$k/$targetImgName \
             $r/STTExplicitLoads+FSAB/$k/$targetImgName \
-            -tile 2x2 -geometry 1200x1200+30+30 $d/$k-all-stacks.png
+            -tile 2x2 -geometry 1200x1200+30+30 $d/$k-all-$t.png
+    done
+    pushd .
+    cd $d
+    img2pdf *$t.png -o combined-$t.pdf
+    popd
 done
 
-cd $d
-img2pdf *.png -o combined.pdf
