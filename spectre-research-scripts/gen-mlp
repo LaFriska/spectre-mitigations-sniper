@@ -5,15 +5,32 @@ if [ -z "$SNIPER_ROOT" ]; then
     exit 1
 fi
 
-kernels="bc bfs cc cc_sv pr pr_spmv sssp tc"
-mitigations="Baseline DelayExecute STTExplicitLoads STTExplicitLoads+FSAB"
 resultDir="$SNIPER_ROOT/gapbs_results"
 
-for k in $kernels; do
-    for m in $mitigations; do
-        command="$SNIPER_ROOT/tools/mlpstack.py -d $resultDir/$m/$k -c cpi -t $k-$m --pretty"
+while getopts "d:h" o; do
+    case "$o" in
+        d) resultDir=$OPTARG ;;
+        h)
+            echo "usage: gen-mlp [-h] [-d <results directory>]"
+            exit 0
+    esac
+done
+
+#loops over each mitigation type
+for m in "$resultDir"/*/; do
+    [ -d $m ] || continue
+    
+    #loops over each kernel subdirectory
+    for k in "$m"/*/; do
+        [ -d $k ] || continue
+
+        nameK=$(basename $k)
+        nameM=$(basename $m)
+
+        command="$SNIPER_ROOT/tools/mlpstack.py -d $k -c cpi -t $nameK-$nameM --pretty"
         echo $command
         $command &
+    
     done
 done
 
