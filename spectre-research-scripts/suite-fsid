@@ -18,7 +18,7 @@ if [ $# -ge 1 ]; then
 fi
 
 for k in $kernels; do
-    command="run-benchmark $k $size fsids 1 STTExplicitLoads -g spectre_mitigation/recordFSIDSequence=true"
+    command="run-benchmark $k $size fsids 1 STT -g spectre_mitigation/recordFSIDSequence=true"
     echo $command
     $command &
 done
