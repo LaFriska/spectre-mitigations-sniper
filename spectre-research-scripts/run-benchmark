@@ -37,8 +37,3 @@ cpistat_name=$result_name-cpistat.txt
 cpicomm="$SNIPER_ROOT/tools/cpistack.py -d $result_dir --cpi -o $result_dir/$image_name"
 echo $cpicomm
 $cpicomm > $result_dir/$cpistat_name
-
-# # generate mlp stacks
-# mlpcomm="$SNIPER_ROOT/tools/mlpstack.py -d $result_dir -c cpi"
-# echo $mlpcomm
-# $mlpcomm

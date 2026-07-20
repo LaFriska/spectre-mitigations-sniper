@@ -1,5 +1,8 @@
 #!/bin/sh
 
+# This is a wrapper around run-benchmark to run several benchmarks
+# at once, collecting a suite of experimental results.
+
 if [ -z "$SNIPER_ROOT" ]; then
     echo "SNIPER_ROOT undefined: please run '. env.sh' in sniper root first" >&2
     exit 1
@@ -12,8 +15,9 @@ fi
 
 usage()
 {
-    echo "Usage: $0 [-h | --help] [--no-prefetch]"
+    echo "Usage: $0 [-h|--help] [--no-prefetch]"
     echo "          [--no-mlp-stacks]"
+    echo "          [--collect-fsid]"
     echo "          [-p | -parallel]"
     echo "          [-s <graph size>]"
     echo "          [-k <space-separated kernel list>]"
@@ -26,6 +30,7 @@ parallel=false
 size=16
 kernels="bc bfs cc cc_sv pr pr_spmv sssp tc"
 mitigations="Baseline DelayExecute STT STT+FSAB"
+fsid=false
 
 while [ "$#" -gt 0 ]; do
     case "$1" in
@@ -41,6 +46,11 @@ while [ "$#" -gt 0 ]; do
 
         --no-mlp-stacks)
             mlpstacks=false
+            shift
+            ;;
+
+        --collect-fsid)
+            fsid=true
             shift
             ;;
         
@@ -95,6 +105,10 @@ if [ "$prefetch" = true ]; then
     additionalFlags="-c prefetcher"
 fi
 
+if [ "$fsid" = true ]; then
+    additionalFlags="$additionalFlags -g spectre_mitigation/recordFSIDSequence=true"
+fi
+
 run_one(){
     k=$1
     m=$2
@@ -116,7 +130,7 @@ if [ "$parallel" = false ]; then
 
     total=$((kernelCount * mitigationCount))
 else
-    echo "Running experiments with multiple cores."
+    echo "Running experiments with multiple cores. Tracking progress is too complex, run `top` to see progress."
 fi
 
 runningCount=0

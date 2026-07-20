@@ -16,3 +16,4 @@ pkill -x sniper 2>/dev/null || true
 for kernel in $kernels; do
     pkill -x "$kernel" 2>/dev/null || true
 done
+echo "done!"
