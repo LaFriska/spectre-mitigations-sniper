@@ -1,0 +1,16 @@
+#!/bin/sh
+
+# This script counts the number of sniper experiments being executed in parallel
+# This is useful to check the progress of run-all-benchmarks
+
+curr=$(pgrep -cx sniper)
+printf "\rcurrently $curr experiments are running in parallel"
+
+while true; do
+    actual=$(pgrep -cx sniper)
+    if [ "$actual" -ne "$curr"  ]; then
+        curr=$actual
+        printf "\rcurrently $curr experiments are running in parallel"
+    fi
+    sleep 1
+done

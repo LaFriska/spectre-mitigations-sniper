@@ -252,9 +252,9 @@ void RobTimer::RobEntry::init(DynamicMicroOp *_uop, UInt64 sequenceNumber)
    isAccess = false;
    isTainted = false;
    multipleAccessors = false;
-
+   fsabHitMissAlreadyAccounted = false;
    allowTaintedTransmitters = false; //by default do NOT allow tainted transmitters
-   updateFSAB = NO_UPDATE_FSAB;
+   hasUpdatedFSAB = false;
 
    cantIssueBecauseOfSpectre = false; // by default an issue can't issue not because of spectre
 }
@@ -335,11 +335,6 @@ void RobTimer::taint(RobEntry *ent){
    // a store to a address changes the secret held in that address.
    if(ent->uop->getMicroOp()->isStore() && addressToFSID.contains(ent->uop->getAddress().address)){
       addressToFSID.erase(ent->uop->getAddress().address);
-   }
-
-   // stores always update fsab
-   if(useFSAB && ent->uop->getMicroOp()->isStore()){
-      ent->updateFSAB = UPDATE_FSAB;
    }
 
    // //Check for tainted input registers
@@ -961,7 +956,7 @@ SubsecondTime RobTimer::doIssue()
 
       /*
       * This section implements STT's transmit instruction blocker, along with my FSAB optimisation.
-      * In theory all performance degradation of STT should come from this part, as the baseline 
+      * In theory most performance degradation of STT should come from this part, as the baseline 
       * CPU skips this block and issues regardlessly. 
       */
       else if(spectre_mitigation == "STT"){
@@ -979,12 +974,17 @@ SubsecondTime RobTimer::doIssue()
                recordedAccessSeqs.insert(yrot);
             }
             
-            //optimisation: FSAB hit
+            // FSAB hit
             if(useFSAB && accessor->allowTaintedTransmitters){
                
                //only do if doesn't have multiple accessors through
                if(!entry->multipleAccessors){
-                  fsabHits += 1;
+
+                  if(!entry->fsabHitMissAlreadyAccounted) {
+                     fsabHits += 1;
+                     entry->fsabHitMissAlreadyAccounted = true;
+                  }
+                  
                   goto CAN_ISSUE;
                }else if(!stalledTransmittersWithMultiAccessors.contains(entry->uop->getSequenceNumber())){
                   multiAccessorStallCount += 1;
@@ -994,13 +994,11 @@ SubsecondTime RobTimer::doIssue()
             }
 
             canIssue = false;
-            entry->cantIssueBecauseOfSpectre = true;
-            
-            // Mark access instruction with the updateFSAB flag, which
-            // means when it becomes visible, it updates the FSAB.
-            if(useFSAB && accessor->updateFSAB == NO_UPDATE_FSAB){
+            entry->cantIssueBecauseOfSpectre = true; // used for spectre-bound MLP stack region
+
+            if(!entry->fsabHitMissAlreadyAccounted) {
                fsabMisses += 1;
-               accessor->updateFSAB = UPDATE_FSAB;
+               entry->fsabHitMissAlreadyAccounted = true;
             }
 
          }else goto CAN_ISSUE;
@@ -1161,14 +1159,14 @@ void RobTimer::updateVisibilityPoint(){
 
       if(useFSAB){
          RobEntry *e = &rob.at(vp);
-         if(e->updateFSAB == UPDATE_FSAB){
+         if(!e->hasUpdatedFSAB){
             const MicroOp *m = e->uop->getMicroOp();
             if(m->isStore()){
                fsab.invalidate(e->uop->getAddress().address);
             }else if(m->isLoad()){
                fsab.insert(e->uop->getAddress().address);
             }
-            e->updateFSAB = UPDATED_FSAB;
+            e->hasUpdatedFSAB = true;
          }
       }
       
@@ -1190,8 +1188,7 @@ void RobTimer::untaint(){
       
       UInt32 vp_seq = rob.at(vp).uop->getSequenceNumber();
       if(ent->yrot <= vp_seq){
-         ent->isTainted = false;
-         //can leave yrot undefined
+         ent->isTainted = false; //can leave yrot undefined
       }
    }
 }
@@ -1504,7 +1501,9 @@ int RobTimer::countPartialPrefetchesForSubinterval(std::list<MLPPrefetchStats*> 
 
 
 
-// printing rob with taint states for debug
+/**
+* printRob() extended to visualise taint states and my optimisations. 
+*/
 void RobTimer::printRobSTT()
 {
    if (spectre_mitigation != "STT")
@@ -1618,10 +1617,6 @@ void RobTimer::printRobSTT()
                 << std::setw(32) << registers.str()
                 << std::setw(15) << stt.str()
                 << std::setw(15) << yrot.str();
-      
-      if(useFSAB){
-         std::cout << std::setw(15) << e->updateFSAB;
-      }
 
       std::cout << Sim()->getDecoder()->inst_name(
                       mop->getInstructionOpcode());
