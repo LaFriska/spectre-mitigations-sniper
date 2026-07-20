@@ -14,6 +14,10 @@
 #define UPDATE_FSAB 1
 #define UPDATED_FSAB 2
 
+//FSAB insertion policies
+#define IP_SATP 0
+#define IP_ALL  1
+
 #include "interval_timer.h"
 #include "rob_contention.h"
 #include "stats.h"
@@ -62,14 +66,9 @@ private:
          bool isAccess;
          // FSAB optimisation allowing tainted transmitters given that this is an access instruction.
          bool allowTaintedTransmitters; 
-         
-         /*
-         A load instruction updates FSAB at visibility point (by creating a new entry) if and only if
-         it has at least one STT-stalled transmitter on the speculative correct execution path.
-         This can be encoded as a single bit in actual uarch, but in sniper I want to use an int to also
-         encode an additional state of "already updated"
-         */
-         int updateFSAB;
+         // Whether this instruction had already updated FSAB
+         bool hasUpdatedFSAB;
+         bool fsabHitMissAlreadyAccounted;
 
          bool isTainted;
          UInt64 yrot;

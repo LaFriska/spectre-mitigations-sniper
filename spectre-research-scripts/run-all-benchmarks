@@ -15,7 +15,7 @@ fi
 
 usage()
 {
-    echo "Usage: $0 [-h|--help] [--no-prefetch]"
+    echo "Usage: run-all-benchmarks [-h|--help] [--no-prefetch]"
     echo "          [--no-mlp-stacks]"
     echo "          [--collect-fsid]"
     echo "          [-p | -parallel]"
@@ -130,7 +130,7 @@ if [ "$parallel" = false ]; then
 
     total=$((kernelCount * mitigationCount))
 else
-    echo "Running experiments with multiple cores. Tracking progress is too complex, run `top` to see progress."
+    echo "Running experiments with multiple cores. Tracking progress is too complex, run track-benchmarks to see progress."
 fi
 
 runningCount=0
@@ -155,4 +155,3 @@ if [ "$mlpstacks" = true ]; then
 fi
 
 echo "done!"
- 
