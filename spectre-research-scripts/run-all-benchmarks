@@ -1,0 +1,158 @@
+#!/bin/sh
+
+# This is a wrapper around run-benchmark to run several benchmarks
+# at once, collecting a suite of experimental results.
+
+if [ -z "$SNIPER_ROOT" ]; then
+    echo "SNIPER_ROOT undefined: please run '. env.sh' in sniper root first" >&2
+    exit 1
+fi
+
+if ! command -v run-benchmark >/dev/null 2>&1; then
+    echo "run-benchmark undefined: please run '. env.sh' in sniper root first" >&2
+    exit 1
+fi
+
+usage()
+{
+    echo "Usage: $0 [-h|--help] [--no-prefetch]"
+    echo "          [--no-mlp-stacks]"
+    echo "          [--collect-fsid]"
+    echo "          [-p | -parallel]"
+    echo "          [-s <graph size>]"
+    echo "          [-k <space-separated kernel list>]"
+    echo "          [-m <space-separated mitigation list>]"
+}
+
+prefetch=true
+mlpstacks=true
+parallel=false
+size=16
+kernels="bc bfs cc cc_sv pr pr_spmv sssp tc"
+mitigations="Baseline DelayExecute STT STT+FSAB"
+fsid=false
+
+while [ "$#" -gt 0 ]; do
+    case "$1" in
+        -h|--help)
+            usage
+            exit 0
+            ;;
+
+        --no-prefetch)
+            prefetch=false
+            shift
+            ;;
+
+        --no-mlp-stacks)
+            mlpstacks=false
+            shift
+            ;;
+
+        --collect-fsid)
+            fsid=true
+            shift
+            ;;
+        
+        -p|--parallel)
+            parallel=true
+            shift
+            ;;
+
+        -s)
+            if [ "$#" -lt 2 ]; then
+                echo "error: -s requires an argument"
+                usage
+                exit 1
+            fi
+
+            size=$2
+            shift 2
+            ;;
+
+        -k)
+            if [ "$#" -lt 2 ]; then
+                echo "error: -k requires an argument"
+                usage
+                exit 1
+            fi
+
+            kernels=$2
+            shift 2
+            ;;
+
+        -m)
+            if [ "$#" -lt 2 ]; then
+                echo "error: -m requires an argument"
+                usage
+                exit 1
+            fi
+
+            mitigations=$2
+            shift 2
+            ;;
+
+        *)
+            echo "unknown argument: $1"
+            usage
+            exit 1
+            ;;
+    esac
+done
+
+additionalFlags=""
+if [ "$prefetch" = true ]; then
+    additionalFlags="-c prefetcher"
+fi
+
+if [ "$fsid" = true ]; then
+    additionalFlags="$additionalFlags -g spectre_mitigation/recordFSIDSequence=true"
+fi
+
+run_one(){
+    k=$1
+    m=$2
+    run-benchmark "$k" "$size" "$m" 1 "$m" $additionalFlags >/dev/null
+}
+
+if [ "$parallel" = false ]; then 
+    echo "Running experiments with a single core, this might be slow, use -p or --parallel to run with multiple cores."\
+
+    kernelCount=0
+    for k in $kernels; do
+        kernelCount=$((kernelCount + 1))
+    done
+
+    mitigationCount=0
+    for m in $mitigations; do
+        mitigationCount=$((mitigationCount + 1))
+    done
+
+    total=$((kernelCount * mitigationCount))
+else
+    echo "Running experiments with multiple cores. Tracking progress is too complex, run `top` to see progress."
+fi
+
+runningCount=0
+for k in $kernels; do
+    for m in $mitigations; do
+        if [ "$parallel" = true ]; then 
+            run_one $k $m &
+        else
+            run_one $k $m
+            runningCount=$((runningCount + 1))
+            echo "Finished experiment $runningCount/$total"
+        fi
+    done
+done
+
+wait
+
+# generate MLP stacks.
+if [ "$mlpstacks" = true ]; then
+    echo "generating MLP stacks"
+    gen-mlp-stacks >/dev/null
+fi
+
+echo "done!"
+ 

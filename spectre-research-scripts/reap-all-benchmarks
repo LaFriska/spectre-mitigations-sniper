@@ -1,0 +1,19 @@
+#!/bin/sh
+
+# This script reaps all processes with the name "sniper" or processes with 
+# names identical to that of a GAPBS kernel. NOTE: running this while experiments
+# are running will (obviously) kill the experiment
+
+if [ -z "$SNIPER_ROOT" ]; then
+    echo "SNIPER_ROOT undefined: please run '. env.sh' in sniper root first" >&2
+    exit 1
+fi
+
+echo "reaping all GAPBS sniper experiments"
+
+kernels="bc bfs cc cc_sv pr pr_spmv sssp tc"
+pkill -x sniper 2>/dev/null || true
+for kernel in $kernels; do
+    pkill -x "$kernel" 2>/dev/null || true
+done
+echo "done!"
