@@ -1,13 +1,13 @@
 #!/bin/sh
 
+# This script reaps all processes with the name "sniper" or processes with 
+# names identical to that of a GAPBS kernel. NOTE: running this while experiments
+# are running will (obviously) kill the experiment
+
 if [ -z "$SNIPER_ROOT" ]; then
     echo "SNIPER_ROOT undefined: please run '. env.sh' in sniper root first" >&2
     exit 1
 fi
-
-# This script reaps all processes with the name "sniper" or processes with 
-# names identical to that of a GAPBS kernel. NOTE: running this while experiments
-# are running will (obviously) kill the experiment
 
 echo "reaping all GAPBS sniper experiments"
 

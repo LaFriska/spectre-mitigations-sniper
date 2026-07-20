@@ -1,5 +1,7 @@
 #!/bin/sh
 
+# Uses montage, and img2pdf to combine MLP stacks for easy comparisons.
+
 if [ -z $2 ]; then
     echo "usage: ./combine_stacks <src> <dst>"
     exit
