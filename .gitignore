@@ -5,6 +5,7 @@ parsec
 parsec/*
 gapbs_results
 .DS_Store
+tmp
 
 # object files
 *.d
