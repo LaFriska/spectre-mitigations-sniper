@@ -4,10 +4,11 @@ import getopt, sys,  sniper_lib
 
 """
 Calculates the hit rate of the false secret address buffer
+TODO: redundant, use get_stat.py instead.
 """
 
 def usage():
-    print(f"Usage: fsab-hit-rate -d <results-directory>")
+    print("Usage: $SNIPER_ROOT/tools/fsab-hit-rate -d <results-directory>")
 
 def main():
     try:
