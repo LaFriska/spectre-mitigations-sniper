@@ -1,0 +1,8 @@
+                        CPI       Time
+  base                 0.47     74.37%
+  rs_full              0.07     11.31%
+  mem-l3               0.02      3.22%
+  mem-dram             0.06      9.85%
+  other                0.01      1.25%
+
+  total                0.63    100.00%

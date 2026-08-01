@@ -210,7 +210,7 @@ void Simulator::collectFSABData(){
 
    config::Config *c = Sim()->getCfg();
    if(!c->hasKey("spectre_mitigation/type") || c->getString("spectre_mitigation/type") != "STT") return; //require stt
-   uint64_t numCores = Config::getSingleton()->getTotalCores();
+   //uint64_t numCores = Config::getSingleton()->getTotalCores();
 
    //-- FSID --
 
