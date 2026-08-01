@@ -347,6 +347,10 @@ void RobTimer::taint(RobEntry *ent){
       if(prodEntry->isTainted || prodEntry->isAccess) {
 
          uint64_t prodYrot = prodEntry->isAccess ? prodEntry->uop->getSequenceNumber() : prodEntry->yrot;
+
+         if (prodEntry->multipleAccessors) {
+            ent->multipleAccessors = true;
+         }
          
          if(ent->isTainted && ent->yrot != prodYrot){
             //this instruction already tainted by a different accessor
@@ -358,8 +362,6 @@ void RobTimer::taint(RobEntry *ent){
          ent->yrot = std::max(ent->yrot, prodYrot);
       }
 
-      if(useFSAB && ent->multipleAccessors)
-         LOG_ASSERT_ERROR(duop->getDependenciesLength() > 1, "Instructions that depend on less than one producers should not be marked as having multiple accessors.")
    }
    
    //Check for access instructions
@@ -494,6 +496,10 @@ boost::tuple<uint64_t,SubsecondTime> RobTimer::simulate(const std::vector<Dynami
          m_producerInsDistance[ 0 ] += 1 ;
       }
 
+      // taint before removing dependencies
+      if(spectre_mitigation == "STT")
+         taint(entry);
+
       // If there are any dependencies to be removed, do this after iterating over them (don't mess with the list we're reading)
       LOG_ASSERT_ERROR(num_dtr < sizeof(deps_to_remove)/sizeof(deps_to_remove[0]), "Have to remove more dependencies than I expected");
       for(uint64_t i = 0; i < num_dtr; ++i)
@@ -516,9 +522,6 @@ boost::tuple<uint64_t,SubsecondTime> RobTimer::simulate(const std::vector<Dynami
       if (m_uops_total > 10000 && m_uops_x87 > m_uops_total / 20)
          LOG_PRINT_WARNING_ONCE("Significant fraction of x87 instructions encountered, accuracy will be low. Compile without -mno-sse2 -mno-sse3 to avoid.");
       
-      // taint
-      if(spectre_mitigation == "STT")
-         taint(entry);
    }
 
 #ifdef DEBUG_PERCYCLE
@@ -967,6 +970,7 @@ SubsecondTime RobTimer::doIssue()
 
             UInt64 yrot = entry->yrot;
             RobEntry *accessor = findEntryBySequenceNumber(yrot);
+            LOG_ASSERT_ERROR(vp < m_num_in_rob,  "A tainted transmitter exists but all instructions are visible");
             LOG_ASSERT_ERROR(yrot >= rob.at(vp).uop->getSequenceNumber(), "If a transmitter is tainted, accessor must be younger than VP, which implies accessor is speculative.");
 
             if(Sim()->getCfg()->getBoolDefault("spectre_mitigation/recordFSIDSequence", false) && !recordedAccessSeqs.contains(yrot)){
@@ -1180,6 +1184,15 @@ by looping through the ROB and untainting any instructions whose yrot
 is past the visibility point. 
 */
 void RobTimer::untaint(){
+
+   //check this first because rob.at(vp) can be unsafe or incorrect
+   if (vp == m_num_in_rob) {
+      for (uint32_t i = 0; i < m_num_in_rob; ++i) {
+         rob.at(i).isTainted = false;
+      }
+      return;
+   }
+
    for(uint32_t i = 0; i < m_num_in_rob; ++i){
       RobEntry *ent = &rob.at(i);
 
@@ -1187,7 +1200,7 @@ void RobTimer::untaint(){
          continue;
       
       UInt32 vp_seq = rob.at(vp).uop->getSequenceNumber();
-      if(ent->yrot <= vp_seq){
+      if(ent->yrot < vp_seq){
          ent->isTainted = false; //can leave yrot undefined
       }
    }

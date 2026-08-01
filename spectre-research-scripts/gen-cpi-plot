@@ -48,6 +48,10 @@ def get_specific_cpi(path):
 
 def gen_cpi_plot(src, dst):
     mitigations, colours = get_mitigations(src)
+
+    n_mitigations = len(mitigations)
+    n_kernels = len(kernels)
+
     data = []
 
     for k in kernels:
@@ -66,6 +70,35 @@ def gen_cpi_plot(src, dst):
             continue
         else:
             data.append(mitigation_heights)
+
+    baseline_index = None
+    for i in range(n_mitigations):
+        if mitigations[i] == "Baseline":
+            baseline_index = i
+
+    averages = []
+
+    # print resulting CPIs for each
+    for j in range(n_mitigations):
+        avg = 0
+        m = mitigations[j]
+        for i in range(n_kernels):
+            cpi = data[i][j]
+            avg += cpi
+        avg = avg / n_kernels 
+        averages.append(avg)
+        print(f"The average CPI of {m} is {avg}")
+ 
+    if baseline_index != None:
+        baseline_cpi = averages[baseline_index]
+        for i in range(n_mitigations):
+            if i == baseline_index:
+                continue
+            new_cpi = averages[i]
+            performance_degradation = (new_cpi - baseline_cpi) / baseline_cpi
+            print(f"The average performance degradation of {mitigations[i]} is {performance_degradation:.2%}")
+            
+            
     
     fig = grouphisto.plot(
         categories=kernels, 
