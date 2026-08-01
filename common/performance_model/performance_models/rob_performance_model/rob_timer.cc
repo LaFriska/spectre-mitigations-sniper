@@ -347,10 +347,6 @@ void RobTimer::taint(RobEntry *ent){
       if(prodEntry->isTainted || prodEntry->isAccess) {
 
          uint64_t prodYrot = prodEntry->isAccess ? prodEntry->uop->getSequenceNumber() : prodEntry->yrot;
-
-         if (prodEntry->multipleAccessors) {
-            ent->multipleAccessors = true;
-         }
          
          if(ent->isTainted && ent->yrot != prodYrot){
             //this instruction already tainted by a different accessor
