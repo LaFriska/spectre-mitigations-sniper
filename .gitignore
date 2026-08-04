@@ -1,8 +1,7 @@
 # my ignored files
 *.sift
 sift-traces/
-parsec
-parsec/*
+parsec-deps
 gapbs_results
 .DS_Store
 tmp
