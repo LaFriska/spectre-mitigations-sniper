@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/bin/bash
 
 if [ -z "$PARSEC_DEPS" ]; then 
     echo "PARSEC_DEPS undefined: please run '. env.sh' in sniper root first" 
@@ -14,7 +14,7 @@ echo "installing parsec dependencies in $PARSEC_DEPS..."
 mkdir -p "$PARSEC_DEPS"
 cd "$PARSEC_DEPS"
 
-apt-get download m4 x11proto-xext-dev libglu1-mesa-dev libxi-dev libxmu-dev libtbb-dev
+apt-get download m4 x11proto-xext-dev libglu1-mesa-dev libxi-dev libxmu-dev libtbb-dev gettext
 
 for p in ./*.deb; do
     dpkg-deb -x "$p" "$PARSEC_DEPS/root"
@@ -27,7 +27,7 @@ cd $PARSEC_ROOT
 
 echo "compiling benchmarks, this will take a while."
 
-. env.sh
-parsecmgmt -p build -a all
+. ./env.sh
+parsecmgmt -a build -p all
 
 echo "done!"
