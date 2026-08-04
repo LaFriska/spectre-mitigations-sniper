@@ -23,6 +23,7 @@ works.
 - [MLP Stacks Sniper](https://github.com/Tridecatrix/mlp-stacks-sniper/), by Adnan Hasnat, Wim Heirman and Shoaib Akram.
 - [img2pdf](https://github.com/myollie/img2pdf/blob/master/src/img2pdf.py), by Johannes 'josch' Schauer.
 - [GAP Benchmark Suite](https://github.com/sbeamer/gapbs), by Scott Beamer, Krste Asanović, David Patterson along with subsequent contributors.
+- [PARSEC Benchmark](https://github.com/cirosantilli/parsec-benchmark), by Princeton University and subsequent contributors.
 
 ### Academic Literature
 
