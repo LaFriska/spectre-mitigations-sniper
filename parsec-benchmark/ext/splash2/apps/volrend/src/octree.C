@@ -67,7 +67,7 @@ BYTE *pyr_address2;		/* Pointer to byte containing bit            */
 void Compute_Base();
 void Or_Neighbors_In_Base();
 
-MAIN_ENV
+EXTERN_ENV
 
 #include "anl.h"
 
@@ -392,7 +392,6 @@ char filename[];
   }
   Close_File(fd);
 }
-
 
 
 

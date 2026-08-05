@@ -41,7 +41,7 @@ OPACITY *opc_address;	        /* Pointer to opacity map                    */
 
 void Opacity_Compute();
 
-MAIN_ENV
+EXTERN_ENV
 
 #include "anl.h"
 
@@ -236,4 +236,3 @@ OPACITY **address;
 
   *address = NULL;
 }
-

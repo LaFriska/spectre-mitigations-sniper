@@ -42,7 +42,7 @@ NORMAL *norm_address;		/* Pointer to normal map                     */
 float nmag_epsilon;
 void Normal_Compute();
 
-MAIN_ENV
+EXTERN_ENV
 
 #include "anl.h"
 
@@ -241,4 +241,3 @@ NORMAL **address;
 
   *address = NULL;
 }
-

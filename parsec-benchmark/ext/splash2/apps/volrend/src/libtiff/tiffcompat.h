@@ -177,12 +177,12 @@ extern	void *realloc(void *ptr, size_t size);
 #if defined(MSDOS)
 #include <malloc.h>
 #else /* !MSDOS */
-#if defined(_IBMR2)
+#if defined(_IBMR2) || defined(__linux__)
 #include <stdlib.h>
 #else /* !_IBMR2 */
 extern	char *malloc();
 extern	char *realloc();
-#endif /* _IBMR2 */
+#endif /* _IBMR2 || __linux__ */
 #endif /* !MSDOS */
 #endif /* !__MACH__ */
 

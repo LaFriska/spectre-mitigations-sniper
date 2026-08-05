@@ -3,6 +3,7 @@
 sift-traces/
 parsec-deps
 gapbs_results
+parsec_results
 .DS_Store
 tmp
 
