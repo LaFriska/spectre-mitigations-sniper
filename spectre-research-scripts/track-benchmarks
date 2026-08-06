@@ -12,5 +12,5 @@ while true; do
         curr=$actual
         printf "\rcurrently $curr experiments are running in parallel"
     fi
-    sleep 1
+    sleep 0.1
 done

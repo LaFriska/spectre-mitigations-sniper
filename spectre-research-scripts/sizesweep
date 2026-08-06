@@ -1,0 +1,58 @@
+#!/bin/sh
+
+if [ -z "$SNIPER_ROOT" ]; then 
+    echo "SNIPER_ROOT undefined: please run '. env.sh' in sniper root first" 
+    exit 1
+fi
+
+start=1
+end=17
+results_dir=$SNIPER_ROOT/gapbs_size_sweep
+
+while [ "$#" -gt 0 ]; do
+    case "$1" in
+        -s)
+            start="$2"
+            shift 2
+            ;;
+        -e)
+            end="$2"
+            shift 2
+            ;;
+        -h|--help)
+            echo "usage: $0 -s <start size> -e <end size>"
+            exit 0
+            ;;
+        *)
+            echo "Unknown option: $1"
+            exit 1
+            ;;
+    esac
+done
+
+printf "This will permanently delete $SNIPER_ROOT/gapbs_results, proceed? [y/N] "
+read answer
+
+case "$answer" in
+    y|Y|yes|YES)
+        echo "Proceeding..."
+        ;;
+    *)
+        echo "Cancelled."
+        exit 0
+        ;;
+esac
+
+cd $SNIPER_ROOT
+i="$start"
+while [ "$i" -le "$end" ]; do
+    
+    rm -rf $SNIPER_ROOT/gapbs_results
+    run-all-benchmarks -s $i -m "STT DelayExecute Baseline" -p --no-mlp-stacks --no-prefetch
+    d="$results_dir/size-$i"
+    mkdir -p $d
+    cp -R $SNIPER_ROOT/gapbs_results $d/results
+    
+    i=$((i + 1))
+done
+

@@ -1,0 +1,7 @@
+                        CPI       Time
+  base                 0.43     60.63%
+  rs_full              0.26     36.18%
+  ifetch               0.01      2.00%
+  other                0.01      1.19%
+
+  total                0.71    100.00%

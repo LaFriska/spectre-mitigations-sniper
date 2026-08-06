@@ -1,0 +1,77 @@
+{'cmdline': ['/home/harold/Dev/snipersim/run-sniper',
+             '-n',
+             '1',
+             '--frontend=pin',
+             '-c',
+             'gainestown',
+             '-c',
+             'rob',
+             '--roi',
+             '-c',
+             'STT',
+             '-d',
+             '/home/harold/Dev/snipersim/gapbs_results/STT/cc/',
+             '--',
+             './gapbs/cc',
+             '-u',
+             '15',
+             '-n',
+             '1'],
+ 'git_revision': 'e60d7e18e8090e76ca38d248049c85cbff88d40a',
+ 'host': 'mascarpone',
+ 'pin_version': 'unknown',
+ 'rusage': (215.257155,
+            8.933006,
+            206080,
+            0,
+            0,
+            0,
+            40054,
+            1,
+            0,
+            0,
+            376,
+            0,
+            0,
+            0,
+            1935342,
+            1717363),
+ 'snipercmd': ['bash',
+               '-c',
+               '/home/harold/Dev/snipersim/lib/sniper -c '
+               '/home/harold/Dev/snipersim/config/base.cfg '
+               '--general/total_cores=1 '
+               '--general/output_dir=/home/harold/Dev/snipersim/gapbs_results/STT/cc '
+               '--config=/home/harold/Dev/snipersim/config/nehalem.cfg '
+               '--config=/home/harold/Dev/snipersim/config/gainestown.cfg '
+               '--config=/home/harold/Dev/snipersim/config/rob.cfg '
+               '--config=/home/harold/Dev/snipersim/config/STT.cfg -g '
+               '--general/magic=true -g --traceinput/stop_with_first_app=true '
+               '-g --traceinput/restart_apps=false -g '
+               '--traceinput/stop_with_first_app=false -g '
+               '--traceinput/enabled=true -g '
+               '--traceinput/emulate_syscalls=true -g --traceinput/num_apps=1 '
+               '-g --traceinput/trace_prefix=/tmp/tmpmny0qkf2/run_benchmarks'],
+ 't_elapsed': 241.1752965450287,
+ 't_start': 1786006666.4203458,
+ 'tracecmds': [['/home/harold/Dev/snipersim/record-trace',
+                '-o',
+                '/tmp/tmpmny0qkf2/run_benchmarks',
+                '--frontend=pin',
+                '--roi',
+                '-e',
+                '1',
+                '-s',
+                '0',
+                '-r',
+                '1',
+                '--follow',
+                '--routine-tracing',
+                '--',
+                './gapbs/cc',
+                '-u',
+                '15',
+                '-n',
+                '1']],
+ 'user': 'harold',
+ 'vmem': 607051776}

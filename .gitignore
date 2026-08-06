@@ -6,6 +6,7 @@ gapbs_results
 parsec_results
 .DS_Store
 tmp
+gapbs_size_sweep
 
 # object files
 *.d

@@ -1,0 +1,11 @@
+                        CPI       Time
+  base                 0.15      5.87%
+  rs_full              0.09      3.61%
+  branch               0.05      2.12%
+  ifetch               0.71     28.17%
+  mem-l1d              0.23      9.19%
+  mem-dram             0.08      3.07%
+  imbalance-end        1.20     47.40%
+  other                0.01      0.56%
+
+  total                2.53    100.00%
