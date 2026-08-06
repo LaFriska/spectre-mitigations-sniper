@@ -25,6 +25,8 @@ import cpistack
 
 # constants
 MAX_OUTSTANDING = 64
+Y_LIMIT = 5
+X_LIMIT = 13
 
 def mlp_stacks(resultsdir, outputdir, outputHistogram, actualTitle):
   # use sniper_lib and cpistack libraries to compute raw results and cpi results
@@ -483,12 +485,12 @@ def graph_wim(data, cpistack, mlpstack, title="MLP Stack", show=True, legend=Tru
   # Some formating of the x axis to make it easier to compare stacks.
   ax = plt.gca()
   data_xmax = ax.dataLim.xmax
-  x_upper = max(13, int(np.ceil(data_xmax)))
+  x_upper = max(X_LIMIT, int(np.ceil(data_xmax)))
   ax.set_xlim(0, x_upper)
   ax.set_xticks(np.arange(1, x_upper + 1, 1)) 
 
   data_ymax = ax.dataLim.ymax
-  y_upper = max(2.5, np.ceil(data_ymax * 2) / 2)
+  y_upper = max(Y_LIMIT, np.ceil(data_ymax * 2) / 2)
   ax.set_ylim(0, y_upper)
   
   plt.xlabel("Parallelism")
