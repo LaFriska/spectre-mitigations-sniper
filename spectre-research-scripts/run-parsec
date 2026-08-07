@@ -1,3 +1,73 @@
 #!/bin/sh
 
 # This is my script to run a single parsec benchmark.
+# It copies the input files and the parsec app binary into 
+# a temporary location in the parsec root, we will then launch
+# a sniper instance running it.
+
+if [ -z "$SNIPER_ROOT" ]; then 
+    echo "SNIPER_ROOT undefined: please run '. env.sh' in sniper root first" 
+    exit 1
+fi
+
+
+if [ -z "$PARSEC_ROOT" ]; then 
+    echo "PARSEC_ROOT undefined: please run '. env.sh' in sniper root first" 
+    exit 1
+fi
+
+if [ -z $4 ]; then
+    echo "usage: ./run-parsec <app> <input> <result_name> <spectre_mitigation> ?<additional_sniper_flags>"
+    exit 1
+fi
+
+if [ -z "$NTHREADS" ]; then
+    echo "warning: NTHREADS not defined. Setting it to 1."
+    NTHREADS=1
+fi
+
+app=$1
+input=$2
+result_name=$3
+mitigation=$4
+
+result_dir_name="$SNIPER_ROOT/parsec_results"
+result_dir=$result_dir_name/$result_name/$app
+
+loc=$(mktemp)
+echo "copying and extracting relevant parsec app files to $loc"
+rm -r $loc
+mkdir -p $loc
+mkdir -p $loc/bin
+mkdir -p $result_dir
+
+app_location=$PARSEC_ROOT/pkgs/apps/$app
+
+# copy app binary
+binary_location=$app_location/inst/amd64-linux.gcc-serial/bin/$app
+cp $binary_location $loc/bin
+
+# copy input tar
+inputs_location=$app_location/inputs/input_$input.tar
+cp $inputs_location $loc
+cd $loc
+tar -xvf $loc/input_$input.tar
+rm $loc/input_$input.tar
+
+# copy run config
+runconf_location=$app_location/parsec/$input.runconf
+cp $runconf_location $loc
+
+# source run configuration to know how to run binaryh
+. $loc/$input.runconf
+
+# shifting so that additional sniper flags make sense
+shift 4
+
+# run the experimente - $run_exec $run_args come from run config
+export OMP_NUM_THREADS=1
+# TODO: add roi
+command="$SNIPER_ROOT/run-sniper -n 1 --frontend=pin -c gainestown -c rob -c $mitigation -d $result_dir $@ -- $run_exec $run_args"
+echo $command
+$command
+

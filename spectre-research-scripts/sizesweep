@@ -48,7 +48,7 @@ i="$start"
 while [ "$i" -le "$end" ]; do
     
     rm -rf $SNIPER_ROOT/gapbs_results
-    run-all-benchmarks -s $i -m "STT DelayExecute Baseline" -p --no-mlp-stacks --no-prefetch
+    run-all-benchmarks -s $i -m "STT DelayExecute Baseline" -p
     d="$results_dir/size-$i"
     mkdir -p $d
     cp -R $SNIPER_ROOT/gapbs_results $d/results

@@ -10,4 +10,4 @@ export PARSEC_DEPS=$PARSEC_ROOT/parsec-deps
 export OMP_THREAD_LIMIT=16
 export PATH=$SNIPER_ROOT/spectre-research-scripts:$PATH
 export PATH="$PARSEC_DEPS/root/usr/bin:$PATH"
-
+export NTHREADS=1 # for parsec

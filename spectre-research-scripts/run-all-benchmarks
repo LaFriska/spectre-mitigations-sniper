@@ -15,22 +15,31 @@ fi
 
 usage()
 {
-    echo "Usage: run-all-benchmarks [-h|--help] [--no-prefetch]"
-    echo "          [--no-mlp-stacks]"
+    echo "Usage: run-all-benchmarks [-h|--help] [--prefetch]"
+    echo "          [--print-sniper]"
     echo "          [--collect-fsid]"
+    echo "          [--parsec]"
+    echo "          [--gap]"
     echo "          [-p | -parallel]"
     echo "          [-s <graph size>]"
-    echo "          [-k <space-separated kernel list>]"
+    echo "          [-k <space-separated gapbs kernel list>]"
+    echo "          [-a <space-separated parsec app list>]"
+    echo "          [-i <parsec input>]"
     echo "          [-m <space-separated mitigation list>]"
+    echo "The default benchmark is GAP. If using parsec, please pass input through -i."
 }
 
-prefetch=true
-mlpstacks=true
+prefetch=false
+mlpstacks=false # disabled for now. 
 parallel=false
 size=16
 kernels="bc bfs cc cc_sv pr pr_spmv sssp tc"
+apps="blackscholes bodytrack facesim ferret fluidanimate freqmine raytrace swaptions vips x264"
 mitigations="Baseline DelayExecute STT STT+FSAB"
 fsid=false
+parsec_input="simmedium"
+benchmark="gap"
+redirection="/dev/null"
 
 while [ "$#" -gt 0 ]; do
     case "$1" in
@@ -39,18 +48,18 @@ while [ "$#" -gt 0 ]; do
             exit 0
             ;;
 
-        --no-prefetch)
-            prefetch=false
-            shift
-            ;;
-
-        --no-mlp-stacks)
-            mlpstacks=false
+        --prefetch)
+            prefetch=true
             shift
             ;;
 
         --collect-fsid)
             fsid=true
+            shift
+            ;;
+
+        --print-sniper)
+            redirection="/dev/stdout"
             shift
             ;;
         
@@ -92,6 +101,36 @@ while [ "$#" -gt 0 ]; do
             shift 2
             ;;
 
+        --parsec)
+            benchmark="parsec"
+            shift
+            ;;
+
+        --gap)
+            benchmark="gap"
+            shift
+            ;;
+        -i)
+            if [ "$#" -lt 2 ]; then
+                echo "error: -i requires an argument"
+                usage
+                exit 1
+            fi
+            parsec_input=$2
+            shift 2
+            ;;
+
+        -a)
+            if [ "$#" -lt 2 ]; then
+                echo "error: -a requires an argument"
+                usage
+                exit 1
+            fi
+            apps=$2
+            shift 2
+            ;;
+
+
         *)
             echo "unknown argument: $1"
             usage
@@ -109,10 +148,16 @@ if [ "$fsid" = true ]; then
     additionalFlags="$additionalFlags -g spectre_mitigation/recordFSIDSequence=true"
 fi
 
-run_one(){
+run_one_parsec(){
+    a=$1
+    m=$2
+    run-parsec $a $parsec_input $m $m $additionalFlags >$redirection
+}
+
+run_one_gap(){
     k=$1
     m=$2
-    run-benchmark "$k" "$size" "$m" 1 "$m" $additionalFlags >/dev/null
+    run-benchmark "$k" "$size" "$m" 1 "$m" $additionalFlags >$redirection
 }
 
 if [ "$parallel" = false ]; then 
@@ -123,17 +168,29 @@ if [ "$parallel" = false ]; then
         kernelCount=$((kernelCount + 1))
     done
 
+    appCount=0
+    for a in $apps; do
+        appCount=$((appCount + 1))
+    done
+
     mitigationCount=0
     for m in $mitigations; do
         mitigationCount=$((mitigationCount + 1))
     done
-
-    total=$((kernelCount * mitigationCount))
+    
+    if [ "$benchmark" = "gap" ]; then
+        total=$((kernelCount * mitigationCount))
+    else
+        total=$((appCount * mitigationCount))
+    fi
+        
 else
     echo "Running experiments with multiple cores. Tracking progress is too complex, run track-benchmarks to see progress."
 fi
 
 runningCount=0
+
+if [ "$benchmark" = "gap" ]; then
 for k in $kernels; do
     for m in $mitigations; do
         if [ "$parallel" = true ]; then 
@@ -145,6 +202,21 @@ for k in $kernels; do
         fi
     done
 done
+elif [ "$benchmark" = "parsec" ]; then
+for a in $apps; do
+    for m in $mitigations; do
+        if [ "$parallel" = true ]; then 
+            run_one_parsec $a $m &
+        else
+            run_one_parsec $a $m
+            runningCount=$((runningCount + 1))
+            echo "Finished experiment $runningCount/$total"
+        fi
+    done
+done
+else
+    echo "unknown benchmark: $benchmark"
+fi
 
 wait
 
