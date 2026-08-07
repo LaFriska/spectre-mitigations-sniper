@@ -1,6 +1,6 @@
 # See LICENSE.txt for license details.
 
-CXX_FLAGS += -std=c++11 -O3 -Wall -static -I$(SNIPER_ROOT)/include -L$(SNIPER_ROOT)/lib -lm
+CXX_FLAGS += -std=c++11 -O3 -Wall -static -I$(SNIPER_ROOT)/include -L$(SNIPER_ROOT)/lib -lm -g
 PAR_FLAG = -fopenmp
 
 ifneq (,$(findstring icpc,$(CXX)))
@@ -24,6 +24,10 @@ all: $(SUITE)
 
 % : src/%.cc src/*.h
 	$(CXX) $(CXX_FLAGS) $< -o $@
+
+# assembly for static analysis of binary
+%.S: src/%.cc
+	$(CXX) $(CXX_FLAGS) -S $< -o $@
 
 # Testing
 include test/test.mk

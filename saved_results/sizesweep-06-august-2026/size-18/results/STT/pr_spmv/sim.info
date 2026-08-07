@@ -1,0 +1,77 @@
+{'cmdline': ['/home/harold/Dev/snipersim/run-sniper',
+             '-n',
+             '1',
+             '--frontend=pin',
+             '-c',
+             'gainestown',
+             '-c',
+             'rob',
+             '--roi',
+             '-c',
+             'STT',
+             '-d',
+             '/home/harold/Dev/snipersim/gapbs_results/STT/pr_spmv/',
+             '--',
+             './gapbs/pr_spmv',
+             '-u',
+             '18',
+             '-n',
+             '1'],
+ 'git_revision': 'e60d7e18e8090e76ca38d248049c85cbff88d40a',
+ 'host': 'mascarpone',
+ 'pin_version': 'unknown',
+ 'rusage': (10015.962868,
+            224.301123,
+            581180,
+            0,
+            0,
+            0,
+            157335,
+            142,
+            0,
+            3128,
+            384,
+            0,
+            0,
+            0,
+            49650602,
+            16346420),
+ 'snipercmd': ['bash',
+               '-c',
+               '/home/harold/Dev/snipersim/lib/sniper -c '
+               '/home/harold/Dev/snipersim/config/base.cfg '
+               '--general/total_cores=1 '
+               '--general/output_dir=/home/harold/Dev/snipersim/gapbs_results/STT/pr_spmv '
+               '--config=/home/harold/Dev/snipersim/config/nehalem.cfg '
+               '--config=/home/harold/Dev/snipersim/config/gainestown.cfg '
+               '--config=/home/harold/Dev/snipersim/config/rob.cfg '
+               '--config=/home/harold/Dev/snipersim/config/STT.cfg -g '
+               '--general/magic=true -g --traceinput/stop_with_first_app=true '
+               '-g --traceinput/restart_apps=false -g '
+               '--traceinput/stop_with_first_app=false -g '
+               '--traceinput/enabled=true -g '
+               '--traceinput/emulate_syscalls=true -g --traceinput/num_apps=1 '
+               '-g --traceinput/trace_prefix=/tmp/tmphvpawbz8/run_benchmarks'],
+ 't_elapsed': 10437.579929590225,
+ 't_start': 1786059067.8188872,
+ 'tracecmds': [['/home/harold/Dev/snipersim/record-trace',
+                '-o',
+                '/tmp/tmphvpawbz8/run_benchmarks',
+                '--frontend=pin',
+                '--roi',
+                '-e',
+                '1',
+                '-s',
+                '0',
+                '-r',
+                '1',
+                '--follow',
+                '--routine-tracing',
+                '--',
+                './gapbs/pr_spmv',
+                '-u',
+                '18',
+                '-n',
+                '1']],
+ 'user': 'harold',
+ 'vmem': 971046912}
