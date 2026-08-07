@@ -5,8 +5,8 @@
 # location of sniper root, which should be the path to the directory of this script. 
 
 export SNIPER_ROOT=$(pwd)
-export PARSEC_DEPS=$SNIPER_ROOT/parsec-deps
-export PARSEC_ROOT=$SNIPER_ROOT/parsec-benchmark
+export PARSEC_ROOT=$SNIPER_ROOT/parsec
+export PARSEC_DEPS=$PARSEC_ROOT/parsec-deps
 export OMP_THREAD_LIMIT=16
 export PATH=$SNIPER_ROOT/spectre-research-scripts:$PATH
 export PATH="$PARSEC_DEPS/root/usr/bin:$PATH"
