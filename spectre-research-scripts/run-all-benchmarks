@@ -157,7 +157,7 @@ run_one_parsec(){
 run_one_gap(){
     k=$1
     m=$2
-    run-benchmark "$k" "$size" "$m" 1 "$m" $additionalFlags >$redirection
+    run-benchmark "$k" "$size" "$m" 1 "$m" --roi $additionalFlags >$redirection
 }
 
 if [ "$parallel" = false ]; then 
@@ -194,9 +194,9 @@ if [ "$benchmark" = "gap" ]; then
 for k in $kernels; do
     for m in $mitigations; do
         if [ "$parallel" = true ]; then 
-            run_one $k $m &
+            run_one_gap $k $m &
         else
-            run_one $k $m
+            run_one_gap $k $m
             runningCount=$((runningCount + 1))
             echo "Finished experiment $runningCount/$total"
         fi

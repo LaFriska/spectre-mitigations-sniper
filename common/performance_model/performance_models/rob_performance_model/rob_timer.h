@@ -8,6 +8,7 @@
 #define ROBTIMER_HPP_
 
 #define ANSI_RED "\033[31m"
+#define ANSI_YELLOW "\033[33m"
 #define ANSI_RESET "\033[0m"
 
 #define NO_UPDATE_FSAB 0

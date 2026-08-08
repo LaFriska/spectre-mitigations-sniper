@@ -800,6 +800,7 @@ void RobTimer::issueInstruction(uint64_t idx, SubsecondTime &next_event)
       m_rob_contention->doIssue(uop);
 
    entry->issued = now;
+   entry->cantIssueBecauseOfSpectre = false;
    entry->done = cycle_done;
 
    next_event = std::min(next_event, entry->done);
@@ -1541,15 +1542,18 @@ void RobTimer::printRobSTT()
    std::cout << "   RS entries: " << m_rs_entries_used << std::endl;
    std::cout << "   Outstanding loads: " << load_queue.getNumUsed(now)
              << "  stores: " << store_queue.getNumUsed(now) << std::endl;
-   std::cout << "   Tainted instructions are coloured red." << std::endl;
+   std::cout << "   Tainted instructions are coloured yellow." << std::endl;
 
    for (unsigned int i = 0; i < rob.size(); ++i){
       RobEntry *e = &rob.at(i);
       DynamicMicroOp *uop = e->uop;
       const MicroOp *mop = uop->getMicroOp();
 
-      if (e->isTainted)
+      if(e->cantIssueBecauseOfSpectre)
          std::cout << ANSI_RED;
+
+      else if (e->isTainted)
+         std::cout << ANSI_YELLOW;
 
       std::ostringstream state;
       if (i >= m_num_in_rob)
@@ -1605,12 +1609,13 @@ void RobTimer::printRobSTT()
       }
 
       std::ostringstream stt;
-      if (e->isTainted && e->isAccess)
-         stt << "TNT, ACC";
-      else if (e->isTainted)
-         stt << "TNT";
-      else if (e->isAccess)
-         stt << "ACC";
+      if (e->isTainted)
+         stt << " TNT";
+      if (e->isAccess)
+         stt << " ACC";
+      if(e->cantIssueBecauseOfSpectre)
+         stt << " STALL";
+
 
       std::ostringstream yrot;
       if(e->isTainted)
@@ -1633,7 +1638,7 @@ void RobTimer::printRobSTT()
       if (i == vp)
          std::cout << "  <- Visibility Point";
 
-      if (e->isTainted)
+      if (e->isTainted || e->cantIssueBecauseOfSpectre)
          std::cout << ANSI_RESET;
 
       std::cout << std::endl;

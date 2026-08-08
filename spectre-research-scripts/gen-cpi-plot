@@ -10,6 +10,7 @@ import plotGroupedHistogram as grouphisto
 
 SNIPER_ROOT = None
 kernels = ["bc", "bfs", "cc", "cc_sv", "pr", "pr_spmv", "sssp", "tc"]
+#kernels = ["graphCollapse"]
 
 mprofile1 = ["Baseline", "DelayExecute", "STT", "STT+FSAB"]
 colourprofile1 = ["blue", "orange", "red", "green"]
