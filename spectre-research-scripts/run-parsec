@@ -38,25 +38,34 @@ loc=$(mktemp)
 echo "copying and extracting relevant parsec app files to $loc"
 rm -r $loc
 mkdir -p $loc
-mkdir -p $loc/bin
 mkdir -p $result_dir
 
 app_location=$PARSEC_ROOT/pkgs/apps/$app
 
 # copy app binary
-binary_location=$app_location/inst/amd64-linux.gcc-serial/bin/$app
-cp $binary_location $loc/bin
+binary_location=$app_location/inst/amd64-linux.gcc-serial/bin
+cp -R $binary_location $loc
 
 # copy input tar
 inputs_location=$app_location/inputs/input_$input.tar
-cp $inputs_location $loc
-cd $loc
-tar -xvf $loc/input_$input.tar
-rm $loc/input_$input.tar
+
+if [ -f $inputs_location ]; then
+	cp $inputs_location $loc
+	cd $loc
+	tar -xvf $loc/input_$input.tar
+	rm $loc/input_$input.tar
+fi
 
 # copy run config
 runconf_location=$app_location/parsec/$input.runconf
 cp $runconf_location $loc
+
+# This is a hacky solution to an issue I've encountered with Facesim, where
+# the binary expects Storytelling/output directory, otherwise it will make a `mkdir`
+# call. Unfortuantely sniper crashes when running mkdir from the binary for some reason,
+# so I've decided to just make this directory for every parsec benchmark (the $loc temp 
+# folder doesn't really matter any way)
+mkdir -p $loc/Storytelling/output
 
 # source run configuration to know how to run binaryh
 . $loc/$input.runconf
@@ -64,9 +73,9 @@ cp $runconf_location $loc
 # shifting so that additional sniper flags make sense
 shift 4
 
-# run the experimente - $run_exec $run_args come from run config
+# run the experiment - $run_exec $run_args come from run config
+cd $loc
 export OMP_NUM_THREADS=1
-# TODO: add roi
 command="$SNIPER_ROOT/run-sniper -n 1 --frontend=pin -c gainestown -c rob -c $mitigation -d $result_dir $@ -- $run_exec $run_args"
 echo $command
 $command
