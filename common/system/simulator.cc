@@ -222,7 +222,6 @@ void Simulator::collectAdditionalData(){
          String fn = Sim()->getConfig()->formatOutputFileName("instructionBlame.csv");
          std::ofstream out(fn.c_str());
          if (out.is_open()) {
-            out << "Address,Stalls\n";
             for (const auto& entry : spectreBoundStalls) {
                   out << "0x"
                      << std::hex << entry.first
