@@ -10,7 +10,7 @@ bars. This is useful to compare results like CPI of different
 configurations, mitigations and benchmarks, or cache hit rates.
 """
 
-def plot(categories, bars, data, x_label, y_label, title, colours=None):
+def plot(categories, bars, data, x_label, y_label, title, colours=None, ylim=None):
     """
     Given a list of categories, and a 2D data list where
     len(data) is the number of bars per category, plot it
@@ -46,6 +46,9 @@ def plot(categories, bars, data, x_label, y_label, title, colours=None):
             heights.append(data[c][i])
 
         ax.bar(x + offset, heights, width=bar_width, label=bar, color=colours[i])
+
+    if ylim != None:
+        ax.set_ylim(0, ylim)
     
     ax.set_xticks(x)
     ax.set_xticklabels(categories)

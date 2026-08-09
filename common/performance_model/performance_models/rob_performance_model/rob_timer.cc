@@ -1236,7 +1236,23 @@ void RobTimer::execute(uint64_t& instructionsExecuted, SubsecondTime& latency)
       untaint();
    }
    
-   if(doPrintRob) printRobSTT();
+   if(doPrintRob) {
+
+      /*
+      Temporary analysis: only print rob when spectre-bound parallelism 
+      is high.
+      */
+
+      int count = 0;
+
+      for(uint64_t i = 0; i < m_num_in_rob; ++i){
+         if(rob.at(i).cantIssueBecauseOfSpectre) count++;
+         if(count == 4) break;
+      }
+
+      if(count >= 4)
+         printRobSTT();
+   }
 
    SubsecondTime next_issue    = doIssue();
 

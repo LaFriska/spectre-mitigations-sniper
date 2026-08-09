@@ -112,7 +112,8 @@ def gen_cpi_plot(src, dst):
         x_label="Mitigations grouped by benchmarks",
         y_label="Cycles per instruction (CPI)",
         title="CPI comparison of each spectre mitigation grouped by benchmarks",
-        colours=colours
+        colours=colours,
+        ylim=4
     )
 
     fig.savefig(f"{dst}/cpi-plot")
