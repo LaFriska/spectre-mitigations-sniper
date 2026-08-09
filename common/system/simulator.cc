@@ -206,22 +206,38 @@ void Simulator::start()
    m_running = true;
 }
 
-void Simulator::collectFSABData(){
+void Simulator::collectAdditionalData(){
 
    config::Config *c = Sim()->getCfg();
    if(!c->hasKey("spectre_mitigation/type") || c->getString("spectre_mitigation/type") != "STT") return; //require stt
-   //uint64_t numCores = Config::getSingleton()->getTotalCores();
-
-   //-- FSID --
-
-   //TODO make this multi-threaded
    Core *core0 = getCoreManager()->getCoreFromID(0);
    PerformanceModel *perfmodel = core0->getPerformanceModel();
-   //store fsid sequence into a output file. 
-   if( c->getBoolDefault("spectre_mitigation/recordFSIDSequence", false)
-      && c->hasKey("spectre_mitigation/type")){
-       try {
-         RobPerformanceModel& robpm = dynamic_cast<RobPerformanceModel&>(*perfmodel);
+
+   try {
+      RobPerformanceModel& robpm = dynamic_cast<RobPerformanceModel&>(*perfmodel);
+      
+      // spectre bound stalls
+      std::unordered_map<IntPtr, UInt64>& spectreBoundStalls = robpm.getSpectreBoundStalls();
+      if (!spectreBoundStalls.empty()) {
+         String fn = Sim()->getConfig()->formatOutputFileName("instructionBlame.csv");
+         std::ofstream out(fn.c_str());
+         if (out.is_open()) {
+            out << "Address,Stalls\n";
+            for (const auto& entry : spectreBoundStalls) {
+                  out << "0x"
+                     << std::hex << entry.first
+                     << ","
+                     << std::dec << entry.second
+                     << "\n";
+            }
+
+            out.close();
+         }
+      }
+
+      //-- FSID --
+      //store fsid sequence into a output file.
+      if( c->getBoolDefault("spectre_mitigation/recordFSIDSequence", false) && c->hasKey("spectre_mitigation/type")){
          std::vector<UInt64> fsidSequence = robpm.getFSIDSequence();
          String fn = Sim()->getConfig()->formatOutputFileName("fsidSequence.out");
          std::cout << "file name: " << fn << std::endl;
@@ -235,8 +251,9 @@ void Simulator::collectFSABData(){
          }
 
          file.close();
-         
-      }catch (const std::bad_cast&) {}
+      }     
+   }catch (const std::bad_cast&) {
+      //who cares if any other performance models
    }
 }
 
@@ -246,7 +263,7 @@ Simulator::~Simulator()
    // Done with all the Pin stuff, allow using Config::Config again
    m_config_file_allowed = true;
 
-   collectFSABData();
+   collectAdditionalData();
 
    // In case we're still in ROI (ROI is the full application, or someone forgot to turn it off), end ROI now
    if (getMagicServer()->inROI())

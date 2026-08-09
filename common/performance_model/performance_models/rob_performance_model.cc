@@ -34,6 +34,10 @@ std::vector<UInt64>& RobPerformanceModel::getFSIDSequence(){
    return rob_timer.fsidSequence;
 }
 
+std::unordered_map<IntPtr, UInt64>& RobPerformanceModel::getSpectreBoundStalls(){
+   return rob_timer.spectreBoundStalls;
+}
+
 uint64_t RobPerformanceModel::getFsabHits(){
    return rob_timer.fsabHits;
 }

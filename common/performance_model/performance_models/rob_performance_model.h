@@ -12,6 +12,7 @@ public:
    ~RobPerformanceModel();
 
    std::vector<UInt64>& getFSIDSequence();
+   std::unordered_map<IntPtr, UInt64>& getSpectreBoundStalls();
    uint64_t getFsabHits();
    uint64_t getFsabMisses();
 protected:

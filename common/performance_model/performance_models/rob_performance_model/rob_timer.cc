@@ -10,6 +10,7 @@
 #include "inst_mode.h"
 #include "log.h"
 #include "simulator.h"
+#include "subsecond_time.h"
 #include "tools.h"
 #include "stats.h"
 #include "config.hpp"
@@ -257,6 +258,8 @@ void RobTimer::RobEntry::init(DynamicMicroOp *_uop, UInt64 sequenceNumber)
    hasUpdatedFSAB = false;
 
    cantIssueBecauseOfSpectre = false; // by default an issue can't issue not because of spectre
+   spectreBoundStart = 0;
+   numCyclesSpectreBound = 0;
 }
 
 void RobTimer::RobEntry::free()
@@ -803,6 +806,12 @@ void RobTimer::issueInstruction(uint64_t idx, SubsecondTime &next_event)
    entry->cantIssueBecauseOfSpectre = false;
    entry->done = cycle_done;
 
+   if(entry->numCyclesSpectreBound > 0){
+      IntPtr staticAddress = entry->uop->getMicroOp()->getInstruction()->getAddress();
+      spectreBoundStalls.try_emplace(staticAddress, 0);
+      spectreBoundStalls[staticAddress] += entry->numCyclesSpectreBound;
+   }
+
    next_event = std::min(next_event, entry->done);
 
    --m_rs_entries_used;
@@ -891,6 +900,7 @@ SubsecondTime RobTimer::doIssue()
    {
       RobEntry *entry = &rob.at(i);
       DynamicMicroOp *uop = entry->uop;
+      bool wasSpectreBound = entry->cantIssueBecauseOfSpectre;
       entry->cantIssueBecauseOfSpectre = false;
 
       if (entry->done != SubsecondTime::MaxTime())
@@ -946,12 +956,14 @@ SubsecondTime RobTimer::doIssue()
       else if (spectre_mitigation == "NoSpecLoad" && uop->getMicroOp()->isLoad() && !head_of_queue){
          canIssue = false;
          entry->cantIssueBecauseOfSpectre = true;
+         entry->spectreBoundStart = now.getCycleCount();
       }
       
       // Disable loads from executing unless it is visible. (DelayExecute)
       else if (spectre_mitigation == "DelayExecute" && uop->getMicroOp()->isLoad() && !isVisible(i)){
          canIssue = false;
          entry->cantIssueBecauseOfSpectre = true;
+         entry->spectreBoundStart = now.getCycleCount();
       }
 
       /*
@@ -996,6 +1008,7 @@ SubsecondTime RobTimer::doIssue()
 
             canIssue = false;
             entry->cantIssueBecauseOfSpectre = true; // used for spectre-bound MLP stack region
+            entry->spectreBoundStart = now.getCycleCount();
 
             if(!entry->fsabHitMissAlreadyAccounted) {
                fsabMisses += 1;
@@ -1014,6 +1027,11 @@ SubsecondTime RobTimer::doIssue()
       if (canIssue && m_rob_contention && ! m_rob_contention->tryIssue(*uop)){
          canIssue = false;          // blocked by structural hazard
          entry->cantIssueBecauseOfSpectre = false; //blocked loads due to spectre couldn't have issued anyway
+      }
+
+      // Instruction is no longer spectre bound, accumulate cycles spent spectre bound
+      if(wasSpectreBound && !entry->cantIssueBecauseOfSpectre){
+         entry->numCyclesSpectreBound += (now.getCycleCount() - entry->spectreBoundStart);
       }
 
       // if(entry->cantIssueBecauseOfSpectre){

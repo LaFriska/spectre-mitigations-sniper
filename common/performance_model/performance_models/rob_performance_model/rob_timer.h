@@ -82,6 +82,11 @@ private:
          UInt64 fsid;
          // set if and only if the instruction cannot issue *solely* because of spectre mitigations,
          bool cantIssueBecauseOfSpectre;
+
+         //Time when this instruction started spectre bound. Undefined when cantIssueBecauseOfSpectre is false
+         UInt64 spectreBoundStart;
+         //total num of cycles spectre bounded.
+         UInt64 numCyclesSpectreBound;
    };
 
    // configs
@@ -249,6 +254,10 @@ public:
 
 //public to record data in performance model
    std::vector<UInt64> fsidSequence;
+
+   //maps static instruction virtual address to number of cycle of spectre-bound stalls
+   // it is responsible.
+   std::unordered_map<IntPtr, UInt64> spectreBoundStalls;
 
    RobTimer(Core *core, PerformanceModel *perf, const CoreModel *core_model, int misprediction_penalty, int dispatch_width, int window_size);
    ~RobTimer();

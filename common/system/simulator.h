@@ -122,7 +122,7 @@ private:
    dl::DecoderFactory *m_factory;
 
    void printInstModeSummary();
-   void collectFSABData();
+   void collectAdditionalData();
 };
 
 __attribute__((unused)) static Simulator *Sim()
