@@ -1,6 +1,6 @@
 # See LICENSE.txt for license details.
 
-CXX_FLAGS += -std=c++11 -O3 -Wall -static -I$(SNIPER_ROOT)/include -L$(SNIPER_ROOT)/lib -lm -g
+CXX_FLAGS += -std=c++11 -O3 -Wall -static -I$(SNIPER_ROOT)/include -L$(SNIPER_ROOT)/lib -lm -g -no-pie
 PAR_FLAG = -fopenmp
 
 ifneq (,$(findstring icpc,$(CXX)))

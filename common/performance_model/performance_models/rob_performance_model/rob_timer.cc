@@ -1007,15 +1007,24 @@ SubsecondTime RobTimer::doIssue()
 
       else {
          CAN_ISSUE:
-            canIssue = true;           // issue!
+            canIssue = true;// issue!
       }
-      
 
       // canIssue already marks issue ports as in use, so do this one last
       if (canIssue && m_rob_contention && ! m_rob_contention->tryIssue(*uop)){
          canIssue = false;          // blocked by structural hazard
          entry->cantIssueBecauseOfSpectre = false; //blocked loads due to spectre couldn't have issued anyway
       }
+
+      // if(entry->cantIssueBecauseOfSpectre){
+      //    LOG_ASSERT_ERROR(!canIssue, "cantIssueBecauseOfSpectre is set but canIssue is also set.");
+      //    if(entry->cantIssueBecauseOfSpectre){
+      //       Instruction *inst = entry->uop->getMicroOp()->getInstruction();
+      //       IntPtr staticAddress = inst->getAddress();
+      //       String disass = inst->getDisassembly();
+      //       std::cout << std::hex << staticAddress << ": " << disass << std::endl;
+      //    }
+      // }
 
 
       if (canIssue)

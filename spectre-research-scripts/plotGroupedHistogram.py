@@ -44,12 +44,24 @@ def plot(categories, bars, data, x_label, y_label, title, colours=None, ylim=Non
         heights = []
         for c in range(num_categories):
             heights.append(data[c][i])
-
         ax.bar(x + offset, heights, width=bar_width, label=bar, color=colours[i])
+
+        # label any bar that exceeds ylim with its true height
+        if ylim != None:
+            for c in range(num_categories):
+                true_height = heights[c]
+                if true_height > ylim:
+                    ax.annotate(
+                        f"{true_height:.2f}",
+                        xy=(x[c] + offset, ylim * 0.99),
+                        ha="center",
+                        va="top",
+                        fontsize=5)
 
     if ylim != None:
         ax.set_ylim(0, ylim)
-    
+
+    fig.subplots_adjust(top=0.85) 
     ax.set_xticks(x)
     ax.set_xticklabels(categories)
     ax.set_xlabel(x_label)
