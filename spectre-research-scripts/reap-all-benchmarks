@@ -9,7 +9,7 @@ if [ -z "$SNIPER_ROOT" ]; then
     exit 1
 fi
 
-echo "reaping all GAPBS sniper experiments"
+echo "reaping all sniper experiments"
 
 kernels="bc bfs cc cc_sv pr pr_spmv sssp tc"
 pkill -x sniper 2>/dev/null || true
