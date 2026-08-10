@@ -5,6 +5,8 @@ import os
 import subprocess
 import re
 
+SNIPER_ROOT = None
+
 def read_instruction_blame(directory):
 
     path = os.path.join(directory, "instructionBlame.csv")
@@ -27,7 +29,7 @@ def read_instruction_blame(directory):
     return entries
 
 
-def print_resolved_instruction_blame(entries, source):
+def resolved_instruction_blame(entries, source):
 
     results = {}
     other_stalls = 0
@@ -59,18 +61,41 @@ def print_resolved_instruction_blame(entries, source):
     return results
 
 
+def usage_env():
+    print("SNIPER_ROOT undefined: please run '. env.sh' in sniper root first")
+
+
+def get_total_cycles(dir):
+    statName = 'performance_model.cycle_count'
+    binName = SNIPER_ROOT + '/tools/get_stat.py'
+    proc = subprocess.run(
+        [binName, dir, statName],
+        capture_output=True,
+        text=True
+    )
+    cycles = round(float(proc.stdout.strip()))
+    return cycles 
+     
+
 def main():
     if len(argv) < 3:
         print(f"usage: {argv[0]} <result directory> <path to program source>")
         exit(1)
+    global SNIPER_ROOT
+    SNIPER_ROOT = os.environ.get("SNIPER_ROOT")
+    if SNIPER_ROOT is None:
+        usage_env()
+        return 1 
     dir = argv[1] 
+    cycles = get_total_cycles(dir)
     source = argv[2]
     entries = read_instruction_blame(dir) 
-    results = print_resolved_instruction_blame(entries, source)
+    results = resolved_instruction_blame(entries, source)
 
     print("cycles stalled   location") 
     for location, stalls in results:
-        print(f"{stalls:10d}  {location}")
+        percent = stalls / cycles 
+        print(f"{percent:.2%}  {stalls:10d}  {location}")
 
 
 if __name__=="__main__":
