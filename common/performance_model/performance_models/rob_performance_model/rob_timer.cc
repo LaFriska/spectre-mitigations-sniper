@@ -343,7 +343,7 @@ void RobTimer::taint(RobEntry *ent){
    // //Check for tainted input registers
    DynamicMicroOp *duop = ent->uop;
    for(uint32_t i = 0; i < duop->getDependenciesLength(); i++){
-      UInt32 prodseq = duop->getDependency(i);
+      uint64_t prodseq = duop->getDependency(i);
       LOG_ASSERT_ERROR(prodseq < duop->getSequenceNumber(), "a producer must be older than a consumer.")
 
       RobEntry *prodEntry = findEntryBySequenceNumber(prodseq);
@@ -956,14 +956,16 @@ SubsecondTime RobTimer::doIssue()
       else if (spectre_mitigation == "NoSpecLoad" && uop->getMicroOp()->isLoad() && !head_of_queue){
          canIssue = false;
          entry->cantIssueBecauseOfSpectre = true;
-         entry->spectreBoundStart = now.getCycleCount();
+         if (!wasSpectreBound)
+            entry->spectreBoundStart = now.getCycleCount();
       }
       
       // Disable loads from executing unless it is visible. (DelayExecute)
       else if (spectre_mitigation == "DelayExecute" && uop->getMicroOp()->isLoad() && !isVisible(i)){
          canIssue = false;
          entry->cantIssueBecauseOfSpectre = true;
-         entry->spectreBoundStart = now.getCycleCount();
+         if (!wasSpectreBound)
+            entry->spectreBoundStart = now.getCycleCount();
       }
 
       /*
@@ -1008,7 +1010,8 @@ SubsecondTime RobTimer::doIssue()
 
             canIssue = false;
             entry->cantIssueBecauseOfSpectre = true; // used for spectre-bound MLP stack region
-            entry->spectreBoundStart = now.getCycleCount();
+            if (!wasSpectreBound)
+               entry->spectreBoundStart = now.getCycleCount();
 
             if(!entry->fsabHitMissAlreadyAccounted) {
                fsabMisses += 1;
@@ -1223,7 +1226,7 @@ void RobTimer::untaint(){
       if(!ent->isTainted)
          continue;
       
-      UInt32 vp_seq = rob.at(vp).uop->getSequenceNumber();
+      uint64_t vp_seq = rob.at(vp).uop->getSequenceNumber();
       if(ent->yrot < vp_seq){
          ent->isTainted = false; //can leave yrot undefined
       }
