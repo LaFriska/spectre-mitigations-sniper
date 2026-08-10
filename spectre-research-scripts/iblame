@@ -92,7 +92,7 @@ def main():
     entries = read_instruction_blame(dir) 
     results = resolved_instruction_blame(entries, source)
 
-    print("cycles stalled   location") 
+    print("cycles stalled (%)  cycles stalled   location") 
     for location, stalls in results:
         percent = stalls / cycles 
         print(f"{percent:.2%}  {stalls:10d}  {location}")
