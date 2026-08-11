@@ -12,6 +12,8 @@ d=$2
 mkdir -p $d
 
 kernels="bc bfs cc cc_sv pr pr_spmv sssp tc"
+apps="blackscholes bodytrack facesim ferret fluidanimate freqmine raytrace swaptions vips x264"
+kernels="$kernels $apps" #quirky way to do this
 
 for t in total hit miss; do
     targetImgName=mlp-stack-$t-cpiformat-cpi-graph-pretty.png
