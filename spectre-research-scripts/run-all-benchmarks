@@ -35,7 +35,7 @@ parallel=false
 size=16
 kernels="bc bfs cc cc_sv pr pr_spmv sssp tc"
 apps="blackscholes bodytrack facesim ferret fluidanimate freqmine raytrace swaptions vips x264"
-mitigations="Baseline DelayExecute STT STT+FSAB"
+mitigations="Baseline DelayExecute STT"
 fsid=false
 parsec_input="simmedium"
 benchmark="gap"
@@ -151,13 +151,15 @@ fi
 run_one_parsec(){
     a=$1
     m=$2
-    run-parsec $a $parsec_input $m $m $additionalFlags >$redirection
+    cpu=$3
+    taskset -c "$cpu" run-parsec $a $parsec_input $m $m $additionalFlags >$redirection
 }
 
 run_one_gap(){
     k=$1
     m=$2
-    run-benchmark "$k" "$size" "$m" 1 "$m" --roi $additionalFlags >$redirection
+    cpu=$3
+    taskset -c "$cpu" run-benchmark "$k" "$size" "$m" 1 "$m" --roi $additionalFlags >$redirection
 }
 
 if [ "$parallel" = false ]; then 
@@ -189,29 +191,33 @@ else
 fi
 
 runningCount=0
+cpu=0
+num_cpus=$(nproc --all)
 
 if [ "$benchmark" = "gap" ]; then
 for k in $kernels; do
     for m in $mitigations; do
         if [ "$parallel" = true ]; then 
-            run_one_gap $k $m &
+            run_one_gap $k $m $cpu &
+	    cpu=$(( (cpu + 1) % num_cpus ))
         else
             run_one_gap $k $m
-            runningCount=$((runningCount + 1))
             echo "Finished experiment $runningCount/$total"
         fi
+        runningCount=$((runningCount + 1))
     done
 done
 elif [ "$benchmark" = "parsec" ]; then
 for a in $apps; do
     for m in $mitigations; do
         if [ "$parallel" = true ]; then 
-            run_one_parsec $a $m &
+            run_one_parsec $a $m $cpu &
+	    cpu=$(( (cpu + 1) % num_cpus ))
         else
             run_one_parsec $a $m
-            runningCount=$((runningCount + 1))
             echo "Finished experiment $runningCount/$total"
         fi
+        runningCount=$((runningCount + 1))
     done
 done
 else
