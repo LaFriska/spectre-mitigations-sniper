@@ -16,7 +16,7 @@ class MLPMemoryLevels {
     enum memlevel_t {
         ENUM_START, 
         DEPENDENCY_BOUND, // pre-L1 level counting hypothetical MLP from loads unable to issue due to dependencies
-        SPECTRE_BOUND, // pre-L1 level counting hypothetical MLP from loads unable to issue due to spectre mitigations (DelayExecute, NoSpecLoad, variations of STT)
+        SPECTRE_BOUND, // pre-L1 level counting hypothetical MLP from loads unable to issue due to spectre mitigations (DelayExecute, variations of STT)
         STRUCTURAL_BOUND, // pre-L1 level counting hypothetical MLP from loads unable to issue due to structural hazards
         L1,
         L2,

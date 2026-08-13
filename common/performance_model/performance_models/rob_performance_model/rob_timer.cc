@@ -895,14 +895,6 @@ SubsecondTime RobTimer::doIssue()
 
       else if (uop->getMicroOp()->isStore() && (!head_of_queue || !store_queue.hasFreeSlot(now)))
          canIssue = false;          // store queue full
-
-      // Disable loads from executing unless it is at the head of ROB.
-      else if (spectre_mitigation == "NoSpecLoad" && uop->getMicroOp()->isLoad() && !head_of_queue){
-         canIssue = false;
-         entry->cantIssueBecauseOfSpectre = true;
-         if (!wasSpectreBound)
-            entry->spectreBoundStart = now.getCycleCount();
-      }
       
       // Disable loads from executing unless it is visible. (DelayExecute)
       else if (spectre_mitigation == "DelayExecute" && uop->getMicroOp()->isLoad() && !isVisible(i)){
