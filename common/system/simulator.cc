@@ -233,24 +233,6 @@ void Simulator::collectAdditionalData(){
             out.close();
          }
       }
-
-      //-- FSID --
-      //store fsid sequence into a output file.
-      if( c->getBoolDefault("spectre_mitigation/recordFSIDSequence", false) && c->hasKey("spectre_mitigation/type")){
-         std::vector<UInt64> fsidSequence = robpm.getFSIDSequence();
-         String fn = Sim()->getConfig()->formatOutputFileName("fsidSequence.out");
-         std::cout << "file name: " << fn << std::endl;
-         std::ofstream file(fn.c_str());
-
-         for(uint32_t i = 0; i < fsidSequence.size(); i++){
-            file << fsidSequence[i];
-            if(i != fsidSequence.size() - 1){
-               file << ",";
-            }
-         }
-
-         file.close();
-      }     
    }catch (const std::bad_cast&) {
       //who cares if any other performance models
    }

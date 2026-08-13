@@ -44,12 +44,7 @@ RobTimer::RobTimer(
       
       // stores spectre mitigation config variables
       : spectre_mitigation(Sim()->getCfg()->hasKey("spectre_mitigation/type") ? Sim()->getCfg()->getString("spectre_mitigation/type") : "Baseline")
-      , useFSAB(Sim()->getCfg()->getBoolDefault("spectre_mitigation/stt/useFSAB", false))
-      , fsabSize(Sim()->getCfg()->hasKey("spectre_mitigation/stt/fsabSize") ? Sim()->getCfg()->getInt("spectre_mitigation/stt/fsabSize") : 256) //defaults fsab size to 256
       , doPrintRob(Sim()->getCfg()->getBoolDefault("spectre_mitigation/printRob", false))
-      , nextFSID(1)
-      , fsab(fsabSize)
-      
       , dispatchWidth(dispatch_width)
       , commitWidth(Sim()->getCfg()->getIntArray("perf_model/core/rob_timer/commit_width", core->getId()))
       , windowSize(window_size) // windowSize = ROB length = 96 for Core2
@@ -86,9 +81,6 @@ RobTimer::RobTimer(
                            Sim()->getCfg()->getIntArray("perf_model/core/rob_timer/mlp_histogram/count_interval", core->getId()) : 1)
 
       , vp(0)
-      , multiAccessorStallCount(0)
-      , fsabHits(0)
-      , fsabMisses(0)
 {
 
    registerStatsMetric("rob_timer", core->getId(), "time_skipped", &time_skipped);
@@ -177,10 +169,6 @@ RobTimer::RobTimer(
       registerStatsMetric("rob_timer", core->getId(), name, &(m_producerInsDistance[i]));
    }
 
-   // Register FSAB related stats
-   registerStatsMetric("rob_timer", core->getId(), "fsabHits", &fsabHits);
-   registerStatsMetric("rob_timer", core->getId(), "fsabMisses", &fsabMisses);
-
    if (m_mlp_histogram)
    {
       m_intervalsSinceLastCount = 0;
@@ -249,14 +237,8 @@ void RobTimer::RobEntry::init(DynamicMicroOp *_uop, UInt64 sequenceNumber)
 
    // We'll decouple taint tracking logic from rob entry.
    yrot = 0;
-   fsid = 0;
    isAccess = false;
    isTainted = false;
-   multipleAccessors = false;
-   fsabHitMissAlreadyAccounted = false;
-   allowTaintedTransmitters = false; //by default do NOT allow tainted transmitters
-   hasUpdatedFSAB = false;
-
    cantIssueBecauseOfSpectre = false; // by default an issue can't issue not because of spectre
    spectreBoundStart = 0;
    numCyclesSpectreBound = 0;
@@ -334,12 +316,6 @@ STT tainting rules abstracted for sniper for analysing performance.
 */
 void RobTimer::taint(RobEntry *ent){
 
-   //evict fsid entry from the unordered map if we see a store:
-   // a store to a address changes the secret held in that address.
-   if(ent->uop->getMicroOp()->isStore() && addressToFSID.contains(ent->uop->getAddress().address)){
-      addressToFSID.erase(ent->uop->getAddress().address);
-   }
-
    // //Check for tainted input registers
    DynamicMicroOp *duop = ent->uop;
    for(uint32_t i = 0; i < duop->getDependenciesLength(); i++){
@@ -350,12 +326,6 @@ void RobTimer::taint(RobEntry *ent){
       if(prodEntry->isTainted || prodEntry->isAccess) {
 
          uint64_t prodYrot = prodEntry->isAccess ? prodEntry->uop->getSequenceNumber() : prodEntry->yrot;
-         
-         if(ent->isTainted && ent->yrot != prodYrot){
-            //this instruction already tainted by a different accessor
-            ent->multipleAccessors = true;
-         }
-
          // we found a tainted input (producer output tainted)
          ent->isTainted = true;
          ent->yrot = std::max(ent->yrot, prodYrot);
@@ -366,16 +336,6 @@ void RobTimer::taint(RobEntry *ent){
    //Check for access instructions
    if(isAccess(ent->uop)){
       ent->isAccess = true;
-
-      //fsid things
-      UInt64 addr = ent->uop->getAddress().address;
-      if(addressToFSID.contains(addr)){
-         ent->fsid = addressToFSID[addr];
-      }else{
-         ent->fsid = nextFSID;
-         addressToFSID[addr] = nextFSID;
-         nextFSID++;
-      }
    }
 }
 
@@ -710,14 +670,7 @@ SubsecondTime RobTimer::doDispatch(SubsecondTime **cpiComponent)
 }
 
 /* 
-Check for store-to-load forwarding for whether we want to allow transmitters to speculatively
-execute when accessor is speculative, in actual uarch we don't need such a complex
-search, we can reuse store-to-load forwarding logic.
-
-Return nullptr if there are none
-
-NOT TO BE CONFUSED with youngest older matching store, this function does not consider 
-stores past the visibility point, as non-speculative stores would have already updated FSAB.
+Check for store-to-load forwarding. TODO document this more in depth
 */
 RobTimer::RobEntry *RobTimer::getYoungestOlderMatchingSpeculativeStore(uint64_t idx, UInt64 addr){
    if(idx == 0) return nullptr;
@@ -757,15 +710,6 @@ void RobTimer::issueInstruction(uint64_t idx, SubsecondTime &next_event)
 
    if (uop.getMicroOp()->isLoad())
    {
-
-      if(useFSAB){
-          //Load instructions that hit FSAB should not stall transmitters.
-         bool hit = fsab.access(uop.getAddress().address);
-         // FSAB hit and no store-to-load forwarding
-         if(hit && getYoungestOlderMatchingSpeculativeStore(idx, uop.getAddress().address) == nullptr) 
-            entry->allowTaintedTransmitters = true;
-      }
-
       load_queue.getCompletionTime(now, uop.getExecLatency() * now.getPeriod(), uop.getAddress().address);
    }
    else if (uop.getMicroOp()->isStore())
@@ -969,55 +913,24 @@ SubsecondTime RobTimer::doIssue()
       }
 
       /*
-      * This section implements STT's transmit instruction blocker, along with my FSAB optimisation.
-      * In theory most performance degradation of STT should come from this part, as the baseline 
-      * CPU skips this block and issues regardlessly. 
+      * This section implements STT's transmit instruction blocker.
       */
       else if(spectre_mitigation == "STT"){
-
+         
+         //TODO put this in a variable
          bool blockExplicitLoads = Sim()->getCfg()->getBoolDefault("spectre_mitigation/stt/blockExplicitLoads", false);
 
          if(blockExplicitLoads && uop->getMicroOp()->isLoad() && entry->isTainted){
 
             UInt64 yrot = entry->yrot;
-            RobEntry *accessor = findEntryBySequenceNumber(yrot);
+            // RobEntry *accessor = findEntryBySequenceNumber(yrot);
             LOG_ASSERT_ERROR(vp < m_num_in_rob,  "A tainted transmitter exists but all instructions are visible");
             LOG_ASSERT_ERROR(yrot >= rob.at(vp).uop->getSequenceNumber(), "If a transmitter is tainted, accessor must be younger than VP, which implies accessor is speculative.");
-
-            if(Sim()->getCfg()->getBoolDefault("spectre_mitigation/recordFSIDSequence", false) && !recordedAccessSeqs.contains(yrot)){
-               fsidSequence.push_back(accessor->fsid);
-               recordedAccessSeqs.insert(yrot);
-            }
-            
-            // FSAB hit
-            if(useFSAB && accessor->allowTaintedTransmitters){
-               
-               //only do if doesn't have multiple accessors through
-               if(!entry->multipleAccessors){
-
-                  if(!entry->fsabHitMissAlreadyAccounted) {
-                     fsabHits += 1;
-                     entry->fsabHitMissAlreadyAccounted = true;
-                  }
-                  
-                  goto CAN_ISSUE;
-               }else if(!stalledTransmittersWithMultiAccessors.contains(entry->uop->getSequenceNumber())){
-                  multiAccessorStallCount += 1;
-                  stalledTransmittersWithMultiAccessors.insert(entry->uop->getSequenceNumber()); //just for book keeping
-               }
-               
-            }
-
             canIssue = false;
             entry->cantIssueBecauseOfSpectre = true; // used for spectre-bound MLP stack region
             if (!wasSpectreBound)
                entry->spectreBoundStart = now.getCycleCount();
-
-            if(!entry->fsabHitMissAlreadyAccounted) {
-               fsabMisses += 1;
-               entry->fsabHitMissAlreadyAccounted = true;
-            }
-
+            
          }else goto CAN_ISSUE;
       }
 
@@ -1182,25 +1095,11 @@ bool RobTimer::futuristicVpModelInstructionPredicate(RobEntry *ent){
 /*
 * Updates visibility point, assuming the current vp pointer
 * points to a valid older or equal entry in the rob as the new
-* vp. If using FSAB also modify fsab in program order.
+* vp.
 */
 void RobTimer::updateVisibilityPoint(){
    vp = 0;
-   while(vp < m_num_in_rob && !spectreVpModelInstructionPredicate(&rob.at(vp))){
-
-      if(useFSAB){
-         RobEntry *e = &rob.at(vp);
-         if(!e->hasUpdatedFSAB){
-            const MicroOp *m = e->uop->getMicroOp();
-            if(m->isStore()){
-               fsab.invalidate(e->uop->getAddress().address);
-            }else if(m->isLoad()){
-               fsab.insert(e->uop->getAddress().address);
-            }
-            e->hasUpdatedFSAB = true;
-         }
-      }
-      
+   while(vp < m_num_in_rob && !spectreVpModelInstructionPredicate(&rob.at(vp))){      
       vp++;
    }
 }
@@ -1285,10 +1184,6 @@ void RobTimer::execute(uint64_t& instructionsExecuted, SubsecondTime& latency)
    }
 
    SubsecondTime next_issue    = doIssue();
-
-   if(spectre_mitigation == "STT" && useFSAB){
-      updateVisibilityPoint();
-   }
    SubsecondTime next_commit   = doCommit(instructionsExecuted);
 
 

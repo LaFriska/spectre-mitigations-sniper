@@ -11,21 +11,12 @@
 #define ANSI_YELLOW "\033[33m"
 #define ANSI_RESET "\033[0m"
 
-#define NO_UPDATE_FSAB 0
-#define UPDATE_FSAB 1
-#define UPDATED_FSAB 2
-
-//FSAB insertion policies
-#define IP_SATP 0
-#define IP_ALL  1
-
 #include "interval_timer.h"
 #include "rob_contention.h"
 #include "stats.h"
 #include "mlp-prefetch-accounting.h"
 #include <unordered_map>
 #include <unordered_set>
-#include "fsab.hpp"
 #include <deque>
 #include <list>
 
@@ -65,21 +56,8 @@ private:
          // Speculative taint tracking
          // set/get these fields directly. 
          bool isAccess;
-         // FSAB optimisation allowing tainted transmitters given that this is an access instruction.
-         bool allowTaintedTransmitters; 
-         // Whether this instruction had already updated FSAB
-         bool hasUpdatedFSAB;
-         bool fsabHitMissAlreadyAccounted;
-
          bool isTainted;
          UInt64 yrot;
-         //whether there's multiple accessors, FSAB optimisations do not apply to 
-         // transmitters with multiple accessors for security reasons.
-         bool multipleAccessors;
-
-         //Finding FSL. fsid only makes sense if isAccess = true
-         // we define fsid=0 as undefined or nonexistent value
-         UInt64 fsid;
          // set if and only if the instruction cannot issue *solely* because of spectre mitigations,
          bool cantIssueBecauseOfSpectre;
 
@@ -91,17 +69,7 @@ private:
 
    // configs
    const String spectre_mitigation;
-   const bool useFSAB;
-   const uint64_t fsabSize;
    const bool doPrintRob;
-
-   // For finding false secret Locality and other important data to optimise stt
-   std::unordered_map<UInt64, UInt64> addressToFSID;
-   UInt64 nextFSID;
-
-   //used to cache false secret addresses.
-   FSABuffer fsab;
-
    const uint64_t dispatchWidth;
    const uint64_t commitWidth;
    const uint64_t windowSize;
@@ -112,8 +80,6 @@ private:
    const bool inorder;
 
    // std::unordered_map<std::string, int> ages;
-   std::unordered_set<UInt64> recordedAccessSeqs;
-
    Core *m_core;
 
    typedef CircularQueue<RobEntry> Rob;
@@ -211,8 +177,6 @@ private:
    // Note that many comparisons should be between the sequence numbers of instruction pointed by the VP, not by this index
    // itself.
    UInt32 vp;
-   uint64_t multiAccessorStallCount;
-   std::unordered_set<uint64_t> stalledTransmittersWithMultiAccessors;
 
    RobEntry *findEntryBySequenceNumber(UInt64 sequenceNumber);
    SubsecondTime* findCpiComponent();
@@ -247,14 +211,6 @@ private:
    bool isAccess(DynamicMicroOp *uop);
 
 public:
-
-   //FSAB hit/miss rates
-   uint64_t fsabHits;
-   uint64_t fsabMisses;
-
-//public to record data in performance model
-   std::vector<UInt64> fsidSequence;
-
    //maps static instruction virtual address to number of cycle of spectre-bound stalls
    // it is responsible.
    std::unordered_map<IntPtr, UInt64> spectreBoundStalls;
