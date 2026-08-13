@@ -21,8 +21,6 @@ def get_mitigations(p):
             res.append(e.name)
 
     # TODO generalise this
-    if(sorted(res) == sorted(mprofile1)):
-        return mprofile1, colourprofile1
     if(sorted(res) == sorted(mprofile2)):
         return mprofile2, colourprofile2
 

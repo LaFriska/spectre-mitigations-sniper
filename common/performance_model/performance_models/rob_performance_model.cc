@@ -34,10 +34,3 @@ std::unordered_map<IntPtr, UInt64>& RobPerformanceModel::getSpectreBoundStalls()
    return rob_timer.spectreBoundStalls;
 }
 
-uint64_t RobPerformanceModel::getFsabHits(){
-   return rob_timer.fsabHits;
-}
-
-uint64_t RobPerformanceModel::getFsabMisses(){
-   return rob_timer.fsabMisses;
-}

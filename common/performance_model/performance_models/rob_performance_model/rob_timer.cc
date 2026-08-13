@@ -1047,10 +1047,6 @@ SubsecondTime RobTimer::doCommit(uint64_t& instructionsExecuted)
       if (entry->uop->isLast())
          instructionsExecuted++;
 
-   
-      recordedAccessSeqs.erase(entry->uop->getSequenceNumber());
-      stalledTransmittersWithMultiAccessors.erase(entry->uop->getSequenceNumber());
-
       entry->free();
       rob.pop();
       m_num_in_rob--;
