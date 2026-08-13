@@ -15,30 +15,31 @@ fi
 
 usage()
 {
-    echo "Usage: run-all-benchmarks [-h|--help] [--prefetch]"
-    echo "          [--print-sniper]"
-    echo "          [--collect-fsid]"
-    echo "          [--parsec]"
-    echo "          [--gap]"
-    echo "          [-p | -parallel]"
-    echo "          [-s <graph size>]"
-    echo "          [-k <space-separated gapbs kernel list>]"
-    echo "          [-a <space-separated parsec app list>]"
-    echo "          [-i <parsec input>]"
-    echo "          [-m <space-separated mitigation list>]"
+    echo "Usage: run-all-benchmarks [-h|--help]"
+    echo "          [--prefetch]        (enables linear stride prefetcher)" 
+    echo "          [--mlp-stacks]      (collect data to generate MLP stacks)"
+    echo "          [--print-sniper]    (prints sniper experiments standard out)"
+    echo "          [--parsec]          (runs parsec benchmarks)"
+    echo "          [--gap]             (runs gap benchmarks)"
+    echo "          [-p | -parallel]    (runs experiments in parallel)"
+    echo "          [-s <graph size>]   (specify GAP graph sizes)"
+    echo "          [-k <space-separated gapbs kernel list>]    (specify list of GAP kernels to run e.g. -k \"bc bfs cc\")"
+    echo "          [-a <space-separated parsec app list>]      (specify list of parsec apps to run e.g. -a \"blackscholes vips\")"
+    echo "          [-i <parsec input>]                         (specify parsec input e.g. -i simsmall)"
+    echo "          [-m <space-separated mitigation list>]      (specify spectre mitigation list e.g. -m \"Baseline STT\")"
     echo "The default benchmark is GAP. If using parsec, please pass input through -i."
 }
 
 prefetch=false
-mlpstacks=false # disabled for now. 
+mlpstack=false # disabled for now. 
 parallel=false
 size=16
 kernels="bc bfs cc cc_sv pr pr_spmv sssp tc"
 apps="blackscholes bodytrack facesim ferret fluidanimate freqmine raytrace swaptions vips x264"
 mitigations="Baseline DelayExecute STT"
-fsid=false
 parsec_input="simmedium"
-benchmark="gap"
+gap=false
+parsec=false
 redirection="/dev/null"
 
 while [ "$#" -gt 0 ]; do
@@ -52,9 +53,9 @@ while [ "$#" -gt 0 ]; do
             prefetch=true
             shift
             ;;
-
-        --collect-fsid)
-            fsid=true
+        
+        --mlp-stacks)
+            mlpstack=true
             shift
             ;;
 
@@ -102,12 +103,12 @@ while [ "$#" -gt 0 ]; do
             ;;
 
         --parsec)
-            benchmark="parsec"
+            parsec=true
             shift
             ;;
 
         --gap)
-            benchmark="gap"
+            gap=true
             shift
             ;;
         -i)
@@ -139,13 +140,18 @@ while [ "$#" -gt 0 ]; do
     esac
 done
 
+if [ $parsec = false ] && [ $gap = false ]; then
+    echo "please specify --parsec, or --gap, or both."
+    exit 1
+fi
+
 additionalFlags=""
 if [ "$prefetch" = true ]; then
     additionalFlags="-c prefetcher"
 fi
 
-if [ "$fsid" = true ]; then
-    additionalFlags="$additionalFlags -g spectre_mitigation/recordFSIDSequence=true"
+if [ "$mlpstack" = true ]; then
+    additionalFlags="$additionalFlags -c mlpstack"
 fi
 
 run_one_parsec(){
@@ -194,7 +200,7 @@ runningCount=0
 cpu=0
 num_cpus=$(nproc --all)
 
-if [ "$benchmark" = "gap" ]; then
+if [ $gap = true ]; then
 for k in $kernels; do
     for m in $mitigations; do
         if [ "$parallel" = true ]; then 
@@ -207,7 +213,9 @@ for k in $kernels; do
         runningCount=$((runningCount + 1))
     done
 done
-elif [ "$benchmark" = "parsec" ]; then
+fi
+
+if [ $parsec = true ]; then
 for a in $apps; do
     for m in $mitigations; do
         if [ "$parallel" = true ]; then 
@@ -220,8 +228,6 @@ for a in $apps; do
         runningCount=$((runningCount + 1))
     done
 done
-else
-    echo "unknown benchmark: $benchmark"
 fi
 
 wait
