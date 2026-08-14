@@ -22,6 +22,8 @@
 #include "instruction.h"
 #include "mlp-memory-levels.h"
 #include "mlp-prefetch-accounting.h"
+#include "thread.h"
+#include "routine_tracer.h"
 
 #include <cstdint>
 #include <iostream>
@@ -48,8 +50,8 @@ RobTimer::RobTimer(
       , blockExplicitLoads(Sim()->getCfg()->getBoolDefault("spectre_mitigation/STT/blockExplicitLoads", true))
       , blockExplicitTimingArithmetic(Sim()->getCfg()->getBoolDefault("spectre_mitigation/STT/blockExplicitTimingArithmetic", true))
       , blockImplicitBranches(Sim()->getCfg()->getBoolDefault("spectre_mitigation/STT/blockImplicitBranches", true))
-      , blockImplicitStoreLoadForwarding(Sim()->getCfg()->getBoolDefault("spectre_mitigation/STT/blockImplicitStoreLoadForwarding", true))
-      , blockImplicitMemorySpeculation(Sim()->getCfg()->getBoolDefault("spectre_mitigation/STT/blockImplicitMemorySpeculation", true))
+      , blockImplicitStoreLoadForwarding(Sim()->getCfg()->getBoolDefault("spectre_mitigation/STT/blockImplicitStoreLoadForwarding", false))
+      , blockImplicitMemorySpeculation(Sim()->getCfg()->getBoolDefault("spectre_mitigation/STT/blockImplicitMemorySpeculation", false))
 
       , doPrintRob(Sim()->getCfg()->getBoolDefault("spectre_mitigation/printRob", false))
 
@@ -383,10 +385,7 @@ boost::tuple<uint64_t,SubsecondTime> RobTimer::simulate(const std::vector<Dynami
       this->registerDependencies->setDependencies(*entry->uop, lowestValidSequenceNumber);
       this->memoryDependencies->setDependencies(*entry->uop, lowestValidSequenceNumber);
 
-      if (m_store_to_load_forwarding && entry->uop->getMicroOp()->isLoad() && 
-      // effective remove performance improvements of store to load forwarding
-      // if STT blocks store load forwarding
-      !(spectre_mitigation == "STT" && blockImplicitStoreLoadForwarding))
+      if (m_store_to_load_forwarding && entry->uop->getMicroOp()->isLoad())
       {
          for(unsigned int i = 0; i < entry->uop->getDependenciesLength(); ++i)
          {
@@ -952,6 +951,17 @@ SubsecondTime RobTimer::doIssue()
             entry->cantIssueBecauseOfSpectre = true; // used for spectre-bound MLP stack region
             if (!wasSpectreBound)
                entry->spectreBoundStart = now.getCycleCount();
+
+            Thread *thread = m_core->getThread();
+            RoutineTracerThread *rt = thread ? thread->getRoutineTracer() : NULL;
+
+            if (rt) {
+               const CallStack &stack = rt->getCallStack();
+
+               std::cout << " stack:";
+               for (CallStack::const_iterator it = stack.begin(); it != stack.end(); ++it)
+                  std::cout << " 0x" << std::hex << *it << std::dec;
+            }
             
          }else goto CAN_ISSUE;
       }

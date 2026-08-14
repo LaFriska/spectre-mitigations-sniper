@@ -205,11 +205,11 @@ for k in $kernels; do
     for m in $mitigations; do
         if [ "$parallel" = true ]; then 
             run_one_gap $k $m $cpu &
-	    cpu=$(( (cpu + 1) % num_cpus ))
         else
-            run_one_gap $k $m
+            run_one_gap $k $m $cpu
             echo "Finished experiment $runningCount/$total"
         fi
+        cpu=$(( (cpu + 1) % num_cpus ))
         runningCount=$((runningCount + 1))
     done
 done
@@ -220,12 +220,12 @@ for a in $apps; do
     for m in $mitigations; do
         if [ "$parallel" = true ]; then 
             run_one_parsec $a $m $cpu &
-	    cpu=$(( (cpu + 1) % num_cpus ))
         else
-            run_one_parsec $a $m
+            run_one_parsec $a $m $cpu
             echo "Finished experiment $runningCount/$total"
         fi
         runningCount=$((runningCount + 1))
+        cpu=$(( (cpu + 1) % num_cpus ))
     done
 done
 fi
