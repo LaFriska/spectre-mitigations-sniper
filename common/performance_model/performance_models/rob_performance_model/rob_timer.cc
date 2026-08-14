@@ -383,7 +383,10 @@ boost::tuple<uint64_t,SubsecondTime> RobTimer::simulate(const std::vector<Dynami
       this->registerDependencies->setDependencies(*entry->uop, lowestValidSequenceNumber);
       this->memoryDependencies->setDependencies(*entry->uop, lowestValidSequenceNumber);
 
-      if (m_store_to_load_forwarding && entry->uop->getMicroOp()->isLoad())
+      if (m_store_to_load_forwarding && entry->uop->getMicroOp()->isLoad() && 
+      // effective remove performance improvements of store to load forwarding
+      // if STT blocks store load forwarding
+      !(spectre_mitigation == "STT" && blockImplicitStoreLoadForwarding))
       {
          for(unsigned int i = 0; i < entry->uop->getDependenciesLength(); ++i)
          {
@@ -836,6 +839,8 @@ bool RobTimer::isVisible(uint64_t instIndex){
 }
 
 /*
+Returns whether a uop is an arithmetic instruction with data-dependent timing.
+
 The authors of STT never specified which x86 instructions are considered timing-dependant, and it also depends on
 uarch. For sake of simplicity, we will consider floating point multiplications, divisions, addions and subtractions 
 along with integer divisions as data-dependant arithmetic. 
@@ -854,7 +859,7 @@ bool RobTimer::isTransmitter(uint64_t instIndex){
 
    if(blockExplicitLoads && mop->isLoad()) return true;
    if(blockExplicitTimingArithmetic && isTimingArithmetic(mop)) return true;
-   //TODO
+   if(blockImplicitBranches && mop->isBranch()) return true;
    return false;
    
 }
@@ -937,10 +942,8 @@ SubsecondTime RobTimer::doIssue()
       */
       else if(spectre_mitigation == "STT"){
 
-         bool isTransmitter = false; 
-
-         if(blockExplicitLoads && uop->getMicroOp()->isLoad() && entry->isTainted){
-
+         bool t = isTransmitter(i); 
+         if(t){
             UInt64 yrot = entry->yrot;
             // RobEntry *accessor = findEntryBySequenceNumber(yrot);
             LOG_ASSERT_ERROR(vp < m_num_in_rob,  "A tainted transmitter exists but all instructions are visible");
