@@ -67,8 +67,15 @@ private:
          UInt64 numCyclesSpectreBound;
    };
 
-   // configs
+   // type of spectre mitigation: STT, DelayExecute, or just Baseline (insecure processor)
    const String spectre_mitigation;
+   // types of STT side channels being closed
+   const bool blockExplicitLoads;
+   const bool blockExplicitTimingArithmetic;
+   const bool blockImplicitBranches;
+   const bool blockImplicitStoreLoadForwarding;
+   const bool blockImplicitMemorySpeculation;
+
    const bool doPrintRob;
    const uint64_t dispatchWidth;
    const uint64_t commitWidth;
@@ -195,6 +202,7 @@ private:
    void execute(uint64_t& instructionsExecuted, SubsecondTime& latency);
    SubsecondTime doDispatch(SubsecondTime **cpiComponent);
    bool isVisible(uint64_t instIndex);
+   bool isTransmitter(uint64_t instIndex);
    SubsecondTime doIssue();
    SubsecondTime doCommit(uint64_t& instructionsExecuted);
    RobEntry *getYoungestOlderMatchingSpeculativeStore(uint64_t idx, UInt64 addr);

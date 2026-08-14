@@ -44,7 +44,15 @@ RobTimer::RobTimer(
       
       // stores spectre mitigation config variables
       : spectre_mitigation(Sim()->getCfg()->hasKey("spectre_mitigation/type") ? Sim()->getCfg()->getString("spectre_mitigation/type") : "Baseline")
+
+      , blockExplicitLoads(Sim()->getCfg()->getBoolDefault("spectre_mitigation/STT/blockExplicitLoads", true))
+      , blockExplicitTimingArithmetic(Sim()->getCfg()->getBoolDefault("spectre_mitigation/STT/blockExplicitTimingArithmetic", true))
+      , blockImplicitBranches(Sim()->getCfg()->getBoolDefault("spectre_mitigation/STT/blockImplicitBranches", true))
+      , blockImplicitStoreLoadForwarding(Sim()->getCfg()->getBoolDefault("spectre_mitigation/STT/blockImplicitStoreLoadForwarding", true))
+      , blockImplicitMemorySpeculation(Sim()->getCfg()->getBoolDefault("spectre_mitigation/STT/blockImplicitMemorySpeculation", true))
+
       , doPrintRob(Sim()->getCfg()->getBoolDefault("spectre_mitigation/printRob", false))
+
       , dispatchWidth(dispatch_width)
       , commitWidth(Sim()->getCfg()->getIntArray("perf_model/core/rob_timer/commit_width", core->getId()))
       , windowSize(window_size) // windowSize = ROB length = 96 for Core2
@@ -307,12 +315,9 @@ bool RobTimer::isAccess(DynamicMicroOp *uop){
 
 /*
 Given a new rob entry let's taint it using
-STT tainting rules abstracted for sniper for analysing performance.
-1. Access instructions (loads) have tainted output
-2. An instruction depending on tainted arguments must have yrot set 
-   as the youngest access instruction sequence number that caused the taint.
-3. An instruciton with tainted arguments which sets a destination register must 
-   have isOutputTainted = true.
+STT tainting rules. Accessors are marked as an accessor. 
+Other instructions which depend on tainted older instructions or
+older accessors are tainted. 
 */
 void RobTimer::taint(RobEntry *ent){
 
@@ -321,7 +326,6 @@ void RobTimer::taint(RobEntry *ent){
    for(uint32_t i = 0; i < duop->getDependenciesLength(); i++){
       uint64_t prodseq = duop->getDependency(i);
       LOG_ASSERT_ERROR(prodseq < duop->getSequenceNumber(), "a producer must be older than a consumer.")
-
       RobEntry *prodEntry = findEntryBySequenceNumber(prodseq);
       if(prodEntry->isTainted || prodEntry->isAccess) {
 
@@ -831,6 +835,30 @@ bool RobTimer::isVisible(uint64_t instIndex){
    return instIndex < vp;
 }
 
+/*
+The authors of STT never specified which x86 instructions are considered timing-dependant, and it also depends on
+uarch. For sake of simplicity, we will consider floating point multiplications, divisions, addions and subtractions 
+along with integer divisions as data-dependant arithmetic. 
+*/
+bool isTimingArithmetic(const MicroOp *mop){
+   return mop->isDiv() || mop->getSubtype() == MicroOp::UOP_SUBTYPE_FP_MULDIV || mop->getSubtype() == MicroOp::UOP_SUBTYPE_FP_ADDSUB;
+}
+
+/*
+Given an index into the ROB, classify the entry as whether it is a transmitter.
+*/
+bool RobTimer::isTransmitter(uint64_t instIndex){
+   RobEntry *e = &rob.at(instIndex);
+   if(!e->isTainted) return false; // transmitters are tainted.
+   const MicroOp *mop = e->uop->getMicroOp();
+
+   if(blockExplicitLoads && mop->isLoad()) return true;
+   if(blockExplicitTimingArithmetic && isTimingArithmetic(mop)) return true;
+   //TODO
+   return false;
+   
+}
+
 SubsecondTime RobTimer::doIssue()
 {
    uint64_t num_issued = 0;
@@ -908,9 +936,8 @@ SubsecondTime RobTimer::doIssue()
       * This section implements STT's transmit instruction blocker.
       */
       else if(spectre_mitigation == "STT"){
-         
-         //TODO put this in a variable
-         bool blockExplicitLoads = Sim()->getCfg()->getBoolDefault("spectre_mitigation/stt/blockExplicitLoads", false);
+
+         bool isTransmitter = false; 
 
          if(blockExplicitLoads && uop->getMicroOp()->isLoad() && entry->isTainted){
 
@@ -941,17 +968,6 @@ SubsecondTime RobTimer::doIssue()
       if(wasSpectreBound && !entry->cantIssueBecauseOfSpectre){
          entry->numCyclesSpectreBound += (now.getCycleCount() - entry->spectreBoundStart);
       }
-
-      // if(entry->cantIssueBecauseOfSpectre){
-      //    LOG_ASSERT_ERROR(!canIssue, "cantIssueBecauseOfSpectre is set but canIssue is also set.");
-      //    if(entry->cantIssueBecauseOfSpectre){
-      //       Instruction *inst = entry->uop->getMicroOp()->getInstruction();
-      //       IntPtr staticAddress = inst->getAddress();
-      //       String disass = inst->getDisassembly();
-      //       std::cout << std::hex << staticAddress << ": " << disass << std::endl;
-      //    }
-      // }
-
 
       if (canIssue)
       {
