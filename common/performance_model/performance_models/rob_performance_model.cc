@@ -30,7 +30,11 @@ void RobPerformanceModel::notifyElapsedTimeUpdate()
    rob_timer.synchronize(m_elapsed_time.getElapsedTime());
 }
 
-std::unordered_map<IntPtr, UInt64>& RobPerformanceModel::getSpectreBoundStalls(){
-   return rob_timer.spectreBoundStalls;
+std::unordered_map<IntPtr, UInt64>& RobPerformanceModel::getTransmitterBlame(){
+   return rob_timer.s_transmitter_blame;
+}
+
+std::unordered_map<IntPtr, UInt64>& RobPerformanceModel::getAccessorBlame(){
+   return rob_timer.s_accessor_blame;
 }
 

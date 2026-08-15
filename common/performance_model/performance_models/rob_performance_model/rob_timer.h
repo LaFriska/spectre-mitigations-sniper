@@ -7,6 +7,7 @@
 #ifndef ROBTIMER_HPP_
 #define ROBTIMER_HPP_
 
+#include "subsecond_time.h"
 #define ANSI_RED "\033[31m"
 #define ANSI_YELLOW "\033[33m"
 #define ANSI_RESET "\033[0m"
@@ -23,6 +24,11 @@
 class RobTimer
 {
 private:
+   struct STTBlameSegment {
+      IntPtr transmitterPC;
+      IntPtr accessorPC;
+      UInt64 cycles;
+   };
    class RobEntry
    {
       private:
@@ -59,12 +65,24 @@ private:
          bool isTainted;
          UInt64 yrot;
          // set if and only if the instruction cannot issue *solely* because of spectre mitigations,
-         bool cantIssueBecauseOfSpectre;
 
-         //Time when this instruction started spectre bound. Undefined when cantIssueBecauseOfSpectre is false
+         // TODO get rid of this and use more accurate cycle accounting algorithm
+         bool cantIssueBecauseOfSpectre;
          UInt64 spectreBoundStart;
-         //total num of cycles spectre bounded.
          UInt64 numCyclesSpectreBound;
+
+         // variables for our instruction blame, and accurate lost cycles 
+         // due to spectre calculation
+         UInt64 nstt_readyMax; // approximation of ready if without STT.
+         UInt64 nstt_resultReady;
+         UInt64 nstt_done;
+         UInt64 cycle_entered_rob_head;
+
+         //attributes segments of cycles lost in total inflight lifetime of this instruction to transmitter and
+         //accessor addresses in order. This will give us a more accurate instruction blame.
+         std::vector<STTBlameSegment> blameSegments;
+         IntPtr accessorPC;
+
    };
 
    // type of spectre mitigation: STT, DelayExecute, or just Baseline (insecure processor)
@@ -218,10 +236,17 @@ private:
    void untaint();
    bool isAccess(DynamicMicroOp *uop);
 
+   //helpers
+   void markHead();
+   void accountHead();
+   void hideBlameSegments(std::vector<STTBlameSegment>& segments, UInt64 keep);
+
 public:
-   //maps static instruction virtual address to number of cycle of spectre-bound stalls
-   // it is responsible.
-   std::unordered_map<IntPtr, UInt64> spectreBoundStalls;
+   // Blame stacks: which static instruction addresses make up x%
+   // number of transmitters or accessors? 
+   // Maps static addresses to number of blamed stalls
+   std::unordered_map<IntPtr, UInt64> s_accessor_blame;
+   std::unordered_map<IntPtr, UInt64> s_transmitter_blame;
 
    RobTimer(Core *core, PerformanceModel *perf, const CoreModel *core_model, int misprediction_penalty, int dispatch_width, int window_size);
    ~RobTimer();

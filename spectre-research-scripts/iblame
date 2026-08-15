@@ -9,8 +9,6 @@ SNIPER_ROOT = None
 
 def read_instruction_blame(directory):
 
-    path = os.path.join(directory, "instructionBlame.csv")
-
     entries = []
 
     with open(path, "r") as f:

@@ -252,6 +252,12 @@ void RobTimer::RobEntry::init(DynamicMicroOp *_uop, UInt64 sequenceNumber)
    cantIssueBecauseOfSpectre = false; // by default an issue can't issue not because of spectre
    spectreBoundStart = 0;
    numCyclesSpectreBound = 0;
+   nstt_readyMax = 0;
+   nstt_resultReady = 0;
+   nstt_done = 0;
+   cycle_entered_rob_head = UINT64_MAX;
+   accessorPC = 0;
+   blameSegments.clear();
 }
 
 void RobTimer::RobEntry::free()
@@ -334,9 +340,12 @@ void RobTimer::taint(RobEntry *ent){
          uint64_t prodYrot = prodEntry->isAccess ? prodEntry->uop->getSequenceNumber() : prodEntry->yrot;
          // we found a tainted input (producer output tainted)
          ent->isTainted = true;
-         ent->yrot = std::max(ent->yrot, prodYrot);
+         if(prodYrot > ent->yrot){
+            ent->yrot = prodYrot;
+            ent->accessorPC = prodEntry->isAccess ? prodEntry->uop->getMicroOp()->getInstruction()->getAddress()
+                                                  : prodEntry->accessorPC;
+         }
       }
-
    }
    
    //Check for access instructions
@@ -419,7 +428,11 @@ boost::tuple<uint64_t,SubsecondTime> RobTimer::simulate(const std::vector<Dynami
          {
             // If producer is already done (but hasn't reached writeback stage), remove it from our dependency list
             deps_to_remove[num_dtr++] = entry->uop->getDependency(i);
+            if (spectre_mitigation == "STT" && prodEntry->done > entry->readyMax)
+               entry->blameSegments = prodEntry->blameSegments;
             entry->readyMax = std::max(entry->readyMax, prodEntry->done);
+            if(spectre_mitigation == "STT")
+               entry->nstt_readyMax = std::max(entry->nstt_readyMax, prodEntry->nstt_done);
          }
          else
          {
@@ -606,12 +619,18 @@ SubsecondTime RobTimer::doDispatch(SubsecondTime **cpiComponent)
          ++m_num_in_rob;
          ++m_rs_entries_used;
 
+         if(m_num_in_rob == 1 && spectre_mitigation == "STT"){
+            markHead(); //mark head if dispatched into head.
+         }
+
          uops_dispatched++;
          if (uop.isLast())
             instrs_dispatched++;
 
          // If uop is already ready, we may need to issue it in the following cycle
          entry->ready = std::max(entry->ready, (now + 1ul).getElapsedTime());
+         if(spectre_mitigation == "STT")
+            entry->nstt_readyMax = std::max(entry->nstt_readyMax, SubsecondTime::divideRounded(now + 1ul, now.getPeriod()));
          next_event = std::min(next_event, entry->ready);
 
          #ifdef DEBUG_PERCYCLE
@@ -756,10 +775,25 @@ void RobTimer::issueInstruction(uint64_t idx, SubsecondTime &next_event)
    entry->cantIssueBecauseOfSpectre = false;
    entry->done = cycle_done;
 
-   if(entry->numCyclesSpectreBound > 0){
-      IntPtr staticAddress = entry->uop->getMicroOp()->getInstruction()->getAddress();
-      spectreBoundStalls.try_emplace(staticAddress, 0);
-      spectreBoundStalls[staticAddress] += entry->numCyclesSpectreBound;
+   if(spectre_mitigation == "STT"){
+      UInt64 actualReady = SubsecondTime::divideRounded(entry->ready, now.getPeriod());
+      LOG_ASSERT_ERROR(entry->nstt_readyMax <= actualReady, "actual ready time should be greater or equal to nstt_readyMax");
+      UInt64 inheritedSTT = actualReady - entry->nstt_readyMax;
+
+      if(entry->numCyclesSpectreBound > 0){
+         // then this is a transmitter
+         entry->blameSegments.push_back(
+            {
+               entry->uop->getMicroOp()->getInstruction()->getAddress(),
+               entry->accessorPC,
+               entry->numCyclesSpectreBound
+            }
+         );
+      }
+
+      UInt64 totalSTT = inheritedSTT + entry->numCyclesSpectreBound;
+      entry->nstt_resultReady = SubsecondTime::divideRounded(cycle_depend.getElapsedTime(), now.getPeriod()) - totalSTT;
+      entry->nstt_done = SubsecondTime::divideRounded(cycle_done, now.getPeriod()) - totalSTT;
    }
 
    next_event = std::min(next_event, entry->done);
@@ -775,8 +809,20 @@ void RobTimer::issueInstruction(uint64_t idx, SubsecondTime &next_event)
       RobEntry *depEntry = entry->getDependant(idx);
       LOG_ASSERT_ERROR(depEntry->uop->getDependenciesLength()> 0, "??");
 
-      // Remove uop from dependency list and update readyMax
-      depEntry->readyMax = std::max(depEntry->readyMax, cycle_depend.getElapsedTime());
+      SubsecondTime producerReady = cycle_depend.getElapsedTime();
+
+      // BEFORE changing readyMax, check whether this producer
+      // is the one making the dependent instruction actually ready latest.
+      if (spectre_mitigation == "STT" && producerReady > depEntry->readyMax)
+         depEntry->blameSegments = entry->blameSegments;
+
+      // Actual readiness
+      depEntry->readyMax = std::max(depEntry->readyMax, producerReady);
+
+      if (spectre_mitigation == "STT"){
+         depEntry->nstt_readyMax = std::max(depEntry->nstt_readyMax,entry->nstt_resultReady);
+      }
+
       depEntry->uop->removeDependency(uop.getSequenceNumber());
 
       // If all dependencies are resolved, mark the uop ready
@@ -948,7 +994,7 @@ SubsecondTime RobTimer::doIssue()
             LOG_ASSERT_ERROR(vp < m_num_in_rob,  "A tainted transmitter exists but all instructions are visible");
             LOG_ASSERT_ERROR(yrot >= rob.at(vp).uop->getSequenceNumber(), "If a transmitter is tainted, accessor must be younger than VP, which implies accessor is speculative.");
             canIssue = false;
-            entry->cantIssueBecauseOfSpectre = true; // used for spectre-bound MLP stack region
+            entry->cantIssueBecauseOfSpectre = true;
             if (!wasSpectreBound)
                entry->spectreBoundStart = now.getCycleCount();
 
@@ -1043,6 +1089,62 @@ SubsecondTime RobTimer::doIssue()
    return next_event;
 }
 
+/**
+* This function is used to set the cycle in which the instruction in the head of the rob
+* arrived at the head. 
+*/
+void RobTimer::markHead(){
+   LOG_ASSERT_ERROR(spectre_mitigation == "STT", "markHead is called when STT is disabled");
+// track instructions period in rob head
+   if(m_num_in_rob > 0){
+      RobEntry *head = &rob.at(0);
+      LOG_ASSERT_ERROR(head->cycle_entered_rob_head == UINT64_MAX, "a new dynamic instruction moved to the head of rob, but cycle entered head is already defined.");
+      head->cycle_entered_rob_head = now.getCycleCount();
+   }
+}
+
+/**
+* This function is used to accumulate STT instruction blame by analysing the
+* instruction in the head of the rob.
+*/
+void RobTimer::accountHead(){
+   LOG_ASSERT_ERROR(spectre_mitigation == "STT", "accountHead is called when STT is disabled");
+   RobEntry *head = &rob.at(0);
+   UInt64 done = SubsecondTime::divideRounded(head->done, now.getPeriod());
+   UInt64 start = std::max(head->nstt_done, head->cycle_entered_rob_head);
+   UInt64 cyclesLost = done > start ? done - start : 0;
+   hideBlameSegments(head->blameSegments, cyclesLost);
+   for (const auto &s : head->blameSegments){
+      s_transmitter_blame[s.transmitterPC] += s.cycles;
+      s_accessor_blame[s.accessorPC] += s.cycles;
+   }
+}
+
+/**
+* Blame segments of an instruction can be hidden by the ROB head, either partially or in
+* whole. This helper trims blame segments so that only exposed segments are in the vector. 
+*/
+void RobTimer::hideBlameSegments(std::vector<STTBlameSegment>& segments, UInt64 keep)
+{
+    UInt64 total = 0;
+    for (const auto &s : segments)
+        total += s.cycles;
+
+    LOG_ASSERT_ERROR(keep <= total,"Cannot retain more STT blame than exists");
+
+    UInt64 drop = total - keep;
+
+    while (drop > 0 && !segments.empty()) {
+        if (drop >= segments.front().cycles) {
+            drop -= segments.front().cycles;
+            segments.erase(segments.begin());
+        } else {
+            segments.front().cycles -= drop;
+            drop = 0;
+        }
+    }
+}
+
 SubsecondTime RobTimer::doCommit(uint64_t& instructionsExecuted)
 {
    uint64_t num_committed = 0;
@@ -1068,9 +1170,15 @@ SubsecondTime RobTimer::doCommit(uint64_t& instructionsExecuted)
       if (entry->uop->isLast())
          instructionsExecuted++;
 
+      if(spectre_mitigation == "STT")
+         accountHead();
+
       entry->free();
       rob.pop();
       m_num_in_rob--;
+
+      if(spectre_mitigation == "STT")
+         markHead();
 
       #ifdef ASSERT_SKIP
          LOG_ASSERT_ERROR(will_skip == false, "Cycle would have been skipped but stuff happened");

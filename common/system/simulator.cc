@@ -216,13 +216,15 @@ void Simulator::collectAdditionalData(){
    try {
       RobPerformanceModel& robpm = dynamic_cast<RobPerformanceModel&>(*perfmodel);
       
-      // spectre bound stalls
-      std::unordered_map<IntPtr, UInt64>& spectreBoundStalls = robpm.getSpectreBoundStalls();
-      if (!spectreBoundStalls.empty()) {
-         String fn = Sim()->getConfig()->formatOutputFileName("instructionBlame.csv");
+      // instruction blames
+      std::unordered_map<IntPtr, UInt64>& s_transmitter_blame = robpm.getTransmitterBlame();
+      std::unordered_map<IntPtr, UInt64>& s_accessor_blame = robpm.getAccessorBlame();
+
+      if (!s_transmitter_blame.empty()) {
+         String fn = Sim()->getConfig()->formatOutputFileName("transmitter_blame.csv");
          std::ofstream out(fn.c_str());
          if (out.is_open()) {
-            for (const auto& entry : spectreBoundStalls) {
+            for (const auto& entry : s_transmitter_blame) {
                   out << "0x"
                      << std::hex << entry.first
                      << ","
@@ -233,6 +235,23 @@ void Simulator::collectAdditionalData(){
             out.close();
          }
       }
+
+      if (!s_transmitter_blame.empty()) {
+         String fn = Sim()->getConfig()->formatOutputFileName("accessor_blame.csv");
+         std::ofstream out(fn.c_str());
+         if (out.is_open()) {
+            for (const auto& entry : s_accessor_blame) {
+                  out << "0x"
+                     << std::hex << entry.first
+                     << ","
+                     << std::dec << entry.second
+                     << "\n";
+            }
+
+            out.close();
+         }
+      }
+
    }catch (const std::bad_cast&) {
       //who cares if any other performance models
    }

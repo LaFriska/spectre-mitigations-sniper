@@ -10,7 +10,8 @@ class RobPerformanceModel : public MicroOpPerformanceModel
 public:
    RobPerformanceModel(Core *core);
    ~RobPerformanceModel();
-   std::unordered_map<IntPtr, UInt64>& getSpectreBoundStalls();
+   std::unordered_map<IntPtr, UInt64>& getTransmitterBlame();
+   std::unordered_map<IntPtr, UInt64>& getAccessorBlame();
 protected:
    virtual boost::tuple<uint64_t,uint64_t> simulate(const std::vector<DynamicMicroOp*>& insts);
    virtual void notifyElapsedTimeUpdate();
