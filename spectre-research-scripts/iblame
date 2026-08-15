@@ -7,7 +7,9 @@ import re
 
 SNIPER_ROOT = None
 
-def read_instruction_blame(directory):
+def read_instruction_blame(directory, name):
+
+    path = os.path.join(directory, name)
 
     entries = []
 
@@ -34,7 +36,7 @@ def resolved_instruction_blame(entries, source):
 
     for address, stalls in entries:
         proc = subprocess.run(
-            ["addr2line", "-e", source, address],
+            ["addr2line", "-e", source, "-i", address],
             capture_output=True,
             text=True
         )
@@ -76,8 +78,8 @@ def get_total_cycles(dir):
      
 
 def main():
-    if len(argv) < 3:
-        print(f"usage: {argv[0]} <result directory> <path to program source>")
+    if len(argv) < 4:
+        print(f"usage: {argv[0]} <result directory> <path to program source> <name of blame file>")
         exit(1)
     global SNIPER_ROOT
     SNIPER_ROOT = os.environ.get("SNIPER_ROOT")
@@ -87,13 +89,34 @@ def main():
     dir = argv[1] 
     cycles = get_total_cycles(dir)
     source = argv[2]
-    entries = read_instruction_blame(dir) 
+    entries = read_instruction_blame(dir, argv[3]) 
     results = resolved_instruction_blame(entries, source)
 
-    print("cycles stalled (%)  cycles stalled   location") 
+    total_percent = 0
+
+    percent_width = 18
+    stalls_width = 14
+    total_stalls = 0
+
+    print(f"{'cycles stalled (%)':<{percent_width}}{'cycles stalled':>{stalls_width}}   location")
+
     for location, stalls in results:
-        percent = stalls / cycles 
-        print(f"{percent:.2%}  {stalls:10d}  {location}")
+        percent = stalls / cycles
+        total_stalls += stalls 
+        total_percent += percent
+
+        lines = location.splitlines()
+
+        print(f"{percent:.2%}{'':<{percent_width - len(f'{percent:.2%}')}}{stalls:>{stalls_width}d}   {lines[0]}")
+
+        indent = " " * (percent_width + stalls_width + 3)
+        for line in lines[1:]:
+            print(f"{indent}{line}")
+
+    print("----")
+    print(f"total number of cycles stalled due to spectre mitigation: {total_stalls}")
+    print(f"total number of cycles in experiment: {cycles}")
+    print(f"total percentage of cycles stalled due to spectre mitigation {total_percent:.2%}")
 
 
 if __name__=="__main__":

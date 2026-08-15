@@ -111,11 +111,11 @@ class pvector {
     reserve(num_elements);
     end_size_ = start_ + num_elements;
   }
-
+  __attribute__((always_inline)) // inlined so that instruction blame points at more meaningful location
   T_& operator[](size_t n) {
     return start_[n];
   }
-
+  __attribute__((always_inline))
   const T_& operator[](size_t n) const {
     return start_[n];
   }
