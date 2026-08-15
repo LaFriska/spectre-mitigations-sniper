@@ -80,6 +80,9 @@ RobTimer::RobTimer(
       , nextSequenceNumber(0)
       , will_skip(false)
       , time_skipped(SubsecondTime::Zero())
+      , nstt_last_commit_cycle(0)
+      , nstt_commits_this_cycle(0)
+      , nstt_commit_initialized(false)
       , registerDependencies(new RegisterDependencies())
       , memoryDependencies(new MemoryDependencies())
       , perf(_perf)
@@ -255,6 +258,7 @@ void RobTimer::RobEntry::init(DynamicMicroOp *_uop, UInt64 sequenceNumber)
    nstt_readyMax = 0;
    nstt_resultReady = 0;
    nstt_done = 0;
+   nstt_rob_head_entry = UINT64_MAX;
    cycle_entered_rob_head = UINT64_MAX;
    accessorPC = 0;
    blameSegments.clear();
@@ -1100,6 +1104,11 @@ void RobTimer::markHead(){
       RobEntry *head = &rob.at(0);
       LOG_ASSERT_ERROR(head->cycle_entered_rob_head == UINT64_MAX, "a new dynamic instruction moved to the head of rob, but cycle entered head is already defined.");
       head->cycle_entered_rob_head = now.getCycleCount();
+      UInt64 dispatch = SubsecondTime::divideRounded(head->dispatched, now.getPeriod());
+      if (head->nstt_rob_head_entry == UINT64_MAX)
+         head->nstt_rob_head_entry = dispatch;
+      else
+         head->nstt_rob_head_entry = std::max(dispatch, head->nstt_rob_head_entry);
    }
 }
 
@@ -1111,8 +1120,13 @@ void RobTimer::accountHead(){
    LOG_ASSERT_ERROR(spectre_mitigation == "STT", "accountHead is called when STT is disabled");
    RobEntry *head = &rob.at(0);
    UInt64 done = SubsecondTime::divideRounded(head->done, now.getPeriod());
-   UInt64 start = std::max(head->nstt_done, head->cycle_entered_rob_head);
-   UInt64 cyclesLost = done > start ? done - start : 0;
+
+   // actual and hypothetical (no stt) amount of time spent in the head.
+   UInt64 actualHeadWait = done > head->cycle_entered_rob_head ? done - head->cycle_entered_rob_head : 0;
+   UInt64 nsttHeadWait = head->nstt_done > head->nstt_rob_head_entry ? head->nstt_done - head->nstt_rob_head_entry : 0;
+
+   // cycles lost calculated using head waits
+   UInt64 cyclesLost = actualHeadWait > nsttHeadWait ? actualHeadWait - nsttHeadWait : 0;
    hideBlameSegments(head->blameSegments, cyclesLost);
    for (const auto &s : head->blameSegments){
       s_transmitter_blame[s.transmitterPC] += s.cycles;
@@ -1172,6 +1186,33 @@ SubsecondTime RobTimer::doCommit(uint64_t& instructionsExecuted)
 
       if(spectre_mitigation == "STT")
          accountHead();
+
+      if (spectre_mitigation == "STT") {
+         UInt64 candidate = std::max(entry->nstt_done, entry->nstt_rob_head_entry);
+         UInt64 nstt_commit;
+
+         if (!nstt_commit_initialized || candidate > nstt_last_commit_cycle) {
+            nstt_commit = candidate;
+            nstt_commits_this_cycle = 1;
+            nstt_commit_initialized = true;
+         }
+         else if (nstt_commits_this_cycle < commitWidth) {
+            nstt_commit = nstt_last_commit_cycle;
+            nstt_commits_this_cycle++;
+         }
+         else {
+            nstt_commit = nstt_last_commit_cycle + 1;
+            nstt_commits_this_cycle = 1;
+         }
+
+         nstt_last_commit_cycle = nstt_commit;
+
+         if (m_num_in_rob > 1) {
+            RobEntry *next = &rob.at(1);
+            UInt64 next_dispatch = SubsecondTime::divideRounded(next->dispatched, now.getPeriod());
+            next->nstt_rob_head_entry = std::max(next_dispatch, nstt_commit);
+         }
+      }
 
       entry->free();
       rob.pop();

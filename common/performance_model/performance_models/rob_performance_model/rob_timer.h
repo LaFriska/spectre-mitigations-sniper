@@ -76,6 +76,7 @@ private:
          UInt64 nstt_readyMax; // approximation of ready if without STT.
          UInt64 nstt_resultReady;
          UInt64 nstt_done;
+         UInt64 nstt_rob_head_entry;
          UInt64 cycle_entered_rob_head;
 
          //attributes segments of cycles lost in total inflight lifetime of this instruction to transmitter and
@@ -123,6 +124,11 @@ private:
    uint64_t nextSequenceNumber;
    bool will_skip;
    SubsecondTime time_skipped;
+
+   // for keeping track of hypothetical related to no stt
+   UInt64 nstt_last_commit_cycle; // the last cycle an instruction could've committed if no STT
+   UInt32 nstt_commits_this_cycle; // number of instructions commited on nstt_last_commit_cycle
+   bool nstt_commit_initialized; // initialisation purposes
 
    RegisterDependencies* const registerDependencies;
    MemoryDependencies* const memoryDependencies;
