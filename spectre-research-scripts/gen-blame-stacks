@@ -1,0 +1,33 @@
+#!/bin/sh
+
+if [ -z "$SNIPER_ROOT" ]; then 
+    echo "SNIPER_ROOT undefined: please run '. env.sh' in sniper root first" 
+    exit 1
+fi
+
+kernels="bc bfs cc cc_sv pr pr_spmv sssp tc"
+resultsDir=$SNIPER_ROOT/gapbs_results
+
+if [ ! -z $2 ]; then
+    resultsDir=$2
+fi
+
+for k in $kernels; do
+    echo "processing accessor blame for $k"
+    iblame -d $resultsDir/STT/$k -n accessor_blame.csv -b $SNIPER_ROOT/gapbs/$k > $resultsDir/STT/$k/accessor_blame.txt
+    echo "processing transmitter blame for $k"
+    iblame -d $resultsDir/STT/$k -n transmitter_blame.csv -b $SNIPER_ROOT/gapbs/$k > $resultsDir/STT/$k/transmitter_blame.txt
+done
+
+echo "generating combined blame stack file"
+
+images=""
+
+for k in $kernels; do
+    images="$images $resultsDir/STT/$k/accessor_blame.png"
+    images="$images $resultsDir/STT/$k/transmitter_blame.png"
+done
+
+img2pdf $images -o "$resultsDir/STT/instruction_blame_stacks.pdf"
+
+echo "done!"

@@ -35,7 +35,8 @@ mlpstack=false # disabled for now.
 parallel=false
 size=16
 kernels="bc bfs cc cc_sv pr pr_spmv sssp tc"
-apps="blackscholes bodytrack facesim ferret fluidanimate freqmine raytrace swaptions vips x264"
+# TODO: include x264
+apps="blackscholes bodytrack facesim ferret fluidanimate freqmine raytrace swaptions vips"
 mitigations="Baseline DelayExecute STT"
 parsec_input="simmedium"
 gap=false

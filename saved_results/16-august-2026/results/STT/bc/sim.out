@@ -1,0 +1,58 @@
+                                     | Core 0    
+  Instructions                       |  254212766
+  Cycles                             |  655491988
+  IPC                                |       0.39
+  Time (ns)                          |  246425560
+  Idle time (ns)                     |      14119
+  Idle time (%)                      |       0.0%
+Branch predictor stats               |           
+  num correct                        |   45376967
+  num incorrect                      |     903824
+  misprediction rate                 |      1.95%
+  mpki                               |       3.56
+TLB Summary                          |           
+  I-TLB                              |           
+    num accesses                     |   22873287
+    num misses                       |         19
+    miss rate                        |      0.00%
+    mpki                             |       0.00
+  D-TLB                              |           
+    num accesses                     |   72249412
+    num misses                       |   11726941
+    miss rate                        |     16.23%
+    mpki                             |      46.13
+  L2 TLB                             |           
+    num accesses                     |   11726960
+    num misses                       |    4278287
+    miss rate                        |     36.48%
+    mpki                             |      16.83
+Cache Summary                        |           
+  Cache L1-I                         |           
+    num cache accesses               |   22873287
+    num cache misses                 |      27338
+    miss rate                        |      0.12%
+    mpki                             |       0.11
+  Cache L1-D                         |           
+    num cache accesses               |   72249412
+    num cache misses                 |   14162072
+    miss rate                        |     19.60%
+    mpki                             |      55.71
+  Cache L2                           |           
+    num cache accesses               |   14271938
+    num cache misses                 |   12481371
+    miss rate                        |     87.45%
+    mpki                             |      49.10
+  Cache L3                           |           
+    num cache accesses               |   12563911
+    num cache misses                 |    1397725
+    miss rate                        |     11.12%
+    mpki                             |       5.50
+DRAM summary                         |           
+  num dram accesses                  |    1607089
+  average dram access latency (ns)   |      55.63
+  average dram queueing delay        |       2.20
+  average dram bandwidth utilization |      5.50%
+Coherency Traffic                    |           
+  num loads from dram                |    1315322
+  num loads from dram cache          |          0
+  num loads from remote cache        |          0

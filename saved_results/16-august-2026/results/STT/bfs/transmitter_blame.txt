@@ -1,0 +1,178 @@
+saved instruction blame stack to /home/harold/Dev/snipersim/gapbs_results/STT/bfs/transmitter_blame.png
+cycles stalled (%)cycles stalled   address           location
+18.20%                  14287142   0x408890          /home/harold/Dev/snipersim/gapbs/src/graph.h:115
+                                                     /home/harold/Dev/snipersim/gapbs/src/graph.h:111
+                                                     /home/harold/Dev/snipersim/gapbs/src/graph.h:220
+                                                     /home/harold/Dev/snipersim/gapbs/src/bfs.cc:54
+7.30%                    5734591   0x4088b3          /home/harold/Dev/snipersim/gapbs/src/bitmap.h:52 (discriminator 2)
+                                                     /home/harold/Dev/snipersim/gapbs/src/bfs.cc:55
+2.89%                    2268381   0x409699          /home/harold/Dev/snipersim/gapbs/src/pvector.h:116
+                                                     /home/harold/Dev/snipersim/gapbs/src/bfs.cc:78
+2.87%                    2251301   0x4088da          /home/harold/Dev/snipersim/gapbs/src/bitmap.h:40 (discriminator 2)
+                                                     /home/harold/Dev/snipersim/gapbs/src/bfs.cc:58
+2.81%                    2204808   0x40888c          /home/harold/Dev/snipersim/gapbs/src/graph.h:116
+                                                     /home/harold/Dev/snipersim/gapbs/src/graph.h:111
+                                                     /home/harold/Dev/snipersim/gapbs/src/graph.h:220
+                                                     /home/harold/Dev/snipersim/gapbs/src/bfs.cc:54
+0.93%                     731668   0x40944f          /home/harold/Dev/snipersim/gapbs/src/bitmap.h:52 (discriminator 1)
+                                                     /home/harold/Dev/snipersim/gapbs/src/bfs.cc:108
+0.51%                     403856   0x408af3          /home/harold/Dev/snipersim/gapbs/src/bfs.cc:177
+0.46%                     359311   0x408886          /home/harold/Dev/snipersim/gapbs/src/bfs.cc:53
+0.34%                     264696   0x408a64          /home/harold/Dev/snipersim/gapbs/src/bfs.cc:119
+0.18%                     139408   0x409667          /home/harold/Dev/snipersim/gapbs/src/graph.h:215
+                                                     /home/harold/Dev/snipersim/gapbs/src/bfs.cc:77
+0.17%                     136577   0x4089d8          /home/harold/Dev/snipersim/gapbs/src/bitmap.h:46 (discriminator 1)
+                                                     /home/harold/Dev/snipersim/gapbs/src/bfs.cc:97
+0.05%                      37280   0x4096b0          /home/harold/Dev/snipersim/gapbs/src/bfs.cc:80
+0.01%                       8384   unknown           unknown
+0.00%                       1829   0x408858          /home/harold/Dev/snipersim/gapbs/src/pvector.h:116
+                                                     /home/harold/Dev/snipersim/gapbs/src/bfs.cc:53
+0.00%                        378   0x53500f          malloc.o:?
+0.00%                        329   0x5345d7          malloc.o:?
+0.00%                        233   0x5364b5          malloc.o:?
+0.00%                        152   0x534891          malloc.o:?
+0.00%                        128   0x5361b6          malloc.o:?
+0.00%                        113   0x53460c          malloc.o:?
+0.00%                        103   0x534fd6          malloc.o:?
+0.00%                        101   0x536b56          malloc.o:?
+0.00%                         91   0x5345bf          malloc.o:?
+0.00%                         90   0x534602          malloc.o:?
+0.00%                         90   0x534600          malloc.o:?
+0.00%                         81   0x5a9434          printf_fp.o:?
+0.00%                         66   0x536b7f          malloc.o:?
+0.00%                         63   0x5345e1          malloc.o:?
+0.00%                         62   0x536597          malloc.o:?
+0.00%                         60   0x536b25          malloc.o:?
+0.00%                         59   0x53500e          malloc.o:?
+0.00%                         51   0x537cca          malloc.o:?
+0.00%                         48   0x537d32          malloc.o:?
+0.00%                         46   0x536164          malloc.o:?
+0.00%                         44   0x535250          malloc.o:?
+0.00%                         38   0x534617          malloc.o:?
+0.00%                         37   0x4089fc          /home/harold/Dev/snipersim/gapbs/src/bfs.cc:94
+0.00%                         36   0x534fa9          malloc.o:?
+0.00%                         34   0x536b5a          malloc.o:?
+0.00%                         32   0x5361c4          malloc.o:?
+0.00%                         32   0x534f77          malloc.o:?
+0.00%                         31   0x534fb5          malloc.o:?
+0.00%                         31   0x5a8a73          printf_fp.o:?
+0.00%                         29   0x534f81          malloc.o:?
+0.00%                         29   0x409750          /home/harold/Dev/snipersim/gapbs/src/platform_atomics.h:26
+                                                     /home/harold/Dev/snipersim/gapbs/src/sliding_queue.h:105
+                                                     /home/harold/Dev/snipersim/gapbs/src/sliding_queue.h:99
+                                                     /home/harold/Dev/snipersim/gapbs/src/bfs.cc:81
+0.00%                         28   0x536185          malloc.o:?
+0.00%                         26   0x534f69          malloc.o:?
+0.00%                         26   0x53662a          malloc.o:?
+0.00%                         25   0x5361ac          malloc.o:?
+0.00%                         25   0x5345b1          malloc.o:?
+0.00%                         24   0x534886          malloc.o:?
+0.00%                         23   0x5366c7          malloc.o:?
+0.00%                         21   0x5366a5          malloc.o:?
+0.00%                         20   0x537cb9          malloc.o:?
+0.00%                         19   0x534f8c          malloc.o:?
+0.00%                         19   0x5345dd          malloc.o:?
+0.00%                         18   0x478b81          locale-inst.o:?
+0.00%                         17   0x408925          /home/harold/Dev/snipersim/gapbs/src/bfs.cc:51
+0.00%                         17   0x5366f4          malloc.o:?
+0.00%                         16   0x537c6f          malloc.o:?
+0.00%                         16   0x535234          malloc.o:?
+0.00%                         14   0x5a909d          printf_fp.o:?
+0.00%                         14   0x535146          malloc.o:?
+0.00%                         14   0x536132          malloc.o:?
+0.00%                         14   0x5a92ca          printf_fp.o:?
+0.00%                         14   0x534f4b          malloc.o:?
+0.00%                         12   0x534b04          malloc.o:?
+0.00%                         12   0x53523d          malloc.o:?
+0.00%                         11   0x5a8a5c          printf_fp.o:?
+0.00%                         11   0x5368b5          malloc.o:?
+0.00%                         10   0x5a9037          printf_fp.o:?
+0.00%                         10   0x535190          malloc.o:?
+0.00%                          9   0x5a98c7          printf_fp.o:?
+0.00%                          9   0x5a9960          printf_fp.o:?
+0.00%                          9   0x5a9159          printf_fp.o:?
+0.00%                          9   0x536d9e          malloc.o:?
+0.00%                          9   0x536154          malloc.o:?
+0.00%                          9   0x4096ef          /home/harold/Dev/snipersim/gapbs/src/sliding_queue.h:104
+                                                     /home/harold/Dev/snipersim/gapbs/src/bfs.cc:87
+0.00%                          8   0x535157          malloc.o:?
+0.00%                          8   0x537c43          malloc.o:?
+0.00%                          7   0x5a992c          printf_fp.o:?
+0.00%                          7   0x5a91a1          printf_fp.o:?
+0.00%                          7   0x408ae2          /home/harold/Dev/snipersim/gapbs/src/pvector.h:116
+                                                     /home/harold/Dev/snipersim/gapbs/src/bfs.cc:177
+0.00%                          7   0x5a8d40          printf_fp.o:?
+0.00%                          7   0x4096f5          /home/harold/Dev/snipersim/gapbs/src/platform_atomics.h:26
+                                                     /home/harold/Dev/snipersim/gapbs/src/sliding_queue.h:105
+                                                     /home/harold/Dev/snipersim/gapbs/src/bfs.cc:87
+0.00%                          6   0x5a8a60          printf_fp.o:?
+0.00%                          6   0x4cc67f          loop.o:?
+0.00%                          6   0x5a929f          printf_fp.o:?
+0.00%                          6   0x53665b          malloc.o:?
+0.00%                          6   0x5366be          malloc.o:?
+0.00%                          6   0x5a999e          printf_fp.o:?
+0.00%                          5   0x5a91ce          printf_fp.o:?
+0.00%                          5   0x536193          malloc.o:?
+0.00%                          5   0x40a717          /home/harold/Dev/snipersim/gapbs/src/bfs.cc:144
+0.00%                          5   0x409567          /usr/include/c++/13/bits/basic_string.h:650
+0.00%                          5   0x534f3f          malloc.o:?
+0.00%                          4   0x5a993c          printf_fp.o:?
+0.00%                          4   0x5a93a5          printf_fp.o:?
+0.00%                          4   0x409748          /home/harold/Dev/snipersim/gapbs/src/sliding_queue.h:104
+                                                     /home/harold/Dev/snipersim/gapbs/src/sliding_queue.h:99
+                                                     /home/harold/Dev/snipersim/gapbs/src/bfs.cc:81
+0.00%                          4   0x536d7a          malloc.o:?
+0.00%                          4   0x5a8a2e          printf_fp.o:?
+0.00%                          3   0x5a91d1          printf_fp.o:?
+0.00%                          3   0x409a9b          /home/harold/Dev/snipersim/gapbs/src/util.h:31
+0.00%                          3   0x5a9445          printf_fp.o:?
+0.00%                          3   0x5a9421          printf_fp.o:?
+0.00%                          3   0x535131          malloc.o:?
+0.00%                          3   0x5a91d5          printf_fp.o:?
+0.00%                          3   0x40a6e4          /home/harold/Dev/snipersim/gapbs/src/graph.h:206
+                                                     /home/harold/Dev/snipersim/gapbs/src/bfs.cc:142
+0.00%                          2   0x5a9c63          printf_fp.o:?
+0.00%                          2   0x5aa57f          printf_fp.o:?
+0.00%                          2   0x5a9153          printf_fp.o:?
+0.00%                          2   0x5a8d35          printf_fp.o:?
+0.00%                          2   0x5a9c44          printf_fp.o:?
+0.00%                          2   0x5a8a39          printf_fp.o:?
+0.00%                          2   0x5a9ac0          printf_fp.o:?
+0.00%                          2   0x5a9be1          printf_fp.o:?
+0.00%                          2   0x5a9c25          printf_fp.o:?
+0.00%                          2   0x4059fd          /home/harold/Dev/snipersim/gapbs/src/pvector.h:73
+                                                     /home/harold/Dev/snipersim/gapbs/src/pvector.h:79
+                                                     /home/harold/Dev/snipersim/gapbs/src/benchmark.h:111
+                                                     /home/harold/Dev/snipersim/gapbs/src/bfs.cc:266
+0.00%                          2   0x5a99ba          printf_fp.o:?
+0.00%                          2   0x5a9dc8          printf_fp.o:?
+0.00%                          2   0x5a9dab          printf_fp.o:?
+0.00%                          2   0x535080          malloc.o:?
+0.00%                          2   0x5a9292          printf_fp.o:?
+0.00%                          1   0x5a9823          printf_fp.o:?
+0.00%                          1   0x5a8a83          printf_fp.o:?
+0.00%                          1   0x5a944e          printf_fp.o:?
+0.00%                          1   0x5a915e          printf_fp.o:?
+0.00%                          1   0x5a910d          printf_fp.o:?
+0.00%                          1   0x409a94          /home/harold/Dev/snipersim/gapbs/src/util.h:31
+0.00%                          1   0x5a9c72          printf_fp.o:?
+0.00%                          1   0x5a8a5a          printf_fp.o:?
+0.00%                          1   0x5a8a32          printf_fp.o:?
+0.00%                          1   0x536117          malloc.o:?
+0.00%                          1   0x53840f          malloc.o:?
+0.00%                          1   0x536da2          malloc.o:?
+0.00%                          1   0x405866          /home/harold/Dev/snipersim/gapbs/src/generator.h:52
+                                                     /home/harold/Dev/snipersim/gapbs/src/benchmark.h:60
+                                                     /home/harold/Dev/snipersim/gapbs/src/benchmark.h:55
+                                                     /home/harold/Dev/snipersim/gapbs/src/bfs.cc:260
+                                                     /home/harold/Dev/snipersim/gapbs/src/benchmark.h:113
+                                                     /home/harold/Dev/snipersim/gapbs/src/bfs.cc:266
+0.00%                          1   0x534f5c          malloc.o:?
+0.00%                          1   0x40a6e9          /home/harold/Dev/snipersim/gapbs/src/graph.h:206
+                                                     /home/harold/Dev/snipersim/gapbs/src/bfs.cc:142
+0.00%                          1   0x408b09          /home/harold/Dev/snipersim/gapbs/src/bfs.cc:175
+0.00%                          1   0x5a8a42          printf_fp.o:?
+----
+total number of cycles stalled due to spectre mitigation: 28832679
+total number of cycles in experiment: 78511319
+total percentage of cycles stalled due to spectre mitigation 36.72%

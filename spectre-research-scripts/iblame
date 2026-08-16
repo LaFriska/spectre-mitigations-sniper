@@ -4,6 +4,9 @@ from sys import argv
 import os
 import subprocess
 import re
+import argparse
+import matplotlib.pyplot as plt
+from matplotlib.ticker import PercentFormatter
 
 SNIPER_ROOT = None
 
@@ -77,22 +80,202 @@ def get_total_cycles(dir):
     )
     cycles = round(float(proc.stdout.strip()))
     return cycles 
-     
+
+
+def plot_instruction_blame_stack(
+    results,
+    cycles,
+    save_directory,
+    title="STT Stall Attribution",
+    xlabel="",
+    ylabel="Percentage of cycles stalled",
+    filename="instruction_blame_stack.png",
+    other_limit=0.03
+):
+    """
+    Plot a stacked bar showing how much each instruction contributes
+    to total execution cycles stalled by STT.
+
+    results:
+        Output from resolved_instruction_blame().
+
+    cycles:
+        Total number of cycles in the experiment.
+
+    other_limit:
+        Maximum total percentage of execution cycles that may be
+        grouped into the "Other" category. 0.03 means 3%.
+    """
+
+    if cycles <= 0:
+        print("cannot plot instruction blame: total cycles is zero")
+        return
+    # each entry: [address, label, percentage]
+    segments = []
+
+    for (address, location), stalls in results:
+
+        percent = stalls / cycles
+
+        # We only care about the final line of addr2line output.
+        lines = location.splitlines()
+
+        if len(lines) == 0:
+            short_location = "unknown"
+        else:
+            final_location = lines[-1].strip()
+
+            if final_location == "unknown":
+                short_location = "unknown"
+            else:
+                short_location = os.path.basename(final_location)
+
+        if address == "unknown":
+            label = short_location
+        else:
+            label = f"{short_location} [{address}]"
+
+        segments.append([address, label, percent])
+
+    other_percent = 0.0
+    first_other_index = len(segments)
+
+    i = len(segments) - 1
+
+    while i >= 0:
+
+        percent = segments[i][2]
+
+        if other_percent + percent <= other_limit:
+            other_percent += percent
+            first_other_index = i
+        else:
+            break
+
+        i -= 1
+
+    plot_segments = []
+
+    i = 0
+    while i < first_other_index:
+        plot_segments.append(segments[i])
+        i += 1
+
+    if other_percent > 0:
+        plot_segments.append(["other", "Other", other_percent])
+
+    fig, ax = plt.subplots(figsize=(10, 7))
+
+    bottom = 0.0
+    
+    for address, label, percent in plot_segments:
+        ax.bar(0, percent, bottom=bottom, width=0.6, label=label)
+        bottom += percent
+    ax.set_xlim(-0.75, 0.75)
+
+    ax.set_title(title)
+    ax.set_xlabel(xlabel)
+    ax.set_ylabel(ylabel)
+
+    ax.set_xticks([])
+
+    # Internally 0.30 means 30%.
+    ax.yaxis.set_major_formatter(PercentFormatter(1.0))
+
+    # Put the legend outside the plot so long filenames/line numbers fit.
+    ax.legend(
+        title="Instruction",
+        loc="center left",
+        bbox_to_anchor=(1.02, 0.5)
+    )
+
+    ax.grid(axis="y", alpha=0.3)
+
+    os.makedirs(save_directory, exist_ok=True)
+
+    save_path = os.path.join(save_directory, filename)
+
+    # bbox_inches="tight" makes sure the external legend is not cut off.
+    fig.savefig(
+        save_path,
+        dpi=200,
+        bbox_inches="tight"
+    )
+
+    plt.close(fig)
+
+    print(f"saved instruction blame stack to {save_path}")
+
+
+
+def usage(argv0):
+    print(f"usage: {argv0}")
+    print("           [-h|--help]       (prints usage)")
+    print("           [-d <dir>]        (simulation result directory)")
+    print("           [-n <name>]       (name of the blame file)")
+    print("           [-b <dir>]        (path to program source)")
+    print("           [-s <dir>]        (path to save blame stack)")
+
 
 def main():
-    if len(argv) < 4:
-        print(f"usage: {argv[0]} <result directory> <path to program source> <name of blame file>")
-        exit(1)
+    # if len(argv) < 4:
+    #     print(f"usage: {argv[0]} <result directory> <path to program source> <name of blame file>")
+    #     exit(1)
     global SNIPER_ROOT
     SNIPER_ROOT = os.environ.get("SNIPER_ROOT")
     if SNIPER_ROOT is None:
         usage_env()
-        return 1 
-    dir = argv[1] 
+        return
+
+    parser = argparse.ArgumentParser(add_help=False)
+    parser.add_argument("-h", "--help", action="store_true")
+    parser.add_argument("-d")
+    parser.add_argument("-n")
+    parser.add_argument("-b")
+    parser.add_argument("-s")
+    args = parser.parse_args()
+
+    if args.help:
+        usage(argv[0])
+        return 0
+    
+    dir = args.d
     cycles = get_total_cycles(dir)
-    source = argv[2]
-    entries = read_instruction_blame(dir, argv[3]) 
+    source = args.b
+    name = args.n
+    stack_save = dir if args.s == None else args.s
+
+    source_name = os.path.basename(source)
+
+    if dir == None:
+        print("you need to specify an experiment result directory, run iblame -h for help.")
+        return
+    if source == None:
+        print("you need to specify a path to binary source, run iblame -h for help.")
+        return 
+    if name == None:
+        print("you need to specify name of blame file, run iblame -h for help.")
+        return 
+
+    entries = read_instruction_blame(dir, name) 
     results = resolved_instruction_blame(entries, source)
+
+    title = f"Blame stack over {source_name}"
+    if "transmitter" in name:
+        title = f"Transmitter blame stack over {source_name}"
+
+    elif "accessor" in name:
+            title = f"Accessor blame stack over {source_name}"
+
+    plot_instruction_blame_stack(
+        results,
+        cycles,
+        stack_save,
+        title=title,
+        xlabel="",
+        ylabel="Cycles stalled due to STT",
+        filename=f"{name.split(".")[0]}.png"
+    )
 
     total_percent = 0
 
@@ -135,6 +318,3 @@ def main():
 
 if __name__=="__main__":
     main()
-
-
-
