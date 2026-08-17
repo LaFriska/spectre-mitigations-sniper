@@ -51,9 +51,9 @@ def resolved_instruction_blame(entries, source):
         output = proc.stdout.strip()
         output = re.sub(r' \(discriminator \d+\)$', '', output)
 
-        if not output or "??" in output:
-            other_stalls += stalls
-            continue
+        #if not output or "??" in output:
+        #    other_stalls += stalls
+        #    continue
 
         key = (address, output)
 
@@ -175,14 +175,24 @@ def plot_instruction_blame_stack(
     fig, ax = plt.subplots(figsize=(10, 7))
 
     bottom = 0.0
-    
+    total_stack_height = total_stalls / cycles
+    alternating_colours = ["blue", "orange"]
+    c = 0
+
     for address, label, percent in plot_segments:
         if address == "other":
-            ax.bar(0, percent, bottom=bottom, width=0.6, label=label, color="black")
+            colour = "black"
         elif address == "unknown":
-            ax.bar(0, percent, bottom=bottom, width=0.6, label=label, color="grey")
+            colour = "grey"
         else:
-            ax.bar(0, percent, bottom=bottom, width=0.6, label=label)
+            colour = alternating_colours[c]
+            c ^= 1
+
+        ax.bar(0, percent, bottom=bottom, width=0.6, color=colour)
+
+        if percent >= 0.02 * total_stack_height: # don't label if its less than 10% of stack height
+            ax.text(0, bottom + percent / 2, label, ha="center", va="center", color="white", fontsize=9)
+
         bottom += percent
     ax.set_xlim(-0.75, 0.75)
 
@@ -195,12 +205,12 @@ def plot_instruction_blame_stack(
     # Internally 0.30 means 30%.
     ax.yaxis.set_major_formatter(PercentFormatter(1.0))
 
-    # Put the legend outside the plot so long filenames/line numbers fit.
-    ax.legend(
-        title="Instruction",
-        loc="center left",
-        bbox_to_anchor=(1.02, 0.5)
-    )
+    # Legend can get very big.
+    # ax.legend(
+    #     title="Instruction",
+    #     loc="center left",
+    #     bbox_to_anchor=(1.02, 0.5)
+    # )
 
     ax.grid(axis="y", alpha=0.3)
 
@@ -253,12 +263,10 @@ def main():
         return 0
     
     dir = args.d
-    cycles = get_total_cycles(dir)
+    
     source = args.b
     name = args.n
     stack_save = dir if args.s == None else args.s
-
-    source_name = os.path.basename(source)
 
     if dir == None:
         print("you need to specify an experiment result directory, run iblame -h for help.")
@@ -269,6 +277,9 @@ def main():
     if name == None:
         print("you need to specify name of blame file, run iblame -h for help.")
         return 
+
+    cycles = get_total_cycles(dir)
+    source_name = os.path.basename(source)
 
     entries = read_instruction_blame(dir, name) 
     results = resolved_instruction_blame(entries, source)
@@ -287,7 +298,8 @@ def main():
         title=title,
         xlabel="",
         ylabel="Cycles stalled due to STT",
-        filename=f"{name.split(".")[0]}.png"
+        filename=f"{name.split(".")[0]}.png",
+        other_limit=0
     )
 
     total_percent = 0
