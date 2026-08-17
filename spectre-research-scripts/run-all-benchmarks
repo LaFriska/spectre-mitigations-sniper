@@ -27,6 +27,7 @@ usage()
     echo "          [-a <space-separated parsec app list>]      (specify list of parsec apps to run e.g. -a \"blackscholes vips\")"
     echo "          [-i <parsec input>]                         (specify parsec input e.g. -i simsmall)"
     echo "          [-m <space-separated mitigation list>]      (specify spectre mitigation list e.g. -m \"Baseline STT\")"
+    echo "          [-c <cpu_id>]                               (specify start CPU id of CPU range to use in parallel setting)"
     echo "The default benchmark is GAP. If using parsec, please pass input through -i."
 }
 
@@ -42,6 +43,7 @@ parsec_input="simmedium"
 gap=false
 parsec=false
 redirection="/dev/null"
+cpu=0
 
 while [ "$#" -gt 0 ]; do
     case "$1" in
@@ -100,6 +102,15 @@ while [ "$#" -gt 0 ]; do
             fi
 
             mitigations=$2
+            shift 2
+            ;;
+        -c)
+            if [ "$#" -lt 2 ]; then
+                echo "error: -c requires an argument"
+                usage
+                exit 1
+            fi
+            cpu=$2
             shift 2
             ;;
 
@@ -198,7 +209,6 @@ else
 fi
 
 runningCount=0
-cpu=0
 num_cpus=$(nproc --all)
 
 if [ $gap = true ]; then

@@ -1,0 +1,16 @@
+#!/bin/sh
+
+if [ -z "$SNIPER_ROOT" ]; then 
+    echo "SNIPER_ROOT undefined: please run '. env.sh' in sniper root first" 
+    exit 1
+fi
+
+resultsDir=$SNIPER_ROOT/gapbs_size_sweep
+
+if [ ! -z $2 ]; then
+    resultsDir=$2
+fi
+
+for size in "$resultsDir"/*/; do
+    gen-blame-stacks $size/results
+done

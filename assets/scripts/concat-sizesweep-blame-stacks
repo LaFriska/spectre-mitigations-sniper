@@ -1,0 +1,16 @@
+#!/bin/sh
+
+if [ -z "$SNIPER_ROOT" ]; then 
+    echo "SNIPER_ROOT undefined: please run '. env.sh' in sniper root first" 
+    exit 1
+fi
+
+kernels="bc bfs cc cc_sv pr pr_spmv sssp tc"
+for k in $kernels; do
+    files=""
+    for i in $(seq 1 17); do
+        files="$files $SNIPER_ROOT/gapbs_size_sweep/size-$i/results/STT/$k/accessor_blame.png"
+    done
+    img2pdf $files -o $SNIPER_ROOT/assets/plots/size-sweep-$k-blame-comparison.pdf
+done
+

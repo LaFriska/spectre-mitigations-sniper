@@ -36,13 +36,17 @@ def resolved_instruction_blame(entries, source):
 
     results = {}
     other_stalls = 0
-
+    entries_len = len(entries)
+    counter = 0
     for address, stalls in entries:
         proc = subprocess.run(
             ["addr2line", "-e", source, "-i", address],
             capture_output=True,
             text=True
         )
+        if counter % 100 == 0:
+            print(f"processed {counter}/{entries_len} entries") 
+        counter += 1
         #don't care about discriminators
         output = proc.stdout.strip()
         output = re.sub(r' \(discriminator \d+\)$', '', output)
@@ -112,10 +116,12 @@ def plot_instruction_blame_stack(
         return
     # each entry: [address, label, percentage]
     segments = []
+    total_stalls = 0
 
     for (address, location), stalls in results:
 
         percent = stalls / cycles
+        total_stalls += stalls
 
         # We only care about the final line of addr2line output.
         lines = location.splitlines()
@@ -137,6 +143,8 @@ def plot_instruction_blame_stack(
 
         segments.append([address, label, percent])
 
+    
+    other_limit = other_limit * (total_stalls / cycles)
     other_percent = 0.0
     first_other_index = len(segments)
 
@@ -169,7 +177,12 @@ def plot_instruction_blame_stack(
     bottom = 0.0
     
     for address, label, percent in plot_segments:
-        ax.bar(0, percent, bottom=bottom, width=0.6, label=label)
+        if address == "other":
+            ax.bar(0, percent, bottom=bottom, width=0.6, label=label, color="black")
+        elif address == "unknown":
+            ax.bar(0, percent, bottom=bottom, width=0.6, label=label, color="grey")
+        else:
+            ax.bar(0, percent, bottom=bottom, width=0.6, label=label)
         bottom += percent
     ax.set_xlim(-0.75, 0.75)
 
