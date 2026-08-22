@@ -219,16 +219,22 @@ void Simulator::collectAdditionalData(){
       // instruction blames
       std::unordered_map<IntPtr, UInt64>& s_transmitter_blame = robpm.getTransmitterBlame();
       std::unordered_map<IntPtr, UInt64>& s_accessor_blame = robpm.getAccessorBlame();
+      //parallelism
+      std::unordered_map<IntPtr, UInt64>& s_transmitter_parallelism = robpm.getTransmitterParallelism();
+      std::unordered_map<IntPtr, UInt64>& s_accessor_parallelism = robpm.getAccessorParallelism();
 
       if (!s_transmitter_blame.empty()) {
          String fn = Sim()->getConfig()->formatOutputFileName("transmitter_blame.csv");
          std::ofstream out(fn.c_str());
          if (out.is_open()) {
             for (const auto& entry : s_transmitter_blame) {
+                  UInt64 p = s_transmitter_parallelism.contains(entry.first) ? s_transmitter_parallelism[entry.first] : 0;
                   out << "0x"
                      << std::hex << entry.first
                      << ","
                      << std::dec << entry.second
+                     << ","
+                     << std::dec << p
                      << "\n";
             }
 
@@ -236,15 +242,18 @@ void Simulator::collectAdditionalData(){
          }
       }
 
-      if (!s_transmitter_blame.empty()) {
+      if (!s_accessor_blame.empty()) {
          String fn = Sim()->getConfig()->formatOutputFileName("accessor_blame.csv");
          std::ofstream out(fn.c_str());
          if (out.is_open()) {
             for (const auto& entry : s_accessor_blame) {
+               UInt64 p = s_accessor_parallelism.contains(entry.first) ? s_accessor_parallelism[entry.first] : 0;
                   out << "0x"
                      << std::hex << entry.first
                      << ","
                      << std::dec << entry.second
+                     << ","
+                     << std::dec << p
                      << "\n";
             }
 

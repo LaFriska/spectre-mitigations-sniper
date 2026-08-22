@@ -246,6 +246,7 @@ private:
    void markHead();
    void accountHead();
    void hideBlameSegments(std::vector<STTBlameSegment>& segments, UInt64 keep);
+   void accountSTTParallelism(SubsecondTime time);
 
 public:
    // Blame stacks: which static instruction addresses make up x%
@@ -253,6 +254,12 @@ public:
    // Maps static addresses to number of blamed stalls
    std::unordered_map<IntPtr, UInt64> s_accessor_blame;
    std::unordered_map<IntPtr, UInt64> s_transmitter_blame;
+
+   // maps static instruction addresses to the total cycles stalled while accounting parallelism
+   // (i.e. no hiding behind rob head)
+   std::unordered_map<IntPtr, UInt64> s_accessor_parallelism;
+   std::unordered_map<IntPtr, UInt64> s_transmitter_parallelism;
+   UInt64 s_cycles_parallelism_denom; // total numebr of cycles where there's at least one transmitter in the ROB that stalls
 
    RobTimer(Core *core, PerformanceModel *perf, const CoreModel *core_model, int misprediction_penalty, int dispatch_width, int window_size);
    ~RobTimer();

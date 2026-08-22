@@ -38,3 +38,14 @@ std::unordered_map<IntPtr, UInt64>& RobPerformanceModel::getAccessorBlame(){
    return rob_timer.s_accessor_blame;
 }
 
+std::unordered_map<IntPtr, UInt64>& RobPerformanceModel::getTransmitterParallelism(){
+   return rob_timer.s_transmitter_parallelism;
+}
+std::unordered_map<IntPtr, UInt64>& RobPerformanceModel::getAccessorParallelism(){
+   return rob_timer.s_accessor_parallelism;
+}
+
+
+UInt64 RobPerformanceModel::getCyclesParallelismDenom(){
+   return rob_timer.s_cycles_parallelism_denom;
+}

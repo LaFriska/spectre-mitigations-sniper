@@ -94,6 +94,7 @@ RobTimer::RobTimer(
                            Sim()->getCfg()->getIntArray("perf_model/core/rob_timer/mlp_histogram/count_interval", core->getId()) : 1)
 
       , vp(0)
+      , s_cycles_parallelism_denom(0)
 {
 
    registerStatsMetric("rob_timer", core->getId(), "time_skipped", &time_skipped);
@@ -221,8 +222,11 @@ RobTimer::RobTimer(
          name = String("outstandingPrefetchesAll") + "[" + itostr(i) + "]";
          registerStatsMetric("rob_timer", core->getId(), name, &(m_outstandingPrefetchesAll[i]));
       }
+
+
    }
 
+   registerStatsMetric("rob_timer", core->getId(), "cyclesParallelismDenomSTT", &s_cycles_parallelism_denom);
 }
 
 RobTimer::~RobTimer()
@@ -922,7 +926,8 @@ SubsecondTime RobTimer::doIssue()
    if (m_rob_contention)
       m_rob_contention->initCycle(now);
 
-   for(uint64_t i = 0; i < m_num_in_rob; ++i)
+   uint64_t i;
+   for(i = 0; i < m_num_in_rob; ++i)
    {
       RobEntry *entry = &rob.at(i);
       DynamicMicroOp *uop = entry->uop;
@@ -1001,17 +1006,6 @@ SubsecondTime RobTimer::doIssue()
             entry->cantIssueBecauseOfSpectre = true;
             if (!wasSpectreBound)
                entry->spectreBoundStart = now.getCycleCount();
-
-            Thread *thread = m_core->getThread();
-            RoutineTracerThread *rt = thread ? thread->getRoutineTracer() : NULL;
-
-            if (rt) {
-               const CallStack &stack = rt->getCallStack();
-
-               std::cout << " stack:";
-               for (CallStack::const_iterator it = stack.begin(); it != stack.end(); ++it)
-                  std::cout << " 0x" << std::hex << *it << std::dec;
-            }
             
          }else goto CAN_ISSUE;
       }
@@ -1089,6 +1083,8 @@ SubsecondTime RobTimer::doIssue()
             break;
       }
    }
+
+   //TODO: doIssue loop may break early and thus not update cantIssueBecauseOfSpectre of younger instructions. This needs to be fixed.
 
    return next_event;
 }
@@ -1332,21 +1328,7 @@ void RobTimer::execute(uint64_t& instructionsExecuted, SubsecondTime& latency)
    }
    
    if(doPrintRob) {
-
-      /*
-      Temporary analysis: only print rob when spectre-bound parallelism 
-      is high.
-      */
-
-      int count = 0;
-
-      for(uint64_t i = 0; i < m_num_in_rob; ++i){
-         if(rob.at(i).cantIssueBecauseOfSpectre) count++;
-         if(count == 4) break;
-      }
-
-      if(count >= 4)
-         printRobSTT();
+      printRobSTT();
    }
 
    SubsecondTime next_issue    = doIssue();
@@ -1407,9 +1389,29 @@ void RobTimer::execute(uint64_t& instructionsExecuted, SubsecondTime& latency)
       }
    }
 
+   if(spectre_mitigation == "STT"){
+      accountSTTParallelism(skip);
+   }
+
 
    LOG_ASSERT_ERROR(cpiComponent != NULL, "We expected cpiComponent to be set by doDispatch, but it wasn't");
    *cpiComponent += latency;
+}
+
+void RobTimer::accountSTTParallelism(SubsecondTime time)
+{
+   UInt64 cycles = SubsecondTime::divideRounded(time, now.getPeriod());
+   if (cycles == 0) return;
+
+   s_cycles_parallelism_denom += cycles;
+
+   for (uint32_t i = 0; i < m_num_in_rob; ++i)
+   {
+      RobEntry *e = &rob.at(i);
+      if (!e->cantIssueBecauseOfSpectre) continue;
+      s_transmitter_parallelism[e->uop->getMicroOp()->getInstruction()->getAddress()] += cycles;
+      s_accessor_parallelism[e->accessorPC] += cycles;
+   }
 }
 
 /*
