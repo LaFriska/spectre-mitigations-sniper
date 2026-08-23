@@ -1,0 +1,44 @@
+#!/bin/sh
+
+# this script compares actual STT performance degradation compared
+# to degradation from from the cycles blamed to STT by instruction blame metric
+
+if [ -z "$SNIPER_ROOT" ]; then
+    echo "SNIPER_ROOT undefined: please run '. env.sh' in sniper root first" >&2
+    exit 1
+fi
+
+r=$SNIPER_ROOT/gapbs_results
+
+kernels="bc bfs cc cc_sv pr pr_spmv sssp tc"
+
+for k in $kernels; do
+    sttpath=$r/STT/$k
+    basepath=$r/Baseline/$k
+
+    # calculating degradation
+    baseline_cycles=$($SNIPER_ROOT/tools/get_stat.py $basepath performance_model.cycle_count)     
+    stt_cycles=$($SNIPER_ROOT/tools/get_stat.py $sttpath performance_model.cycle_count)
+    d=$(degradation $baseline_cycles $stt_cycles)
+    echo "performance degradation of $k is $d"
+
+    cyclesBlamedSTT=$($SNIPER_ROOT/tools/get_stat.py $sttpath rob_timer.cyclesBlamedSTT)
+    i=$(degradation $baseline_cycles $cyclesBlamedSTT abs)
+    echo "performance degradation according to iblame of $k is $i"
+
+    # rob_timer.cpiRSFull is a raw femtosecond SubsecondTime accumulator, not a
+    # cycle count: scale by fs_to_cycles_cores (core 0) to get actual cycles
+    # before comparing across runs.
+    rsFull_stt_fs=$($SNIPER_ROOT/tools/get_stat.py $sttpath rob_timer.cpiRSFull)
+    rsFull_stt_scale=$($SNIPER_ROOT/tools/get_stat.py $sttpath fs_to_cycles_cores)
+    rsFull_stt=$(mul $rsFull_stt_fs $rsFull_stt_scale)
+
+    rsFull_baseline_fs=$($SNIPER_ROOT/tools/get_stat.py $basepath rob_timer.cpiRSFull)
+    rsFull_baseline_scale=$($SNIPER_ROOT/tools/get_stat.py $basepath fs_to_cycles_cores)
+    rsFull_baseline=$(mul $rsFull_baseline_fs $rsFull_baseline_scale)
+
+    rsFull=$(sub $rsFull_stt $rsFull_baseline)
+    rsFull_deg=$(degradation $baseline_cycles $rsFull abs)
+    echo "performance degradation of additional structural-bound cycles of $k is $rsFull_deg"
+
+done

@@ -1,0 +1,35 @@
+#!/usr/bin/env python3
+
+# Simple python script to calculate performance 
+# degradation given two inputs
+
+from sys import argv
+
+# second argument should have a higher number of cycles
+
+exp1 = 0
+exp2 = 0
+
+l = len(argv)
+
+if l > 1:
+    try:
+        exp1 = round(float(argv[1]))
+    except ValueError:
+        exp1 = 0
+
+if l > 2:
+    try:
+        exp2 = round(float(argv[2]))
+    except ValueError:
+        exp2 = 0
+
+absolute_numerator = False
+
+if l > 3:
+    absolute_numerator = argv[3] == "abs"
+    
+
+degradation = (exp2 if absolute_numerator else exp2 - exp1) / exp1 if exp1 != 0 else 0
+
+print(degradation, end="")

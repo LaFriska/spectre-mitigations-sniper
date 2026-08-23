@@ -1095,8 +1095,6 @@ SubsecondTime RobTimer::doIssue()
          }
       }
 
-   //TODO: doIssue loop may break early and thus not update cantIssueBecauseOfSpectre of younger instructions. This needs to be fixed.
-
    return next_event;
 }
 
