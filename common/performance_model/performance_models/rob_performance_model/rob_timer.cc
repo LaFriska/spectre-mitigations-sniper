@@ -94,6 +94,7 @@ RobTimer::RobTimer(
                            Sim()->getCfg()->getIntArray("perf_model/core/rob_timer/mlp_histogram/count_interval", core->getId()) : 1)
 
       , vp(0)
+      , s_total_cycles_blamed(0)
       , s_cycles_parallelism_denom(0)
 {
 
@@ -227,6 +228,7 @@ RobTimer::RobTimer(
    }
 
    registerStatsMetric("rob_timer", core->getId(), "cyclesParallelismDenomSTT", &s_cycles_parallelism_denom);
+   registerStatsMetric("rob_timer", core->getId(), "cyclesBlamedSTT", &s_total_cycles_blamed);
 }
 
 RobTimer::~RobTimer()
@@ -1084,6 +1086,15 @@ SubsecondTime RobTimer::doIssue()
       }
    }
 
+   if(spectre_mitigation == "STT")
+      for(; i < m_num_in_rob; i++){
+         RobEntry *e = &rob.at(i);
+         if(e->cantIssueBecauseOfSpectre){
+            e->cantIssueBecauseOfSpectre = false;
+            e->numCyclesSpectreBound += (now.getCycleCount() - e->spectreBoundStart);
+         }
+      }
+
    //TODO: doIssue loop may break early and thus not update cantIssueBecauseOfSpectre of younger instructions. This needs to be fixed.
 
    return next_event;
@@ -1127,6 +1138,7 @@ void RobTimer::accountHead(){
    for (const auto &s : head->blameSegments){
       s_transmitter_blame[s.transmitterPC] += s.cycles;
       s_accessor_blame[s.accessorPC] += s.cycles;
+      s_total_cycles_blamed += s.cycles;
    }
 }
 

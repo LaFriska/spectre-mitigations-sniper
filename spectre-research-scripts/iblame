@@ -23,9 +23,9 @@ def read_instruction_blame(directory, name):
             if not line:
                 continue
 
-            address, stalls = line.split(",")
+            address, stalls, parallelism_cycles = line.split(",")
 
-            entries.append((address, int(stalls)))
+            entries.append((address, int(stalls), int(parallelism_cycles)))
 
     entries.sort(key=lambda x: x[1], reverse=True)
 
@@ -36,16 +36,17 @@ def resolved_instruction_blame(entries, source):
 
     results = {}
     other_stalls = 0
+    other_parallelism_cycles = 0
     entries_len = len(entries)
     counter = 0
-    for address, stalls in entries:
+    for address, stalls, parallelism_cycles in entries:
         proc = subprocess.run(
             ["addr2line", "-e", source, "-i", address],
             capture_output=True,
             text=True
         )
         if counter % 100 == 0:
-            print(f"processed {counter}/{entries_len} entries") 
+            print(f"processed {counter}/{entries_len} entries")
         counter += 1
         #don't care about discriminators
         output = proc.stdout.strip()
@@ -53,19 +54,21 @@ def resolved_instruction_blame(entries, source):
 
         #if not output or "??" in output:
         #    other_stalls += stalls
+        #    other_parallelism_cycles += parallelism_cycles
         #    continue
 
         key = (address, output)
 
         if key in results:
-            results[key] += stalls
+            prev_stalls, prev_parallelism_cycles = results[key]
+            results[key] = (prev_stalls + stalls, prev_parallelism_cycles + parallelism_cycles)
         else:
-            results[key] = stalls
+            results[key] = (stalls, parallelism_cycles)
 
-    results[("unknown", "unknown")] = other_stalls
+    results[("unknown", "unknown")] = (other_stalls, other_parallelism_cycles)
 
     results = list(results.items())
-    results.sort(key=lambda x: x[1], reverse=True)
+    results.sort(key=lambda x: x[1][0], reverse=True)
 
     return results
 
@@ -83,28 +86,47 @@ def get_total_cycles(dir):
         text=True
     )
     cycles = round(float(proc.stdout.strip()))
-    return cycles 
+    return cycles
+
+
+def get_parallelism_denom(dir):
+    statName = 'rob_timer.cyclesParallelismDenomSTT'
+    binName = SNIPER_ROOT + '/tools/get_stat.py'
+    proc = subprocess.run(
+        [binName, dir, statName],
+        capture_output=True,
+        text=True
+    )
+    denom = round(float(proc.stdout.strip()))
+    return denom
 
 
 def plot_instruction_blame_stack(
     results,
     cycles,
+    denom,
     save_directory,
     title="STT Stall Attribution",
-    xlabel="",
+    xlabel="Parallelism",
     ylabel="Percentage of cycles stalled",
     filename="instruction_blame_stack.png",
     other_limit=0.03
 ):
     """
     Plot a stacked bar showing how much each instruction contributes
-    to total execution cycles stalled by STT.
+    to total execution cycles stalled by STT. Each box in the stack is
+    as wide as the parallelism of that instruction, so the stack is
+    aligned against the left (x=0) instead of being centred.
 
     results:
         Output from resolved_instruction_blame().
 
     cycles:
         Total number of cycles in the experiment.
+
+    denom:
+        Denominator used to turn parallelism cycles into a parallelism
+        value (rob_timer.cyclesParallelismDenomSTT).
 
     other_limit:
         Maximum total percentage of execution cycles that may be
@@ -114,13 +136,19 @@ def plot_instruction_blame_stack(
     if cycles <= 0:
         print("cannot plot instruction blame: total cycles is zero")
         return
-    # each entry: [address, label, percentage]
+
+    if denom <= 0:
+        print("cannot plot instruction blame: parallelism denominator is zero")
+        return
+
+    # each entry: [address, label, percentage, parallelism]
     segments = []
     total_stalls = 0
 
-    for (address, location), stalls in results:
+    for (address, location), (stalls, parallelism_cycles) in results:
 
         percent = stalls / cycles
+        parallelism = parallelism_cycles / denom
         total_stalls += stalls
 
         # We only care about the final line of addr2line output.
@@ -141,11 +169,12 @@ def plot_instruction_blame_stack(
         else:
             label = f"{short_location} [{address}]"
 
-        segments.append([address, label, percent])
+        segments.append([address, label, percent, parallelism])
 
-    
+
     other_limit = other_limit * (total_stalls / cycles)
     other_percent = 0.0
+    other_parallelism = 0.0
     first_other_index = len(segments)
 
     i = len(segments) - 1
@@ -156,6 +185,7 @@ def plot_instruction_blame_stack(
 
         if other_percent + percent <= other_limit:
             other_percent += percent
+            other_parallelism += segments[i][3]
             first_other_index = i
         else:
             break
@@ -170,7 +200,7 @@ def plot_instruction_blame_stack(
         i += 1
 
     if other_percent > 0:
-        plot_segments.append(["other", "Other", other_percent])
+        plot_segments.append(["other", "Other", other_percent, other_parallelism])
 
     fig, ax = plt.subplots(figsize=(10, 7))
 
@@ -179,7 +209,23 @@ def plot_instruction_blame_stack(
     alternating_colours = ["blue", "orange"]
     c = 0
 
-    for address, label, percent in plot_segments:
+    # find the widest box, so the x axis can be sized to fit the stack
+    max_parallelism = 0.0
+    for address, label, percent, parallelism in plot_segments:
+        if parallelism > max_parallelism:
+            max_parallelism = parallelism
+
+    # xlim needs to be set before we measure label sizes below, since the
+    # data-to-pixel scale on the x axis depends on it.
+    ax.set_xlim(0, max_parallelism * 1.05)
+    label_pad = max_parallelism * 0.01
+
+    # a renderer lets us measure how wide a label will be once drawn, so we
+    # can tell if it overflows the box it is meant to sit inside.
+    fig.canvas.draw()
+    renderer = fig.canvas.get_renderer()
+
+    for address, label, percent, parallelism in plot_segments:
         if address == "other":
             colour = "black"
         elif address == "unknown":
@@ -188,19 +234,30 @@ def plot_instruction_blame_stack(
             colour = alternating_colours[c]
             c ^= 1
 
-        ax.bar(0, percent, bottom=bottom, width=0.6, color=colour)
+        # align="edge" with x=0 keeps the left edge of every box against
+        # the y axis, so the box width (x axis) shows its parallelism.
+        ax.bar(0, percent, bottom=bottom, width=parallelism, align="edge", color=colour)
 
         if percent >= 0.02 * total_stack_height: # don't label if its less than 10% of stack height
-            ax.text(0, bottom + percent / 2, label, ha="center", va="center", color="white", fontsize=9)
+            text = ax.text(parallelism / 2, bottom + percent / 2, label, ha="center", va="center", color="black", fontsize=9)
+
+            box_left_pixels, _ = ax.transData.transform((0, bottom))
+            box_right_pixels, _ = ax.transData.transform((parallelism, bottom))
+            box_width_pixels = box_right_pixels - box_left_pixels
+
+            label_bbox = text.get_window_extent(renderer=renderer)
+
+            # label doesn't fit inside its box, move it just outside to the
+            # right, where the narrower box leaves some empty space.
+            if label_bbox.width > box_width_pixels:
+                text.remove()
+                ax.text(parallelism + label_pad, bottom + percent / 2, label, ha="left", va="center", color="black", fontsize=9)
 
         bottom += percent
-    ax.set_xlim(-0.75, 0.75)
 
     ax.set_title(title)
     ax.set_xlabel(xlabel)
     ax.set_ylabel(ylabel)
-
-    ax.set_xticks([])
 
     # Internally 0.30 means 30%.
     ax.yaxis.set_major_formatter(PercentFormatter(1.0))
@@ -279,9 +336,10 @@ def main():
         return 
 
     cycles = get_total_cycles(dir)
+    denom = get_parallelism_denom(dir)
     source_name = os.path.basename(source)
 
-    entries = read_instruction_blame(dir, name) 
+    entries = read_instruction_blame(dir, name)
     results = resolved_instruction_blame(entries, source)
 
     title = f"Blame stack over {source_name}"
@@ -294,9 +352,10 @@ def main():
     plot_instruction_blame_stack(
         results,
         cycles,
+        denom,
         stack_save,
         title=title,
-        xlabel="",
+        xlabel="Parallelism",
         ylabel="Cycles stalled due to STT",
         filename=f"{name.split(".")[0]}.png",
         other_limit=0
@@ -306,18 +365,21 @@ def main():
 
     percent_width = 18
     stalls_width = 14
+    parallelism_width = 14
     address_width = 18
     total_stalls = 0
 
     print(
         f"{'cycles stalled (%)':<{percent_width}}"
         f"{'cycles stalled':>{stalls_width}}   "
+        f"{'parallelism':>{parallelism_width}}   "
         f"{'address':<{address_width}}"
         f"location"
     )
 
-    for (address, location), stalls in results:
+    for (address, location), (stalls, parallelism_cycles) in results:
         percent = stalls / cycles
+        parallelism = round(parallelism_cycles / denom, 2)
         total_stalls += stalls
         total_percent += percent
 
@@ -326,11 +388,12 @@ def main():
         print(
             f"{percent:<{percent_width}.2%}"
             f"{stalls:>{stalls_width}d}   "
+            f"{parallelism:>{parallelism_width}.2f}   "
             f"{address:<{address_width}}"
             f"{lines[0]}"
         )
 
-        indent = " " * (percent_width + stalls_width + 3 + address_width)
+        indent = " " * (percent_width + stalls_width + 3 + parallelism_width + 3 + address_width)
 
         for line in lines[1:]:
             print(f"{indent}{line}")

@@ -209,6 +209,8 @@ private:
    // itself.
    UInt32 vp;
 
+   UInt64 s_total_cycles_blamed;
+
    RobEntry *findEntryBySequenceNumber(UInt64 sequenceNumber);
    SubsecondTime* findCpiComponent();
    void countOutstandingMemop(SubsecondTime time);
