@@ -1,5 +1,6 @@
 
 // Additions to fix issues with PinCRT
+#include "pin.H"
 extern "C" {
 #include "upperlower.h"
 }
@@ -429,6 +430,17 @@ void PinFrontend::traceCallback(TRACE trace, void *v)
 //    {
       for(INS ins = BBL_InsHead(bbl); ; ins = INS_Next(ins))
       {
+        if(INS_IsNop(ins) && (INS_MemoryDisplacement(ins) & 0xFFFF) == 0xacce){
+          std::cout << INS_Disassemble(ins) << '\n';
+          // REG base = INS_MemoryBaseReg(ins);
+          // REG index = INS_MemoryIndexReg(ins);
+          // ADDRDELTA disp = INS_MemoryDisplacement(ins);
+
+          // std::cout << "base:  " << REG_StringShort(base) << '\n';
+          // std::cout << "index: " << REG_StringShort(index) << '\n';
+          // std::cout << "disp:  " << std::showbase << std::hex << disp << '\n';
+
+        }
         // For memory instructions, collect all addresses at IPOINT_BEFORE
         UINT32 num_addresses = addMemoryModeling(ins);
 
