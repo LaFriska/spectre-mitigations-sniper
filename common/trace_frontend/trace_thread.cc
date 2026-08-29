@@ -399,8 +399,17 @@ Instruction* TraceThread::decode(Sift::Instruction &inst)
    }
 
    Instruction *instruction;
-   if (inst.is_branch)
-     instruction = new BranchInstruction(list); 
+   if (dec_inst.is_hint())
+   {
+      // for STT hints, we only need to encode the hint type (shint or sunhint)
+      // in the static instructions, dynamic register values will be encoded in 
+      // dynamic isntructions and/or dynamic uops
+      HintInstruction::hint_type_t hint_type = (dec_inst.hint_subopcode() == 0)
+         ? HintInstruction::HINT_START : HintInstruction::HINT_END;
+      instruction = new HintInstruction(list, hint_type);
+   }
+   else if (inst.is_branch)
+     instruction = new BranchInstruction(list);
 
    else
       instruction = new GenericInstruction(list);
@@ -517,6 +526,9 @@ const dl::DecodedInst* TraceThread::staticDecode(Sift::Instruction &inst)
    return dec_inst;
 }
 
+
+//NOTE: stt hinting does not go through in warmup regions. Please do NOT include these instructions
+// outside of sniper ROI, otherwise the hint will not actually go through
 void TraceThread::handleInstructionWarmup(Sift::Instruction &inst, Sift::Instruction &next_inst, Core *core, bool do_icache_warmup, UInt64 icache_warmup_addr, UInt64 icache_warmup_size)
 {
    if (m_decoder_cache.count(inst.sinst->addr) == 0)
@@ -626,6 +638,7 @@ void TraceThread::handleInstructionWarmup(Sift::Instruction &inst, Sift::Instruc
    }
 }
 
+
 void TraceThread::handleInstructionDetailed(Sift::Instruction &inst, Sift::Instruction &next_inst, PerformanceModel *prfmdl)
 {
 
@@ -644,6 +657,15 @@ void TraceThread::handleInstructionDetailed(Sift::Instruction &inst, Sift::Instr
    if (inst.is_branch)
    {
       dynins->addBranch(inst.taken, va2pa(next_inst.sinst->addr), dec_inst.is_indirect_branch());
+   }
+
+   if (const HintInstruction *hint = dynamic_cast<const HintInstruction*>(ins))
+   {
+      // read this dynamic occurrence' register values fresh from inst.addresses[] -- ins/hint
+      // is the cached static Instruction and must not be used for per-occurrence data.
+      IntPtr start_address = inst.num_addresses > 0 ? (IntPtr)inst.addresses[0] : 0;
+      UInt64 hint_size = (hint->isStart() && inst.num_addresses > 1) ? inst.addresses[1] : 0;
+      dynins->setHintData(start_address, hint_size);
    }
 
    // Ignore memory-referencing operands in NOP instructions

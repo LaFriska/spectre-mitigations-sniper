@@ -555,6 +555,30 @@ bool X86DecodedInst::is_nop() const
                                         XED_ATTRIBUTE_NOP);
 }
 
+// Sniper ISA extension: "hint" NOPs are encoded as nopl disp32(base[,index]), where the
+// low 16 bits of disp32 are a fixed magic marker and the high 16 bits select the hint
+// sub-opcode (0 = shint, 1 = sunhint). The corresponding frontend (see pin_frontend.cc)
+// records the runtime base/index register values as this instruction's dynamic addresses.
+static const xed_int64_t HINT_MAGIC = 0xacce;
+
+bool X86DecodedInst::is_hint() const
+{
+  const xed_decoded_inst_t *xedd = static_cast<const xed_decoded_inst_t*>(&(this->xed_inst));
+  if (!xed_decoded_inst_get_attribute(xedd, XED_ATTRIBUTE_NOP))
+    return false;
+  if (xed_decoded_inst_number_of_memory_operands(xedd) == 0)
+    return false;
+  xed_int64_t disp = xed_decoded_inst_get_memory_displacement(xedd, 0);
+  return (disp & 0xFFFF) == HINT_MAGIC;
+}
+
+unsigned int X86DecodedInst::hint_subopcode() const
+{
+  const xed_decoded_inst_t *xedd = static_cast<const xed_decoded_inst_t*>(&(this->xed_inst));
+  xed_int64_t disp = xed_decoded_inst_get_memory_displacement(xedd, 0);
+  return (unsigned int)((disp >> 16) & 0xFFFF);
+}
+
 bool X86DecodedInst::is_atomic() const
 {
   const xed_operand_values_t* ops = 

@@ -195,6 +195,9 @@ class RISCVDecodedInst : public DecodedInst
     virtual void disassembly_to_str(char *, int) const override;
     /// Check if this instruction is a NOP
     virtual bool is_nop() const override;
+    // dont care about STT hints for this architecture
+    virtual bool is_hint() const override { return false; }
+    virtual unsigned int hint_subopcode() const override { return 0; }
     /// Check if this instruction is atomic
     virtual bool is_atomic() const override;
     /// Check if instruction is a prefetch

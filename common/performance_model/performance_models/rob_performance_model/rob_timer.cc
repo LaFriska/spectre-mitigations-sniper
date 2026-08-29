@@ -629,6 +629,17 @@ SubsecondTime RobTimer::doDispatch(SubsecondTime **cpiComponent)
          ++m_num_in_rob;
          ++m_rs_entries_used;
 
+         // debug purposes
+         if (const HintInstruction *hint = dynamic_cast<const HintInstruction*>(uop.getMicroOp()->getInstruction()))
+         {
+            if (hint->isStart())
+               std::cout << "[HINT] core=" << m_core->getId() << " shint   start_address=0x" << std::hex << uop.getHintStartAddress()
+                         << " size=0x" << uop.getHintSize() << std::dec << std::endl;
+            else
+               std::cout << "[HINT] core=" << m_core->getId() << " sunhint start_address=0x" << std::hex << uop.getHintStartAddress()
+                         << std::dec << std::endl;
+         }
+
          if(m_num_in_rob == 1 && spectre_mitigation == "STT"){
             markHead(); //mark head if dispatched into head.
          }
@@ -1292,7 +1303,7 @@ void RobTimer::untaint(){
    }
 
    for(uint32_t i = 0; i < m_num_in_rob; ++i){
-      RobEntry *ent = &rob.at(i);
+      RobEntry *ent = &rob.at(i); 
 
       if(!ent->isTainted)
          continue;

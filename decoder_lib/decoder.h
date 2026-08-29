@@ -204,7 +204,15 @@ class DecodedInst
     
     /// Check if this instruction is a NOP
     virtual bool is_nop() const = 0;
-    
+
+    /// Check if this instruction is one of Sniper's custom "hint" instructions: a NOP whose
+    /// encoding carries a magic marker used to smuggle ISA-extension data through the pipeline.
+    virtual bool is_hint() const = 0;
+
+    /// Get the hint sub-opcode distinguishing different hint instructions. Only meaningful
+    /// when is_hint() is true.
+    virtual unsigned int hint_subopcode() const = 0;
+
     /// Check if this instruction is atomic
     virtual bool is_atomic() const = 0;
     

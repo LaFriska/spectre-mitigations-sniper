@@ -73,6 +73,8 @@ class X86DecodedInst : public DecodedInst
     virtual unsigned int inst_num_id() const override;
     virtual std::string disassembly_to_str() const override;
     virtual bool is_nop() const override;
+    virtual bool is_hint() const override;
+    virtual unsigned int hint_subopcode() const override;
     virtual bool is_atomic() const override;
     virtual bool is_prefetch() const override;
     virtual bool is_serializing() const override;

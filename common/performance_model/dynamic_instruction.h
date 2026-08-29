@@ -19,6 +19,9 @@ class DynamicInstruction
          eip = _eip;
          branch_info.is_branch = false;
          num_memory = 0;
+         has_hint_data = false;
+         hint_start_address = 0;
+         hint_size = 0;
       }
    public:
       struct BranchInfo
@@ -44,6 +47,12 @@ class DynamicInstruction
       BranchInfo branch_info;
       UInt8 num_memory;
       MemoryInfo memory_info[MAX_MEMORY];
+
+      // STT hinting: carrying dynamic data. See readme for more information about
+      // how STT hinting works.
+      bool has_hint_data;
+      IntPtr hint_start_address;
+      UInt64 hint_size;
 
       static Allocator* createAllocator();
 
@@ -73,6 +82,13 @@ class DynamicInstruction
          memory_info[num_memory].num_misses = num_misses;
          memory_info[num_memory].hit_where = hit_where;
          num_memory++;
+      }
+
+      void setHintData(IntPtr start_address, UInt64 size)
+      {
+         has_hint_data = true;
+         hint_start_address = start_address;
+         hint_size = size;
       }
 
       void addBranch(bool taken, IntPtr target, bool indirect)

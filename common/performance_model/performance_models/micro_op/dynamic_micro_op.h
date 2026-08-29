@@ -56,6 +56,12 @@ class DynamicMicroOp
 
       bool m_forceLongLatencyLoad;
 
+      /** Sniper ISA-extension hint instructions (shint/sunhint): per-dynamic-occurrence
+          register values, copied over from DynamicInstruction in handleInstruction(). */
+      bool m_hasHintData;
+      IntPtr m_hintStartAddress;
+      UInt64 m_hintSize;
+
       /** These first/last flags are needed in case of squashing, as long as squashed uop doesn't go to rob
           and we can't use first/last flags of m_uop in such a cases.*/
       /** This microOp is the first microOp of the instruction. */
@@ -142,6 +148,17 @@ class DynamicMicroOp
       const Memory::Access& getAddress(void) const { return this->address; }
 
       void setForceLongLatencyLoad(bool forceLLL) { m_forceLongLatencyLoad = forceLLL; }
+
+      // STT hinting related functions
+      bool hasHintData() const { return m_hasHintData; }
+      IntPtr getHintStartAddress() const { return m_hintStartAddress; }
+      UInt64 getHintSize() const { return m_hintSize; }
+      void setHintData(IntPtr start_address, UInt64 size)
+      {
+         m_hasHintData = true;
+         m_hintStartAddress = start_address;
+         m_hintSize = size;
+      }
 
       SubsecondTime getPeriod() const { LOG_ASSERT_ERROR(m_period != SubsecondTime::Zero(), "MicroOp Period is == SubsecondTime::Zero()"); return m_period; }
 

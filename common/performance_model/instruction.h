@@ -23,6 +23,7 @@ enum InstructionType
    INST_FDIV,
    INST_JMP,
    INST_BRANCH,
+   INST_HINT, // STT hinting
    INST_PSEUDO_MISC, // All instructions above and including this one are dynamic
    INST_RECV,
    INST_SYNC,
@@ -35,7 +36,7 @@ enum InstructionType
 };
 
 __attribute__ ((unused)) static const char * INSTRUCTION_NAMES [] =
-{"generic","add","sub","mul","div","fadd","fsub","fmul","fdiv","jmp","branch", "dynamic_misc","recv","sync","spawn","tlb_miss","mem_access","delay","unknown"};
+{"generic","add","sub","mul","div","fadd","fsub","fmul","fdiv","jmp","branch","hint", "dynamic_misc","recv","sync","spawn","tlb_miss","mem_access","delay","unknown"};
 
 class Instruction
 {
@@ -185,6 +186,35 @@ class BranchInstruction : public Instruction
 {
 public:
    BranchInstruction(OperandList &l);
+};
+
+/*
+* HintInstruction represents ISA-extended instructions to conduct 
+* software hinting to accelerate STT. 
+* 
+* Note that only properties of static instructions are added here, dynamic register
+* values etc are carried along dynamic instructions and dynamic uops.
+*/
+
+class HintInstruction : public Instruction
+{
+public:
+   enum hint_type_t
+   {
+      HINT_START = 0, // shint: start_address = base register, size = index register
+      HINT_END   = 1  // sunhint: start_address = base register
+   };
+
+   HintInstruction(OperandList &operands, hint_type_t hint_type)
+      : Instruction(INST_HINT, operands)
+      , m_hint_type(hint_type)
+   {}
+
+   hint_type_t getHintType() const { return m_hint_type; }
+   bool isStart() const { return m_hint_type == HINT_START; }
+
+private:
+   hint_type_t m_hint_type;
 };
 
 // TLB misses

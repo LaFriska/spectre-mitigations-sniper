@@ -36,8 +36,23 @@ class PinFrontend : public frontend::Frontend<PinFrontend>
   static void traceCallback(TRACE trace, void *v);
   static UINT32 addMemoryModeling(INS ins);
   static VOID insertCall(INS ins, IPOINT ipoint, UINT32 num_addresses, BOOL is_branch, BOOL taken);
+  static bool isHintNop(INS ins, UINT32 &subopcode);
+  static UINT32 instrumentHint(INS ins, UINT32 subopcode);
 
 };
+
+// Sniper ISA extension: "hint" instructions are encoded as
+//   nopl disp32(base[,index])
+// where the low 16 bits of disp32 are a fixed magic marker and the high 16 bits
+// select a hint sub-opcode:
+//   0 = shint   (start_address = base register, size = index register)
+//   1 = sunhint (start_address = base register)
+// The instruction is a real NOP (it executes as a no-op natively), so functional
+// correctness of the traced program is unaffected; the register *values* captured
+// here at record time are what make it into the trace as this instruction's dynamic
+// addresses, for the replay-side decoder to attach to the instruction it builds.
+static const ADDRDELTA HINT_MAGIC = 0xacce;
+enum { HINT_SUBOP_SHINT = 0, HINT_SUBOP_SUNHINT = 1 };
 
 
 // PinPlay w/ address translation: Translate IARG_MEMORYOP_EA to actual address
@@ -389,6 +404,50 @@ UINT32 PinFrontend::addMemoryModeling(INS ins)
    return num_addresses;
 }
 
+/*
+* Returns whether a given instruction is a hint instruction.
+* 
+* See README and my report for more information about STT hints. 
+*/
+bool PinFrontend::isHintNop(INS ins, UINT32 &subopcode)
+{
+  // NOTE: multi-byte nops with a memory operand are not counted by
+  // INS_MemoryOperandCount()/INS_IsMemoryRead() which is intention because
+  // nops do not access memory (duh), but Pin still parses the ModRM/SIB/disp32 encoding, so
+  // INS_MemoryDisplacement()/INS_MemoryBaseReg()/INS_MemoryIndexReg() work regardless.
+  if (!INS_IsNop(ins))
+    return false;
+
+  ADDRDELTA disp = INS_MemoryDisplacement(ins);
+  if ((disp & 0xFFFF) != HINT_MAGIC)
+    return false;
+
+  subopcode = (UINT32)((disp >> 16) & 0xFFFF);
+  return true;
+}
+
+/**
+* Instruments hint and ships it to backend, returns number of registers shipped.
+*/
+UINT32 PinFrontend::instrumentHint(INS ins, UINT32 subopcode)
+{
+  // We need raw register values (not effective address, which would be
+  // corrupted by the magic displacement) so they can be shipped to the backend
+  // via the same dynamic-address channel normally used for memory operands.
+  REG base_reg = INS_MemoryBaseReg(ins);
+  INS_InsertCall(ins, IPOINT_BEFORE, AFUNPTR(handleMemory), IARG_THREAD_ID, IARG_REG_VALUE, base_reg, IARG_END);
+
+  //shints also take a second register operand
+  if (subopcode == HINT_SUBOP_SHINT)
+  {
+    REG index_reg = INS_MemoryIndexReg(ins);
+    INS_InsertCall(ins, IPOINT_BEFORE, AFUNPTR(handleMemory), IARG_THREAD_ID, IARG_REG_VALUE, index_reg, IARG_END);
+    return 2;
+  }
+
+  return 1;
+}
+
 void PinFrontend::traceCallback(TRACE trace, void *v)
 {
   BBL bbl_head = TRACE_BblHead(trace);
@@ -430,20 +489,17 @@ void PinFrontend::traceCallback(TRACE trace, void *v)
 //    {
       for(INS ins = BBL_InsHead(bbl); ; ins = INS_Next(ins))
       {
-        if(INS_IsNop(ins) && (INS_MemoryDisplacement(ins) & 0xFFFF) == 0xacce){
-	  //TODO
-          //std::cout << INS_Disassemble(ins) << '\n';
-          // REG base = INS_MemoryBaseReg(ins);
-          // REG index = INS_MemoryIndexReg(ins);
-          // ADDRDELTA disp = INS_MemoryDisplacement(ins);
-
-          // std::cout << "base:  " << REG_StringShort(base) << '\n';
-          // std::cout << "index: " << REG_StringShort(index) << '\n';
-          // std::cout << "disp:  " << std::showbase << std::hex << disp << '\n';
-
+        UINT32 num_addresses;
+        UINT32 hint_subopcode;
+        if (isHintNop(ins, hint_subopcode)) //STT hints
+        {
+          num_addresses = instrumentHint(ins, hint_subopcode);
         }
-        // For memory instructions, collect all addresses at IPOINT_BEFORE
-        UINT32 num_addresses = addMemoryModeling(ins);
+        else
+        {
+          // For memory instructions, collect all addresses at IPOINT_BEFORE
+          num_addresses = addMemoryModeling(ins);
+        }
 
        bool is_branch = INS_IsBranch(ins) && INS_HasFallThrough(ins);
 

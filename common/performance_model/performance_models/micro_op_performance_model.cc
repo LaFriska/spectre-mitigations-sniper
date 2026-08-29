@@ -173,6 +173,12 @@ void MicroOpPerformanceModel::handleInstruction(DynamicInstruction *dynins)
       }
    }
 
+   // passes dynamic instruction data of STT hint instructions down to dynamic uops
+   if (dynins->has_hint_data && !m_current_uops.empty())
+   {
+      m_current_uops[0]->setHintData(dynins->hint_start_address, dynins->hint_size);
+   }
+
    // Find some information
    size_t num_loads = 0;
    size_t num_stores = 0;
