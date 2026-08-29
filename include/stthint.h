@@ -14,7 +14,7 @@
         "nopl 0x0000acce(%0, %1, 1)"                \
         :                                           \
         : "r"(start_address), "r"(size)             \
-    )                                               \
+    );                                              \
 })
 
 /*
@@ -29,7 +29,7 @@
         "nopl 0x0001acce(%0)"       \
         :                           \
         : "r"(start_address)        \
-    )                               \
+    );                              \
 })
 
 #endif
