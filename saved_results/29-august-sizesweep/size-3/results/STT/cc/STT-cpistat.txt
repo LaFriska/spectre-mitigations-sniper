@@ -1,0 +1,9 @@
+                        CPI       Time
+  base                 0.05      2.27%
+  rs_full              0.37     16.24%
+  ifetch               0.21      9.12%
+  mem-l1d              0.47     20.56%
+  imbalance-end        1.14     50.40%
+  other                0.03      1.40%
+
+  total                2.26    100.00%

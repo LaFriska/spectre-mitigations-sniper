@@ -134,6 +134,9 @@ const std::vector<const MicroOp*>* InstructionDecoder::decode(IntPtr address,  c
 
 
    bool is_serializing = ins->is_serializing();
+   if (const HintInstruction *hint = dynamic_cast<const HintInstruction*>(ins_ptr)){
+      if(hint->getHintType() == HintInstruction::HINT_END) is_serializing = true;
+   }
 
    // Generate list of microops
 

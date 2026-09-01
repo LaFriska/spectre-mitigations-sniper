@@ -1,0 +1,280 @@
+processed 0/161 entries
+processed 100/161 entries
+saved instruction blame stack to /home/harold/Dev/snipersim/gapbs_size_sweep/size-14//results/STT/tc/accessor_blame.png
+cycles stalled (%)cycles stalled      parallelism   address           location
+10.34%                   5491946             0.27   0x408234          /home/harold/Dev/snipersim/gapbs/src/tc.cc:63
+5.51%                    2928406             0.60   0x408228          /home/harold/Dev/snipersim/gapbs/src/tc.cc:60
+1.34%                     713630             0.03   0x408210          /home/harold/Dev/snipersim/gapbs/src/tc.cc:56
+0.03%                      16888             0.00   0x40ac4b          /home/harold/Dev/snipersim/gapbs/src/generator.h:49
+                                                                      /home/harold/Dev/snipersim/gapbs/src/benchmark.h:60
+                                                                      /home/harold/Dev/snipersim/gapbs/src/benchmark.h:55
+                                                                      /home/harold/Dev/snipersim/gapbs/src/tc.cc:84
+0.03%                      16692             0.00   0x4081ff          /home/harold/Dev/snipersim/gapbs/src/graph.h:115
+                                                                      /home/harold/Dev/snipersim/gapbs/src/graph.h:111
+                                                                      /home/harold/Dev/snipersim/gapbs/src/graph.h:215
+                                                                      /home/harold/Dev/snipersim/gapbs/src/tc.cc:56
+0.03%                      13383             0.00   0x40af27          /home/harold/Dev/snipersim/gapbs/src/pvector.h:80
+                                                                      /home/harold/Dev/snipersim/gapbs/src/tc.cc:91
+0.01%                       6994             0.00   0x4081ed          /home/harold/Dev/snipersim/gapbs/src/graph.h:215
+                                                                      /home/harold/Dev/snipersim/gapbs/src/tc.cc:56
+0.00%                       1336             0.00   0x409230          /usr/include/c++/13/bits/stl_function.h:408
+                                                                      /usr/include/c++/13/bits/predefined_ops.h:158
+                                                                      /usr/include/c++/13/bits/stl_algo.h:1880
+                                                                      /usr/include/c++/13/bits/stl_algo.h:1899
+                                                                      /usr/include/c++/13/bits/stl_algo.h:1931
+0.00%                       1242             0.00   0x409210          /usr/include/c++/13/bits/stl_function.h:408
+                                                                      /usr/include/c++/13/bits/predefined_ops.h:158
+                                                                      /usr/include/c++/13/bits/stl_algo.h:1877
+                                                                      /usr/include/c++/13/bits/stl_algo.h:1899
+                                                                      /usr/include/c++/13/bits/stl_algo.h:1931
+0.00%                       1177             0.00   0x40b127          /usr/include/c++/13/bits/stl_function.h:408
+                                                                      /usr/include/c++/13/bits/predefined_ops.h:240
+                                                                      /usr/include/c++/13/bits/stl_algo.h:1799
+                                                                      /usr/include/c++/13/bits/stl_algo.h:1840
+                                                                      /usr/include/c++/13/bits/stl_algo.h:1860
+                                                                      /usr/include/c++/13/bits/stl_algo.h:1950
+                                                                      /usr/include/c++/13/bits/stl_algo.h:4894
+                                                                      /usr/include/c++/13/parallel/algo.h:1641
+                                                                      /usr/include/c++/13/parallel/algo.h:1661
+                                                                      /usr/include/c++/13/parallel/algo.h:1671
+                                                                      /home/harold/Dev/snipersim/gapbs/src/tc.cc:87
+0.00%                       1155             0.00   0x408203          /home/harold/Dev/snipersim/gapbs/src/graph.h:116
+                                                                      /home/harold/Dev/snipersim/gapbs/src/graph.h:111
+                                                                      /home/harold/Dev/snipersim/gapbs/src/graph.h:215
+                                                                      /home/harold/Dev/snipersim/gapbs/src/tc.cc:56
+0.00%                       1130             0.00   0x409253          /usr/include/c++/13/bits/stl_function.h:408
+                                                                      /usr/include/c++/13/bits/predefined_ops.h:158
+                                                                      /usr/include/c++/13/bits/stl_algo.h:1877
+                                                                      /usr/include/c++/13/bits/stl_algo.h:1899
+                                                                      /usr/include/c++/13/bits/stl_algo.h:1931
+0.00%                        501             0.00   0x40b13f          /usr/include/c++/13/bits/stl_function.h:408
+                                                                      /usr/include/c++/13/bits/predefined_ops.h:240
+                                                                      /usr/include/c++/13/bits/stl_algo.h:1799
+                                                                      /usr/include/c++/13/bits/stl_algo.h:1840
+                                                                      /usr/include/c++/13/bits/stl_algo.h:1860
+                                                                      /usr/include/c++/13/bits/stl_algo.h:1950
+                                                                      /usr/include/c++/13/bits/stl_algo.h:4894
+                                                                      /usr/include/c++/13/parallel/algo.h:1641
+                                                                      /usr/include/c++/13/parallel/algo.h:1661
+                                                                      /usr/include/c++/13/parallel/algo.h:1671
+                                                                      /home/harold/Dev/snipersim/gapbs/src/tc.cc:87
+0.00%                        132             0.00   0x50cee4          ??:?
+0.00%                         95             0.00   0x53bd51          ??:?
+0.00%                         66             0.00   0x4a1baa          ??:?
+0.00%                         65             0.00   0x40b124          /usr/include/c++/13/bits/stl_algo.h:1796
+                                                                      /usr/include/c++/13/bits/stl_algo.h:1840
+                                                                      /usr/include/c++/13/bits/stl_algo.h:1860
+                                                                      /usr/include/c++/13/bits/stl_algo.h:1950
+                                                                      /usr/include/c++/13/bits/stl_algo.h:4894
+                                                                      /usr/include/c++/13/parallel/algo.h:1641
+                                                                      /usr/include/c++/13/parallel/algo.h:1661
+                                                                      /usr/include/c++/13/parallel/algo.h:1671
+                                                                      /home/harold/Dev/snipersim/gapbs/src/tc.cc:87
+0.00%                         54             0.00   0x4a2242          ??:?
+0.00%                         52             0.00   0x4a1a8b          ??:?
+0.00%                         51             0.00   0x4a217f          ??:?
+0.00%                         48             0.00   0x5cfec0          ??:?
+0.00%                         40             0.00   0x4a0f7e          ??:?
+0.00%                         37             0.00   0x54b529          malloc.o:?
+0.00%                         34             0.00   0x54b7f0          malloc.o:?
+0.00%                         32             0.00   0x4a21ba          ??:?
+0.00%                         30             0.00   0x40b097          /usr/include/c++/13/bits/stl_function.h:408
+                                                                      /usr/include/c++/13/bits/predefined_ops.h:240
+                                                                      /usr/include/c++/13/bits/stl_algo.h:1799
+                                                                      /usr/include/c++/13/bits/stl_algo.h:1827
+                                                                      /usr/include/c++/13/bits/stl_algo.h:1859
+                                                                      /usr/include/c++/13/bits/stl_algo.h:1950
+                                                                      /usr/include/c++/13/bits/stl_algo.h:4894
+                                                                      /usr/include/c++/13/parallel/algo.h:1641
+                                                                      /usr/include/c++/13/parallel/algo.h:1661
+                                                                      /usr/include/c++/13/parallel/algo.h:1671
+                                                                      /home/harold/Dev/snipersim/gapbs/src/tc.cc:87
+0.00%                         26             0.00   0x54bf6e          malloc.o:?
+0.00%                         25             0.00   0x5c044f          printf_fp.o:?
+0.00%                         21             0.00   0x54d414          malloc.o:?
+0.00%                         20             0.00   0x53bd3d          ??:?
+0.00%                         20             0.00   0x5c1e59          ??:?
+0.00%                         18             0.00   0x48f4d0          locale-inst.o:?
+0.00%                         18             0.00   0x54b559          malloc.o:?
+0.00%                         18             0.00   0x5bffc1          printf_fp.o:?
+0.00%                         17             0.00   0x54d112          malloc.o:?
+0.00%                         17             0.00   0x5bffb0          printf_fp.o:?
+0.00%                         16             0.00   0x539328          ??:?
+0.00%                         16             0.00   0x5c000e          printf_fp.o:?
+0.00%                         15             0.00   0x4092b5          /usr/include/c++/13/bits/stl_function.h:408
+                                                                      /usr/include/c++/13/bits/predefined_ops.h:158
+                                                                      /usr/include/c++/13/bits/stl_algo.h:1877
+                                                                      /usr/include/c++/13/bits/stl_algo.h:1899
+                                                                      /usr/include/c++/13/bits/stl_algo.h:1931
+0.00%                         14             0.00   0x54c1af          malloc.o:?
+0.00%                         14             0.00   0x5c021f          printf_fp.o:?
+0.00%                         13             0.00   0x4091bd          /usr/include/c++/13/bits/stl_function.h:408
+                                                                      /usr/include/c++/13/bits/predefined_ops.h:158
+                                                                      /usr/include/c++/13/bits/stl_algo.h:90
+                                                                      /usr/include/c++/13/bits/stl_algo.h:1897
+                                                                      /usr/include/c++/13/bits/stl_algo.h:1931
+0.00%                         12             0.00   0x54d620          malloc.o:?
+0.00%                         12             0.00   0x40b07a          /usr/include/c++/13/bits/stl_function.h:408
+                                                                      /usr/include/c++/13/bits/predefined_ops.h:240
+                                                                      /usr/include/c++/13/bits/stl_algo.h:1799
+                                                                      /usr/include/c++/13/bits/stl_algo.h:1827
+                                                                      /usr/include/c++/13/bits/stl_algo.h:1859
+                                                                      /usr/include/c++/13/bits/stl_algo.h:1950
+                                                                      /usr/include/c++/13/bits/stl_algo.h:4894
+                                                                      /usr/include/c++/13/parallel/algo.h:1641
+                                                                      /usr/include/c++/13/parallel/algo.h:1661
+                                                                      /usr/include/c++/13/parallel/algo.h:1671
+                                                                      /home/harold/Dev/snipersim/gapbs/src/tc.cc:87
+0.00%                         11             0.00   0x409250          /usr/include/c++/13/bits/stl_function.h:408
+                                                                      /usr/include/c++/13/bits/predefined_ops.h:158
+                                                                      /usr/include/c++/13/bits/stl_algo.h:1877
+                                                                      /usr/include/c++/13/bits/stl_algo.h:1899
+                                                                      /usr/include/c++/13/bits/stl_algo.h:1931
+0.00%                         11             0.00   0x54b568          malloc.o:?
+0.00%                         11             0.00   0x54b581          malloc.o:?
+0.00%                         10             0.00   0x4a11ab          ??:?
+0.00%                         10             0.00   0x53bcf2          ??:?
+0.00%                         10             0.00   0x5c0d31          printf_fp.o:?
+0.00%                         10             0.00   0x5c1d7e          ??:?
+0.00%                          8             0.00   0x5c0688          printf_fp.o:?
+0.00%                          8             0.00   0x5c00f5          printf_fp.o:?
+0.00%                          8             0.00   0x5c0ac0          printf_fp.o:?
+0.00%                          8             0.00   0x5c0140          printf_fp.o:?
+0.00%                          7             0.00   0x5c08d9          printf_fp.o:?
+0.00%                          7             0.00   0x5c08a5          printf_fp.o:?
+0.00%                          7             0.00   0x54bf20          malloc.o:?
+0.00%                          7             0.00   0x5c0917          printf_fp.o:?
+0.00%                          7             0.00   0x5bfcbf          printf_fp.o:?
+0.00%                          6             0.00   0x4091fa          /usr/include/c++/13/bits/stl_function.h:408
+                                                                      /usr/include/c++/13/bits/predefined_ops.h:158
+                                                                      /usr/include/c++/13/bits/stl_algo.h:1880
+                                                                      /usr/include/c++/13/bits/stl_algo.h:1899
+                                                                      /usr/include/c++/13/bits/stl_algo.h:1931
+0.00%                          6             0.00   0x54d120          malloc.o:?
+0.00%                          6             0.00   0x54d0da          malloc.o:?
+0.00%                          6             0.00   0x7ffca20c5af3    ??:0
+0.00%                          6             0.00   0x4a0f2e          ??:?
+0.00%                          6             0.00   0x493b90          ??:?
+0.00%                          6             0.00   0x4a1bb8          ??:?
+0.00%                          6             0.00   0x5c0839          printf_fp.o:?
+0.00%                          6             0.00   0x54dac8          malloc.o:?
+0.00%                          6             0.00   0x4f08b1          ??:?
+0.00%                          6             0.00   0x539327          ??:?
+0.00%                          6             0.00   0x5c03b0          printf_fp.o:?
+0.00%                          5             0.00   0x5c0ac4          printf_fp.o:?
+0.00%                          5             0.00   0x54b53d          malloc.o:?
+0.00%                          5             0.00   0x40926e          /usr/include/c++/13/bits/stl_function.h:408
+                                                                      /usr/include/c++/13/bits/predefined_ops.h:158
+                                                                      /usr/include/c++/13/bits/stl_algo.h:1877
+                                                                      /usr/include/c++/13/bits/stl_algo.h:1899
+                                                                      /usr/include/c++/13/bits/stl_algo.h:1931
+0.00%                          5             0.00   0x40b06b          /usr/include/c++/13/bits/stl_function.h:408
+                                                                      /usr/include/c++/13/bits/predefined_ops.h:158
+                                                                      /usr/include/c++/13/bits/stl_algo.h:1819
+                                                                      /usr/include/c++/13/bits/stl_algo.h:1859
+                                                                      /usr/include/c++/13/bits/stl_algo.h:1950
+                                                                      /usr/include/c++/13/bits/stl_algo.h:4894
+                                                                      /usr/include/c++/13/parallel/algo.h:1641
+                                                                      /usr/include/c++/13/parallel/algo.h:1661
+                                                                      /usr/include/c++/13/parallel/algo.h:1671
+                                                                      /home/harold/Dev/snipersim/gapbs/src/tc.cc:87
+0.00%                          5             0.00   0x449ae2          ??:?
+0.00%                          5             0.00   0x54d4ed          malloc.o:?
+0.00%                          5             0.00   0x54ec13          malloc.o:?
+0.00%                          5             0.00   0x54becf          malloc.o:?
+0.00%                          5             0.00   0x5a1897          ??:?
+0.00%                          4             0.00   0x4a219a          ??:?
+0.00%                          4             0.00   0x7ffca20c5b11    ??:0
+0.00%                          4             0.00   0x4a222c          ??:?
+0.00%                          4             0.00   0x5bf7b3          ??:?
+0.00%                          4             0.00   0x5bf354          ??:?
+0.00%                          4             0.00   0x5bfa52          printf_fp.o:?
+0.00%                          4             0.00   0x5c038f          printf_fp.o:?
+0.00%                          4             0.00   0x5c031b          printf_fp.o:?
+0.00%                          3             0.00   0x5c0ad8          printf_fp.o:?
+0.00%                          3             0.00   0x5bffd0          printf_fp.o:?
+0.00%                          3             0.00   0x5a1807          ??:?
+0.00%                          3             0.00   0x5c1536          printf_fp.o:?
+0.00%                          3             0.00   0x54b511          malloc.o:?
+0.00%                          3             0.00   0x493b5b          ??:?
+0.00%                          3             0.00   0x5c08b4          printf_fp.o:?
+0.00%                          3             0.00   0x54b572          malloc.o:?
+0.00%                          3             0.00   0x54bec2          malloc.o:?
+0.00%                          3             0.00   0x54bedd          malloc.o:?
+0.00%                          3             0.00   0x54bea5          malloc.o:?
+0.00%                          3             0.00   0x5bf78e          ??:?
+0.00%                          2             0.00   0x5bfcac          printf_fp.o:?
+0.00%                          2             0.00   0x5c0a38          printf_fp.o:?
+0.00%                          2             0.00   0x5bf8e4          ??:?
+0.00%                          2             0.00   0x5c0932          printf_fp.o:?
+0.00%                          2             0.00   0x5c0694          printf_fp.o:?
+0.00%                          2             0.00   0x5c03d7          printf_fp.o:?
+0.00%                          2             0.00   0x5c0d23          printf_fp.o:?
+0.00%                          2             0.00   0x409c8a          /home/harold/Dev/snipersim/gapbs/src/util.h:31
+0.00%                          2             0.00   0x54b7dd          malloc.o:?
+0.00%                          2             0.00   0x40ace9          /home/harold/Dev/snipersim/gapbs/src/generator.h:56
+                                                                      /home/harold/Dev/snipersim/gapbs/src/benchmark.h:60
+                                                                      /home/harold/Dev/snipersim/gapbs/src/benchmark.h:55
+                                                                      /home/harold/Dev/snipersim/gapbs/src/tc.cc:84
+0.00%                          2             0.00   0x54d102          malloc.o:?
+0.00%                          2             0.00   0x5a17e2          ??:?
+0.00%                          2             0.00   0x4a0e0e          ??:?
+0.00%                          2             0.00   0x4a0dc6          ??:?
+0.00%                          2             0.00   0x55866a          ??:?
+0.00%                          2             0.00   0x4a1b94          ??:?
+0.00%                          2             0.00   0x5c0749          printf_fp.o:?
+0.00%                          2             0.00   0x5a17d8          ??:?
+0.00%                          2             0.00   0x53b65c          ??:?
+0.00%                          2             0.00   0x438ef1          ??:?
+0.00%                          2             0.00   0x5bfa38          printf_fp.o:?
+0.00%                          2             0.00   0x4f21e4          ??:?
+0.00%                          2             0.00   0x54c190          malloc.o:?
+0.00%                          2             0.00   0x54d09f          malloc.o:?
+0.00%                          2             0.00   0x54d650          malloc.o:?
+0.00%                          2             0.00   0x54d5f2          malloc.o:?
+0.00%                          2             0.00   0x54eb93          malloc.o:?
+0.00%                          2             0.00   0x5a17f9          ??:?
+0.00%                          2             0.00   0x5a1c9e          ??:?
+0.00%                          2             0.00   0x5bf938          ??:?
+0.00%                          2             0.00   0x5a1c5d          ??:?
+0.00%                          2             0.00   0x4f0d17          ??:?
+0.00%                          2             0.00   0x5bfa03          printf_fp.o:?
+0.00%                          2             0.00   0x4081a6          /home/harold/Dev/snipersim/gapbs/src/tc.cc:54
+0.00%                          2             0.00   0x54d582          malloc.o:?
+0.00%                          2             0.00   0x7ffca20c5b75    ??:0
+0.00%                          2             0.00   0x5a3bfa          ??:?
+0.00%                          1             0.00   0x5bfff7          printf_fp.o:?
+0.00%                          1             0.00   0x5a3b7d          ??:?
+0.00%                          1             0.00   0x4092b9          /usr/include/c++/13/bits/stl_function.h:408
+                                                                      /usr/include/c++/13/bits/predefined_ops.h:158
+                                                                      /usr/include/c++/13/bits/stl_algo.h:1880
+                                                                      /usr/include/c++/13/bits/stl_algo.h:1899
+                                                                      /usr/include/c++/13/bits/stl_algo.h:1931
+0.00%                          1             0.00   0x54bf0f          malloc.o:?
+0.00%                          1             0.00   0x4f21dd          ??:?
+0.00%                          1             0.00   0x5898cc          ??:?
+0.00%                          1             0.00   0x54088f          ??:?
+0.00%                          1             0.00   0x4f1ca3          ??:?
+0.00%                          1             0.00   0x54f030          ??:?
+0.00%                          1             0.00   0x5bf9aa          printf_fp.o:?
+0.00%                          1             0.00   0x5c03b4          printf_fp.o:?
+0.00%                          1             0.00   0x54d088          malloc.o:?
+0.00%                          1             0.00   0x5a1c90          ??:?
+0.00%                          1             0.00   0x54b52e          malloc.o:?
+0.00%                          1             0.00   0x54bf05          malloc.o:?
+0.00%                          1             0.00   0x40acd6          /home/harold/Dev/snipersim/gapbs/src/generator.h:52
+                                                                      /home/harold/Dev/snipersim/gapbs/src/benchmark.h:60
+                                                                      /home/harold/Dev/snipersim/gapbs/src/benchmark.h:55
+                                                                      /home/harold/Dev/snipersim/gapbs/src/tc.cc:84
+0.00%                          1             0.00   0x54f023          ??:?
+0.00%                          1             0.00   0x4e91cb          ??:?
+0.00%                          1             0.00   0x4f1caf          ??:?
+0.00%                          1             0.00   0x4f1cbb          ??:?
+0.00%                          1             0.00   0x54bee3          malloc.o:?
+0.00%                          1             0.00   0x4b35af          ??:?
+0.00%                          1             0.00   0x5a1a67          ??:?
+0.00%                          0             0.00   unknown           unknown
+----
+total number of cycles stalled due to spectre mitigation: 9195950
+total number of cycles in experiment: 53104527
+total percentage of cycles stalled due to spectre mitigation 17.32%

@@ -634,10 +634,10 @@ SubsecondTime RobTimer::doDispatch(SubsecondTime **cpiComponent)
          {
             if (hint->isStart())
                std::cout << "[HINT] core=" << m_core->getId() << " shint   start_address=0x" << std::hex << uop.getHintStartAddress()
-                         << " size=0x" << uop.getHintSize() << std::dec << std::endl;
+                         << " size=0x" << uop.getHintSize() <<" serialising: " << uop.getMicroOp()->isSerializing() << std::dec << std::endl;
             else
                std::cout << "[HINT] core=" << m_core->getId() << " sunhint start_address=0x" << std::hex << uop.getHintStartAddress()
-                         << std::dec << std::endl;
+                         <<" serialising: " << uop.getMicroOp()->isSerializing() << std::dec << std::endl;
          }
 
          if(m_num_in_rob == 1 && spectre_mitigation == "STT"){

@@ -1,0 +1,6 @@
+                        CPI       Time
+  base                 0.36     55.68%
+  rs_full              0.28     42.89%
+  other                0.01      1.43%
+
+  total                0.64    100.00%
