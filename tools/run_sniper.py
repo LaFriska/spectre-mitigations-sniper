@@ -135,6 +135,9 @@ def setup_env(sim_root, pin_home, arch, standalone = False, xed_home = None, tor
     ld_library_path.append('%s/lib' % (torch_home, ))
   if 'SNIPER_SIM_LD_LIBRARY_PATH' in os.environ:
     ld_library_path.append(os.environ['SNIPER_SIM_LD_LIBRARY_PATH'])
+  # Patch from Harold: inherent original ld library to run parsec with ROI hooks
+  if ld_library_path_orig:
+    ld_library_path.append(ld_library_path_orig)
   env['LD_LIBRARY_PATH'] = ':'.join(ld_library_path)
   env['PIN_LD_RESTORE_REQUIRED'] = '1'
   env['PIN_VM_LD_LIBRARY_PATH'] = env['LD_LIBRARY_PATH'] # Pin VM and Pintool (Sniper) use LD_LIBRARY_PATH as modified above
