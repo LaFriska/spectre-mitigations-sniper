@@ -81,7 +81,7 @@ export SNIPER_APP_LD_LIBRARY_PATH="$libhook"
 # run the experiment - $run_exec $run_args come from run config
 cd $loc
 export OMP_NUM_THREADS=1
-command="$SNIPER_ROOT/run-sniper -n 1 --frontend=pin -c gainestown -c rob -c $mitigation -d $result_dir $@ -- $run_exec $run_args"
+command="$SNIPER_ROOT/run-sniper -n 1 --frontend=pin --roi -c gainestown -c rob -c $mitigation -d $result_dir $@ -- $run_exec $run_args"
 echo $command
 # echo "LD_LIBRARY_PATH=$LD_LIBRARY_PATH"
 # ldd "$run_exec"
