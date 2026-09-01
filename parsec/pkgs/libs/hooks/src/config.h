@@ -131,6 +131,20 @@
 #include "/opt/PTLsim/ptlcalls.h"
 #endif
 
+/** \brief Trigger the Sniper simulator's Region-of-Interest at beginning
+ * and end of the PARSEC Region-of-Interest.
+ *
+ * If this macro is defined to 1, SimRoiStart() and SimRoiEnd() (from
+ * Sniper's sim_api.h) are called at the beginning and end of the
+ * Region-of-Interest, so that Sniper's own ROI tracks PARSEC's ROI.
+ *
+ * This functionality is enabled by default.
+ */
+#define ENABLE_SNIPER_HOOKS 1
+#if ENABLE_SNIPER_HOOKS
+#include <sim_api.h>
+#endif
+
 
 
 /** \brief Prefix for all output.

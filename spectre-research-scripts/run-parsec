@@ -43,7 +43,7 @@ mkdir -p $result_dir
 app_location=$PARSEC_ROOT/pkgs/apps/$app
 
 # copy app binary
-binary_location=$app_location/inst/amd64-linux.gcc-serial/bin
+binary_location=$app_location/inst/amd64-linux.gcc-serial-hooks/bin
 cp -R $binary_location $loc
 
 # copy input tar

@@ -195,6 +195,10 @@ void __parsec_roi_begin() {
   #if ENABLE_PTLSIM_TRIGGER
   ptlcall_switch_to_sim();
   #endif //ENABLE_PTLSIM_TRIGGER
+
+  #if ENABLE_SNIPER_HOOKS
+  SimRoiStart();
+  #endif //ENABLE_SNIPER_HOOKS
 }
 
 
@@ -214,6 +218,10 @@ void __parsec_roi_end() {
   #if ENABLE_PTLSIM_TRIGGER
   ptlcall_switch_to_native();
   #endif //ENABLE_PTLSIM_TRIGGER
+
+  #if ENABLE_SNIPER_HOOKS
+  SimRoiEnd();
+  #endif //ENABLE_SNIPER_HOOKS
 
   #if ENABLE_TIMING
   struct timeval t;

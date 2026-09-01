@@ -28,15 +28,16 @@ cd $PARSEC_ROOT
 echo "compiling benchmarks, this will take a while."
 
 . ./env.sh
-parsecmgmt -a build -p blackscholes -c gcc-serial
-parsecmgmt -a build -p bodytrack -c gcc-serial
-parsecmgmt -a build -p facesim -c gcc-serial
-parsecmgmt -a build -p ferret -c gcc-serial
-parsecmgmt -a build -p fluidanimate -c gcc-serial
-parsecmgmt -a build -p freqmine -c gcc-serial
-parsecmgmt -a build -p raytrace -c gcc-serial
-parsecmgmt -a build -p swaptions -c gcc-serial
-parsecmgmt -a build -p vips -c gcc-serial
-parsecmgmt -a build -p x264 -c gcc-serial
+parsecmgmt -a build -p hooks -c gcc-serial-hooks
+parsecmgmt -a build -p blackscholes -c gcc-serial-hooks
+parsecmgmt -a build -p bodytrack -c gcc-serial-hooks
+parsecmgmt -a build -p facesim -c gcc-serial-hooks
+parsecmgmt -a build -p ferret -c gcc-serial-hooks
+parsecmgmt -a build -p fluidanimate -c gcc-serial-hooks
+parsecmgmt -a build -p freqmine -c gcc-serial-hooks
+parsecmgmt -a build -p raytrace -c gcc-serial-hooks
+parsecmgmt -a build -p swaptions -c gcc-serial-hooks
+parsecmgmt -a build -p vips -c gcc-serial-hooks
+parsecmgmt -a build -p x264 -c gcc-serial-hooks
 
 echo "done!"
