@@ -1,9 +1,0 @@
-                        CPI       Time
-  base                 0.20      1.61%
-  ifetch               2.36     18.81%
-  mem-l1d              0.38      3.04%
-  mem-dram             0.19      1.48%
-  imbalance-end        9.22     73.51%
-  other                0.19      1.55%
-
-  total               12.54    100.00%

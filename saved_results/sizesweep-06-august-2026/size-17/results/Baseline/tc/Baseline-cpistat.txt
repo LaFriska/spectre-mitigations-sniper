@@ -1,9 +1,0 @@
-                        CPI       Time
-  base                 0.22     17.04%
-  branch               0.27     21.45%
-  mem-l1d              0.05      4.14%
-  mem-l3               0.36     28.00%
-  mem-dram             0.36     28.35%
-  other                0.01      1.01%
-
-  total                1.28    100.00%
