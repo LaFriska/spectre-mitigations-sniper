@@ -67,6 +67,13 @@ cp $runconf_location $loc
 # folder doesn't really matter any way)
 mkdir -p $loc/Storytelling/output
 
+# Another edge case: vips doesn't have ROI labels
+# I will just do this instead of editting vips source code.
+f_roi="--roi"
+if [ $app = "vips" ]; then
+    f_roi=""
+fi
+
 # source run configuration to know how to run binaryh
 . $loc/$input.runconf
 
@@ -81,7 +88,7 @@ export SNIPER_APP_LD_LIBRARY_PATH="$libhook"
 # run the experiment - $run_exec $run_args come from run config
 cd $loc
 export OMP_NUM_THREADS=1
-command="$SNIPER_ROOT/run-sniper -n 1 --frontend=pin --roi -c gainestown -c rob -c $mitigation -d $result_dir $@ -- $run_exec $run_args"
+command="$SNIPER_ROOT/run-sniper -n 1 --frontend=pin $f_roi -c gainestown -c rob -c $mitigation -d $result_dir $@ -- $run_exec $run_args"
 echo $command
 # echo "LD_LIBRARY_PATH=$LD_LIBRARY_PATH"
 # ldd "$run_exec"
