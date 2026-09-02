@@ -170,14 +170,14 @@ run_one_parsec(){
     a=$1
     m=$2
     cpu=$3
-    taskset -c "$cpu" run-parsec $a $parsec_input $m $m $additionalFlags >$redirection
+    taskset -c "$cpu" run-parsec $a $parsec_input $m $m $additionalFlags >"$result_dir/$k-$m.log" 2>&1 &
 }
 
 run_one_gap(){
     k=$1
     m=$2
     cpu=$3
-    taskset -c "$cpu" run-benchmark "$k" "$size" "$m" 1 "$m" --roi $additionalFlags >$redirection
+    taskset -c "$cpu" run-benchmark "$k" "$size" "$m" 1 "$m" --roi $additionalFlags >"$result_dir/$k-$m.log" 2>&1 
 }
 
 if [ "$parallel" = false ]; then 

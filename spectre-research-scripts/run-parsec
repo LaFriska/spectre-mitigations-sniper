@@ -85,4 +85,4 @@ command="$SNIPER_ROOT/run-sniper -n 1 --frontend=pin --roi -c gainestown -c rob 
 echo $command
 # echo "LD_LIBRARY_PATH=$LD_LIBRARY_PATH"
 # ldd "$run_exec"
-$command
+$command>"$result_dir/stdout.log"
