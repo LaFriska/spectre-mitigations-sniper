@@ -1,0 +1,72 @@
+{'cmdline': ['/home/harold/project/run-sniper',
+             '-n',
+             '1',
+             '--frontend=pin',
+             '-c',
+             'gainestown',
+             '-c',
+             'rob',
+             '-c',
+             'STT',
+             '-d',
+             '/home/harold/project/parsec_results/STT/vips',
+             '--',
+             'bin/vips',
+             'im_benchmark',
+             'vulture_2336x2336.v',
+             'output.v'],
+ 'git_revision': 'c5fec23bc6ea477fbea1fe10331b186d99359b87',
+ 'host': 'mascarpone',
+ 'pin_version': 'unknown',
+ 'rusage': (24491.991992,
+            43.854396,
+            352468,
+            0,
+            0,
+            0,
+            75945,
+            9,
+            0,
+            2848,
+            544,
+            0,
+            0,
+            0,
+            1667708,
+            16950686),
+ 'snipercmd': ['bash',
+               '-c',
+               '/home/harold/project/lib/sniper -c '
+               '/home/harold/project/config/base.cfg --general/total_cores=1 '
+               '--general/output_dir=/home/harold/Dev/snipersim/parsec_results/STT/vips '
+               '--config=/home/harold/Dev/snipersim/config/nehalem.cfg '
+               '--config=/home/harold/Dev/snipersim/config/gainestown.cfg '
+               '--config=/home/harold/Dev/snipersim/config/rob.cfg '
+               '--config=/home/harold/Dev/snipersim/config/STT.cfg -g '
+               '--traceinput/stop_with_first_app=true -g '
+               '--traceinput/restart_apps=false -g '
+               '--traceinput/stop_with_first_app=false -g '
+               '--traceinput/enabled=true -g '
+               '--traceinput/emulate_syscalls=true -g --traceinput/num_apps=1 '
+               '-g --traceinput/trace_prefix=/tmp/tmpwhj4oec1/run_benchmarks'],
+ 't_elapsed': 25395.14697575569,
+ 't_start': 1788331534.8502371,
+ 'tracecmds': [['/home/harold/project/record-trace',
+                '-o',
+                '/tmp/tmpwhj4oec1/run_benchmarks',
+                '--frontend=pin',
+                '-e',
+                '1',
+                '-s',
+                '0',
+                '-r',
+                '1',
+                '--follow',
+                '--routine-tracing',
+                '--',
+                'bin/vips',
+                'im_benchmark',
+                'vulture_2336x2336.v',
+                'output.v']],
+ 'user': 'harold',
+ 'vmem': 747360256}
