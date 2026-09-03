@@ -1,8 +1,4 @@
-﻿/*
-* Courtesy to Adnan Hasnat, Wim Heirman and Shoaib Akram. (2024). This file incorporates
-* their original open-sourced MLP stack implementation found here: https://github.com/Tridecatrix/mlp-stacks-sniper.
-*/
-#include "log.h"
+﻿#include "log.h"
 #include "memory_manager.h"
 #include "core_manager.h"
 #include "simulator.h"
@@ -12,8 +8,6 @@
 #include "hooks_manager.h"
 #include "cache_atd.h"
 #include "shmem_perf.h"
-#include "mlp-memory-levels.h"
-#include "mlp-prefetch-accounting.h"
 
 #include <cstring>
 
@@ -36,8 +30,6 @@ Lock iolock;
 #else
 #  define MYLOG(...) {}
 #endif
-
-std::list<MLPPrefetchStats *> prefetchesLog;
 
 namespace ParametricDramDirectoryMSI
 {
@@ -160,10 +152,7 @@ CacheCntlr::CacheCntlr(MemComponent::component_t mem_component,
    m_last_remote_hit_where(HitWhere::UNKNOWN),
    m_shmem_perf(new ShmemPerf()),
    m_shmem_perf_global(NULL),
-   m_shmem_perf_model(shmem_perf_model), 
-   m_mlp_histogram(Sim()->getCfg()->hasKey("perf_model/core/rob_timer/mlp_histogram", core_id) ?
-                   Sim()->getCfg()->getBoolArray("perf_model/core/rob_timer/mlp_histogram", core_id)
-                   : 0)
+   m_shmem_perf_model(shmem_perf_model)
 
 {
    m_core_id_master = m_core_id - m_core_id % m_shared_cores;
@@ -263,13 +252,6 @@ CacheCntlr::CacheCntlr(MemComponent::component_t mem_component,
          if (where_str[0] == '?') continue;
          registerStatsMetric(name, core_id, String("loads-where-")+where_str, &stats.loads_where[hit_where]);
          registerStatsMetric(name, core_id, String("stores-where-")+where_str, &stats.stores_where[hit_where]);
-      }
-   }
-   if (m_master->m_prefetcher) {
-      for(HitWhere::where_t hit_where = HitWhere::WHERE_FIRST; hit_where < HitWhere::NUM_HITWHERES; hit_where = HitWhere::where_t(int(hit_where)+1)) {
-         const char *where_str = HitWhereString(hit_where);
-         if (where_str[0] == '?') continue;
-         registerStatsMetric(name, core_id, String("prefetch-where-")+where_str, &stats.prefetches_where[hit_where]);
       }
    }
 
@@ -784,17 +766,7 @@ CacheCntlr::doPrefetch(IntPtr prefetch_address, SubsecondTime t_start)
 
       LOG_ASSERT_ERROR(hit_where != HitWhere::MISS, "Line was not there after prefetch");
    }
-   stats.prefetches_where[hit_where]++;
 
-   if (m_mlp_histogram) {
-      // get elapsed time after prefetch (interval of time where prefetcher was running)
-      SubsecondTime t_after = getShmemPerfModel()->getElapsedTime(ShmemPerfModel::_USER_THREAD);
-      // broadcast prefetch information to ROB Timer
-      prefetchesLog.push_back(new MLPPrefetchStats(t_before, 
-                                                   t_after, 
-                                                   MemComponentToMemLevel(this->m_mem_component),
-                                                   HitWhereToMemLevel(hit_where)));
-   }
    getShmemPerfModel()->setElapsedTime(ShmemPerfModel::_USER_THREAD, t_before); // Ignore changes to time made by the prefetch call
    releaseStackLock(prefetch_address);
 }

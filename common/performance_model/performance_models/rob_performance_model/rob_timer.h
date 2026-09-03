@@ -1,8 +1,4 @@
-/*This file is covered under the Interval Academic License, see LICENCE.academic
-*
-* Courtesy to Adnan Hasnat, Wim Heirman and Shoaib Akram. (2024). This file incorporates
-* their original open-sourced MLP stack implementation found here: https://github.com/Tridecatrix/mlp-stacks-sniper.
-*/
+/*This file is covered under the Interval Academic License, see LICENCE.academic */
 
 #ifndef ROBTIMER_HPP_
 #define ROBTIMER_HPP_
@@ -15,7 +11,6 @@
 #include "interval_timer.h"
 #include "rob_contention.h"
 #include "stats.h"
-#include "mlp-prefetch-accounting.h"
 #include <unordered_map>
 #include <unordered_set>
 #include <deque>
@@ -190,19 +185,8 @@ private:
 
    const bool m_mlp_histogram;
    static const unsigned int MAX_OUTSTANDING = 64;
-   // number of simulation intervals between each MLP count
-   const int m_mlp_count_interval; 
-   int m_intervalsSinceLastCount;
-   SubsecondTime m_timeSinceLastCount;
-   // one entry per memlevel per number of outstanding
    std::vector<std::vector<SubsecondTime>> m_outstandingLoads;
-   std::vector<std::vector<SubsecondTime>> m_outstandingPrefetches;
-   // one entry per memlevel; includes prefetches and loads
-   std::vector<SubsecondTime> m_timeAtLeastOneAccessOutstanding; 
-   // one entry per number of outstanding
    std::vector<SubsecondTime> m_outstandingLoadsAll;
-   std::vector<SubsecondTime> m_outstandingPrefetchesAll; 
-   SubsecondTime m_timeAtLeastOneAccessOutstandingAll;
 
    // Used for speculative taint tracking: index into the Rob in which older instructions are known to be nonspeculative. 
    // Note that many comparisons should be between the sequence numbers of instruction pointed by the VP, not by this index
@@ -214,13 +198,6 @@ private:
    RobEntry *findEntryBySequenceNumber(UInt64 sequenceNumber);
    SubsecondTime* findCpiComponent();
    void countOutstandingMemop(SubsecondTime time);
-   std::list<SubsecondTime> *getMLPAccountingSubIntervals(std::list<MLPPrefetchStats*> *partial_ps,
-                                                                    SubsecondTime interval_start,
-                                                                    SubsecondTime interval_end);
-   int countPartialPrefetchesForSubinterval(std::list<MLPPrefetchStats*> *partial_ps,
-                                                      SubsecondTime interval_start, 
-                                                      SubsecondTime interval_end,
-                                                      MLPMemoryLevels::memlevel_t level);
 
    void printRobSTT();
    void printRob();

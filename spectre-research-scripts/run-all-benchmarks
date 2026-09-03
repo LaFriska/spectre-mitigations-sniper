@@ -17,7 +17,6 @@ usage()
 {
     echo "Usage: run-all-benchmarks [-h|--help]"
     echo "          [--prefetch]        (enables linear stride prefetcher)" 
-    echo "          [--mlp-stacks]      (collect data to generate MLP stacks)"
     echo "          [--print-sniper]    (prints sniper experiments standard out)"
     echo "          [--parsec]          (runs parsec benchmarks)"
     echo "          [--gap]             (runs gap benchmarks)"
@@ -31,8 +30,7 @@ usage()
     echo "The default benchmark is GAP. If using parsec, please pass input through -i."
 }
 
-prefetch=false
-mlpstack=false # disabled for now. 
+prefetch=false 
 parallel=false
 size=16
 kernels="bc bfs cc cc_sv pr pr_spmv sssp tc"
@@ -54,11 +52,6 @@ while [ "$#" -gt 0 ]; do
 
         --prefetch)
             prefetch=true
-            shift
-            ;;
-        
-        --mlp-stacks)
-            mlpstack=true
             shift
             ;;
 
@@ -162,10 +155,6 @@ if [ "$prefetch" = true ]; then
     additionalFlags="-c prefetcher"
 fi
 
-if [ "$mlpstack" = true ]; then
-    additionalFlags="$additionalFlags -c mlpstack"
-fi
-
 run_one_parsec(){
     a=$1
     m=$2
@@ -242,11 +231,5 @@ done
 fi
 
 wait
-
-# generate MLP stacks.
-if [ "$mlpstacks" = true ]; then
-    echo "generating MLP stacks"
-    gen-mlp-stacks >/dev/null
-fi
 
 echo "done!"

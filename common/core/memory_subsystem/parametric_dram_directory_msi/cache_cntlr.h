@@ -1,7 +1,3 @@
-/*
-* Courtesy to Adnan Hasnat, Wim Heirman and Shoaib Akram. (2024). This file incorporates
-* their original open-sourced MLP stack implementation found here: https://github.com/Tridecatrix/mlp-stacks-sniper.
-*/
 #pragma once
 
 #include "core.h"
@@ -227,7 +223,6 @@ namespace ParametricDramDirectoryMSI
            UInt64 load_overlapping_misses, store_overlapping_misses;
            UInt64 loads_state[CacheState::NUM_CSTATE_STATES], stores_state[CacheState::NUM_CSTATE_STATES];
            UInt64 loads_where[HitWhere::NUM_HITWHERES], stores_where[HitWhere::NUM_HITWHERES];
-           UInt64 prefetches_where[HitWhere::NUM_HITWHERES];
            UInt64 load_misses_state[CacheState::NUM_CSTATE_STATES], store_misses_state[CacheState::NUM_CSTATE_STATES];
            UInt64 loads_prefetch, stores_prefetch;
            UInt64 hits_prefetch, // lines which were prefetched and subsequently used by a non-prefetch access
@@ -281,7 +276,6 @@ namespace ParametricDramDirectoryMSI
          ShmemPerf m_dummy_shmem_perf;
 
          ShmemPerfModel* m_shmem_perf_model;
-         bool m_mlp_histogram;
 
          // Core-interfacing stuff
          void accessCache(
