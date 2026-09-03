@@ -1,0 +1,27 @@
+[SNIPER] Start
+[SNIPER] --------------------------------------------------------------------------------
+[SNIPER] Sniper using SIFT/trace-driven frontend
+[SNIPER] Running pre-ROI region in  CACHE_ONLY mode
+[SNIPER] Running application ROI in DETAILED mode
+[SNIPER] Running post-ROI region in FAST_FORWARD mode
+[SNIPER] --------------------------------------------------------------------------------
+PARSEC Benchmark Suite Version 3.0-beta-20150206
+[HOOKS] PARSEC Hooks Version 1.2
+[HOOKS] Entering ROI
+[SNIPER] Enabling performance models
+[SNIPER] Setting instrumentation mode to DETAILED
+[SNIPER] Disabling performance models
+[SNIPER] Leaving ROI after 24899.64 seconds
+[SNIPER] Simulated 15318.8M instructions, 9178.8M cycles, 1.67 IPC
+[SNIPER] Simulation Time 3.451
+[SNIPER] Simulation speed 615.2 KIPS (615.2 KIPS / target core - 1625.4ns/instr)
+[SNIPER] Sampling: executed 97.48% of simulated time in detailed mode
+[SNIPER] Setting instrumentation mode to FAST_FORWARD
+[TRACE:0] -- DONE --
+[HOOKS] Leaving ROI
+QUERY TIME: 24860.816 seconds
+[HOOKS] Total time spent in ROI: 24860.730343s
+[HOOKS] Terminating
+[RECORD-TRACE] Using Pin frontend (frontend/pin-frontend)
+[SNIPER] End
+[SNIPER] Elapsed time: 24904.91 seconds

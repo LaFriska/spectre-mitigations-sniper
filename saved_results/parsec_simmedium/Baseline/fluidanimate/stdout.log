@@ -1,0 +1,27 @@
+[SNIPER] Start
+[SNIPER] --------------------------------------------------------------------------------
+[SNIPER] Sniper using SIFT/trace-driven frontend
+[SNIPER] Running pre-ROI region in  CACHE_ONLY mode
+[SNIPER] Running application ROI in DETAILED mode
+[SNIPER] Running post-ROI region in FAST_FORWARD mode
+[SNIPER] --------------------------------------------------------------------------------
+PARSEC Benchmark Suite Version 3.0-beta-20150206
+[HOOKS] PARSEC Hooks Version 1.2
+Loading file "in_100K.fluid"...
+Number of cells: 46080
+Number of particles: 102850
+[HOOKS] Entering ROI
+[SNIPER] Enabling performance models
+[SNIPER] Setting instrumentation mode to DETAILED
+[SNIPER] Disabling performance models
+[SNIPER] Leaving ROI after 26410.83 seconds
+[SNIPER] Simulated 16473.2M instructions, 8863.5M cycles, 1.86 IPC
+[SNIPER] Simulation Time 3.332
+[SNIPER] Simulation speed 623.7 KIPS (623.7 KIPS / target core - 1603.3ns/instr)
+[SNIPER] Sampling: executed 89.33% of simulated time in detailed mode
+[SNIPER] Setting instrumentation mode to FAST_FORWARD
+[TRACE:0] -- DONE --
+[HOOKS] Leaving ROI
+Saving file "out.fluid"...
+[SNIPER] End
+[SNIPER] Elapsed time: 26535.70 seconds
