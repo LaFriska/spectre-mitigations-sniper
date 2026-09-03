@@ -4,10 +4,14 @@ sift-traces/
 parsec-deps
 gapbs_results
 parsec_results
+spec_results
 .DS_Store
 tmp
 gapbs_size_sweep
 cpi-plot.png
+nohup.out
+pin-log.txt
+pin-tool-log.txt
 
 # object files
 *.d
