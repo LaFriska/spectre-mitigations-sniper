@@ -21,7 +21,7 @@
 * Wrapper of shint, accepts an end address isntead.
 */
 #define shint_e(start_address, end_address) ({                                      \
-    shint(start_address, (size_t)((char *) end_address - (char *) start_address))   \
+    shint(start_address, (size_t)((char *) end_address - (char *) start_address));   \
 })
 
 #define sunhint(start_address) ({   \

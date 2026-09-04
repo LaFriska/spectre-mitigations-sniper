@@ -1,4 +1,5 @@
 #include <hint_buffer.h>
+#include <iostream>
 
 HintBuffer::HintBuffer(int size) 
     : buffer_size(size)
@@ -35,7 +36,9 @@ bool HintBuffer::check(IntPtr addr){
         IntPtr start = start_arr[i];
         uint32_t s = size_arr[i];
         IntPtr end = start + s;
-        if(addr >= start && addr < end) return true; // hit!
+        if(addr >= start && addr < end) {
+            return true; // hit!
+        }
     }
     return false; // miss
 }

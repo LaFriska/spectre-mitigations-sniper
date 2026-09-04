@@ -47,6 +47,9 @@ HintPredictor::PredictorState HintPredictor::nextState(PredictorState currentSta
 }
 
 void HintPredictor::update(IntPtr pc, bool hint_buffer_hit){
+    
+    // printPredictorTable();
+    
     if(hint_buffer_hit){
         
         // first check for valid entries
@@ -87,4 +90,29 @@ void HintPredictor::update(IntPtr pc, bool hint_buffer_hit){
         // because by default STTHint will taint if no valid entries
         // in predictor table. 
     }
+    
+}
+
+void HintPredictor::printPredictorTable() {
+    static const char* state_names[] = {
+        "STRONGLY_TAINT", "WEAKLY_TAINT", "WEAKLY_NO_TAINT", "STRONGLY_NO_TAINT"
+    };
+
+    fprintf(stderr, "=== HintPredictor Table (size=%d, rr_ptr=%d) ===\n", predictor_size, rr_ptr);
+    fprintf(stderr, "%-6s %-18s %-20s %s\n", "Idx", "PC", "State", "Valid");
+    fprintf(stderr, "------------------------------------------------------\n");
+
+    for (int i = 0; i < predictor_size; i++) {
+        if (valid_arr[i]) {
+            fprintf(stderr, "%-6d 0x%-16lx %-20s %s\n",
+                    i,
+                    (unsigned long)ptr_array[i],
+                    state_names[static_cast<int>(state_array[i])],
+                    "yes");
+        } else {
+            fprintf(stderr, "%-6d %-18s %-20s %s\n",
+                    i, "-", "-", "no");
+        }
+    }
+    fprintf(stderr, "========================================================\n");
 }

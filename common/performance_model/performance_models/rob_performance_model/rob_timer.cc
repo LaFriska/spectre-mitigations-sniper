@@ -53,7 +53,7 @@ RobTimer::RobTimer(
       
       //TODO make size configurable
       , hintBuffer(stthint ? new HintBuffer(8) : nullptr)
-      , hintPredictor(stthint ? new HintPredictor(8) : nullptr)
+      , hintPredictor(stthint ? new HintPredictor(16) : nullptr)
 
       , doPrintRob(Sim()->getCfg()->getBoolDefault("spectre_mitigation/printRob", false))
 
@@ -914,7 +914,7 @@ void RobTimer::issueInstruction(uint64_t idx, SubsecondTime &next_event)
    }
    
    const HintInstruction *hi = isSTTHintInstruction(&uop);
-   if(hi != nullptr){
+   if(hi != nullptr && stthint){
       if(hi->getHintType() == HintInstruction::HINT_START){
          //shint
          IntPtr startaddr = uop.getHintStartAddress();

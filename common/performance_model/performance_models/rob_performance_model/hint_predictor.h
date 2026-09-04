@@ -15,6 +15,7 @@ class HintPredictor {
         // return true if taint, false if no taint.
         bool predict(IntPtr pc);
         void update(IntPtr pc, bool hint_buffer_hit);
+        void printPredictorTable();
     private:
         
         enum PredictorState{
