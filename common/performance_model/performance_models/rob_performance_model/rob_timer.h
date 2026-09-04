@@ -15,6 +15,7 @@
 #include <unordered_set>
 #include <deque>
 #include <list>
+#include <hint_buffer.h>
 
 class RobTimer
 {
@@ -89,6 +90,11 @@ private:
    const bool blockImplicitBranches;
    const bool blockImplicitStoreLoadForwarding;
    const bool blockImplicitMemorySpeculation;
+   // whether or not to enable stthint
+   const bool stthint;
+   
+   // STTHint stuff
+   HintBuffer *hintBuffer;
 
    const bool doPrintRob;
    const uint64_t dispatchWidth;

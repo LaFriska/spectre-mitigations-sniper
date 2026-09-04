@@ -46,6 +46,10 @@ RobTimer::RobTimer(
       , blockImplicitBranches(Sim()->getCfg()->getBoolDefault("spectre_mitigation/STT/blockImplicitBranches", true))
       , blockImplicitStoreLoadForwarding(Sim()->getCfg()->getBoolDefault("spectre_mitigation/STT/blockImplicitStoreLoadForwarding", false))
       , blockImplicitMemorySpeculation(Sim()->getCfg()->getBoolDefault("spectre_mitigation/STT/blockImplicitMemorySpeculation", false))
+      , stthint(Sim()->getCfg()->getBoolDefault("spectre_mitigation/STT/stthint", false))
+      
+      //TODO make size of hint buffer configurable
+      , hintBuffer(stthint ? new HintBuffer(8) : NULL)
 
       , doPrintRob(Sim()->getCfg()->getBoolDefault("spectre_mitigation/printRob", false))
 
@@ -607,10 +611,10 @@ SubsecondTime RobTimer::doDispatch(SubsecondTime **cpiComponent)
          {
             if (hint->isStart())
                std::cout << "[HINT] core=" << m_core->getId() << " shint   start_address=0x" << std::hex << uop.getHintStartAddress()
-                         << " size=0x" << uop.getHintSize() <<" serialising: " << uop.getMicroOp()->isSerializing() << std::dec << std::endl;
+                         << " size=0x" << uop.getHintSize() <<" serialises loads: " << uop.getMicroOp()->isSerializing() << std::dec << std::endl;
             else
                std::cout << "[HINT] core=" << m_core->getId() << " sunhint start_address=0x" << std::hex << uop.getHintStartAddress()
-                         <<" serialising: " << uop.getMicroOp()->isSerializing() << std::dec << std::endl;
+                         <<" serialises loads: " << uop.getMicroOp()->isMemBarrier() << std::dec << std::endl;
          }
 
          if(m_num_in_rob == 1 && spectre_mitigation == "STT"){

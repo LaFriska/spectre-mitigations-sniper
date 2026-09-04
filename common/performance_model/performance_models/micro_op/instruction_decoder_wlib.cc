@@ -134,9 +134,6 @@ const std::vector<const MicroOp*>* InstructionDecoder::decode(IntPtr address,  c
 
 
    bool is_serializing = ins->is_serializing();
-   if (const HintInstruction *hint = dynamic_cast<const HintInstruction*>(ins_ptr)){
-      if(hint->getHintType() == HintInstruction::HINT_END) is_serializing = true;
-   }
 
    // Generate list of microops
 
@@ -149,9 +146,19 @@ const std::vector<const MicroOp*>* InstructionDecoder::decode(IntPtr address,  c
      numExecs = totalMicroOps = 1;
    }
    
+   bool is_sunhint = false;
+   if (const HintInstruction *hint = dynamic_cast<const HintInstruction*>(ins_ptr)){
+      if(hint->getHintType() == HintInstruction::HINT_END) is_sunhint = true;
+   }
+   
    for(int index = 0; index < totalMicroOps; ++index)
    {
       MicroOp *currentMicroOp = new MicroOp();
+      
+      //sunhint instructions must serialise loads
+      if(is_sunhint)
+         currentMicroOp->setMemBarrier(true);
+      
       // pass the decoder object to allow access to the library 
       currentMicroOp->setInstructionPointer(Memory::make_access(address));
       
