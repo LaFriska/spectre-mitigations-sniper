@@ -7,7 +7,8 @@ HintBuffer::HintBuffer(int size)
     , size_arr(new uint32_t[size])
     , valid_arr(new bool[size])
 {
-    
+    for(int i = 0; i < buffer_size; i++)
+        valid_arr[i] = false;
 }
 
 void HintBuffer::hint(IntPtr start, uint32_t s){
