@@ -30,12 +30,12 @@ echo "number of threads: $num_threads"
 export OMP_NUM_THREADS=$num_threads
 command="$SNIPER_ROOT/run-sniper -n $num_threads --frontend=pin -c gainestown -c rob --roi -c $spectre_mitigation -d $result_dir $@ -- ./gapbs/$kernel -u $size -n 1"
 echo $command
-$command
+$command>"$result_dir/stdout.log"
 
 image_name=$result_name-cpistack
 cpistat_name=$result_name-cpistat.txt
 
 # replace /tmp with $result_dir to save cpi stack image.
-cpicomm="$SNIPER_ROOT/tools/cpistack.py -d $result_dir --cpi -o /tmp/$image_name"
-echo $cpicomm
-$cpicomm > $result_dir/$cpistat_name
+# cpicomm="$SNIPER_ROOT/tools/cpistack.py -d $result_dir --cpi -o /tmp/$image_name"
+# echo $cpicomm
+# $cpicomm > $result_dir/$cpistat_name

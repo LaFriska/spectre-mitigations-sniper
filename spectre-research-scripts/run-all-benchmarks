@@ -17,10 +17,9 @@ usage()
 {
     echo "Usage: run-all-benchmarks [-h|--help]"
     echo "          [--prefetch]        (enables linear stride prefetcher)" 
-    echo "          [--print-sniper]    (prints sniper experiments standard out)"
     echo "          [--parsec]          (runs parsec benchmarks)"
     echo "          [--gap]             (runs gap benchmarks)"
-    echo "          [-p | -parallel]    (runs experiments in parallel)"
+    echo "          [--no-parallel]     (runs experiments sequentially)"
     echo "          [-s <graph size>]   (specify GAP graph sizes)"
     echo "          [-k <space-separated gapbs kernel list>]    (specify list of GAP kernels to run e.g. -k \"bc bfs cc\")"
     echo "          [-a <space-separated parsec app list>]      (specify list of parsec apps to run e.g. -a \"blackscholes vips\")"
@@ -31,11 +30,11 @@ usage()
 }
 
 prefetch=false 
-parallel=false
+parallel=true
 size=16
 kernels="bc bfs cc cc_sv pr pr_spmv sssp tc"
 # TODO: include x264
-apps="blackscholes bodytrack facesim ferret fluidanimate freqmine raytrace swaptions vips"
+apps="blackscholes bodytrack facesim ferret fluidanimate freqmine raytrace swaptions vips x264"
 mitigations="Baseline DelayExecute STT"
 parsec_input="simmedium"
 gap=false
@@ -54,14 +53,9 @@ while [ "$#" -gt 0 ]; do
             prefetch=true
             shift
             ;;
-
-        --print-sniper)
-            redirection="/dev/stdout"
-            shift
-            ;;
         
-        -p|--parallel)
-            parallel=true
+        --no-parallel)
+            parallel=false
             shift
             ;;
 

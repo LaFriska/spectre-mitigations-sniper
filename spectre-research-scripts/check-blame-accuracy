@@ -8,13 +8,62 @@ if [ -z "$SNIPER_ROOT" ]; then
     exit 1
 fi
 
-r=$SNIPER_ROOT/gapbs_results
+useGap=0
+resultsDir=""
 
-kernels="bc bfs cc cc_sv pr pr_spmv sssp tc"
+while [ $# -gt 0 ]; do
+    case "$1" in
+        --gap)
+            useGap=1
+            shift
+            ;;
+        --parsec)
+            useGap=0
+            shift
+            ;;
+        -d)
+            if [ -z "$2" ]; then
+                echo "-d requires a path argument" >&2
+                exit 1
+            fi
+            resultsDir="$2"
+            shift 2
+            ;;
+        *)
+            echo "Unknown argument: $1" >&2
+            exit 1
+            ;;
+    esac
+done
 
-for k in $kernels; do
+if [ "$useGap" = "1" ]; then
+    if [ -z "$kernels" ]; then
+        echo "kernels undefined: please run '. env.sh' in sniper root first" >&2
+        exit 1
+    fi
+    benchList="$kernels"
+else
+    if [ -z "$apps" ]; then
+        echo "apps undefined: please run '. env.sh' in sniper root first" >&2
+        exit 1
+    fi
+    benchList="$apps"
+fi
+
+if [ -z "$resultsDir" ]; then
+    resultsDir=$SNIPER_ROOT/gapbs_results
+fi
+
+r=$resultsDir
+
+for k in $benchList; do
     sttpath=$r/STT/$k
     basepath=$r/Baseline/$k
+    
+    if [ ! -d $basepath ]; then
+        echo "result directory for $k does not exist. Skipping"
+        continue
+    fi
 
     # calculating degradation
     baseline_cycles=$($SNIPER_ROOT/tools/get_stat.py $basepath performance_model.cycle_count)     

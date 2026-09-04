@@ -1,29 +1,84 @@
 #!/bin/sh
 
-if [ -z "$SNIPER_ROOT" ]; then 
-    echo "SNIPER_ROOT undefined: please run '. env.sh' in sniper root first" 
+if [ -z "$SNIPER_ROOT" ]; then
+    echo "SNIPER_ROOT undefined: please run '. env.sh' in sniper root first"
     exit 1
 fi
 
-kernels="bc bfs cc cc_sv pr pr_spmv sssp tc"
-resultsDir=$SNIPER_ROOT/gapbs_results
+useGap=1
+resultsDir=""
 
-if [ -n "$1" ]; then
-    resultsDir="$1"
+while [ $# -gt 0 ]; do
+    case "$1" in
+        --gap)
+            useGap=1
+            shift
+            ;;
+        --parsec)
+            useGap=0
+            shift 
+            ;;
+        -d)
+            if [ -z "$2" ]; then
+                echo "-d requires a path argument"
+                exit 1
+            fi
+            resultsDir="$2"
+            shift 2
+            ;;
+        *)
+            echo "Unknown argument: $1"
+            exit 1
+            ;;
+    esac
+done
+
+if [ "$useGap" = "1" ]; then
+    if [ -z "$kernels" ]; then
+        echo "kernels undefined: please run '. env.sh' in sniper root first"
+        exit 1
+    fi
+    benchList="$kernels"
+else
+    if [ -z "$apps" ]; then
+        echo "apps undefined: please run '. env.sh' in sniper root first"
+        exit 1
+    fi
+    benchList="$apps"
 fi
 
-for k in $kernels; do
-    echo "processing accessor blame for $k"
-    iblame -d $resultsDir/STT/$k -n accessor_blame.csv -b $SNIPER_ROOT/gapbs/$k | tee $resultsDir/STT/$k/accessor_blame.txt
-    echo "processing transmitter blame for $k"
-    iblame -d $resultsDir/STT/$k -n transmitter_blame.csv -b $SNIPER_ROOT/gapbs/$k | tee $resultsDir/STT/$k/transmitter_blame.txt
+if [ -z "$resultsDir" ]; then
+    resultsDir=$SNIPER_ROOT/gapbs_results
+fi
+
+for k in $benchList; do
+    echo "processing blames for $k"
+    
+    if [ ! -d $resultsDir/STT/$k ]; then 
+        echo "result directory for $k doesn't exist. Skipping."
+        continue
+    fi
+    
+    
+    
+    if [ "$useGap" = "1" ]; then
+        bl=$SNIPER_ROOT/gapbs/$k
+    else
+        if [ "$k" = "raytrace" ]; then
+            bl=$PARSEC_ROOT/pkgs/apps/$k/inst/amd64-linux.gcc-serial-hooks/bin/rtview
+        else
+            bl=$PARSEC_ROOT/pkgs/apps/$k/inst/amd64-linux.gcc-serial-hooks/bin/$k
+        fi
+    fi
+    iblame -d $resultsDir/STT/$k -n accessor_blame.csv -b $bl | tee $resultsDir/STT/$k/accessor_blame.txt
+    iblame -d $resultsDir/STT/$k -n transmitter_blame.csv -b $bl | tee $resultsDir/STT/$k/transmitter_blame.txt
 done
 
 echo "generating combined blame stack file"
 
 images=""
 
-for k in $kernels; do
+for k in $benchList; do
     images="$images $resultsDir/STT/$k/accessor_blame.png"
     images="$images $resultsDir/STT/$k/transmitter_blame.png"
 done

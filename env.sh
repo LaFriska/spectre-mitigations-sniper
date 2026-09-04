@@ -11,3 +11,7 @@ export OMP_THREAD_LIMIT=16
 export PATH=$SNIPER_ROOT/spectre-research-scripts:$PATH
 export PATH="$PARSEC_DEPS/root/usr/bin:$PATH"
 export NTHREADS=1 # for parsec
+
+# Set up GAP kernels and parsec apps.
+export kernels="bc bfs cc cc_sv pr pr_spmv sssp tc"
+export apps="blackscholes bodytrack facesim ferret fluidanimate freqmine raytrace swaptions vips x264"
