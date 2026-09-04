@@ -32,6 +32,9 @@
 // Define to not skip any cycles, but assert that the skip logic is working fine
 //#define ASSERT_SKIP
 
+// notational sugar for getting address of an instruction
+#define PC(entry) entry->uop->getMicroOp()->getInstruction()->getAddress()
+
 RobTimer::RobTimer(
          Core *core, PerformanceModel *_perf, const CoreModel *core_model,
          int misprediction_penalty,
@@ -48,8 +51,9 @@ RobTimer::RobTimer(
       , blockImplicitMemorySpeculation(Sim()->getCfg()->getBoolDefault("spectre_mitigation/STT/blockImplicitMemorySpeculation", false))
       , stthint(Sim()->getCfg()->getBoolDefault("spectre_mitigation/STT/stthint", false))
       
-      //TODO make size of hint buffer configurable
-      , hintBuffer(stthint ? new HintBuffer(8) : NULL)
+      //TODO make size configurable
+      , hintBuffer(stthint ? new HintBuffer(8) : nullptr)
+      , hintPredictor(stthint ? new HintPredictor(8) : nullptr)
 
       , doPrintRob(Sim()->getCfg()->getBoolDefault("spectre_mitigation/printRob", false))
 
@@ -212,6 +216,9 @@ RobTimer::~RobTimer()
 {
    for(Rob::iterator it = this->rob.begin(); it != this->rob.end(); ++it)
       it->free();
+   
+   delete hintBuffer;
+   delete hintPredictor;
 }
 
 void RobTimer::RobEntry::init(DynamicMicroOp *_uop, UInt64 sequenceNumber)
@@ -235,6 +242,7 @@ void RobTimer::RobEntry::init(DynamicMicroOp *_uop, UInt64 sequenceNumber)
    yrot = 0;
    isAccess = false;
    isTainted = false;
+   delayDataForward = false;
    cantIssueBecauseOfSpectre = false; // by default an issue can't issue not because of spectre
    spectreBoundStart = 0;
    numCyclesSpectreBound = 0;
@@ -313,10 +321,13 @@ Given a new rob entry let's taint it using
 STT tainting rules. Accessors are marked as an accessor. 
 Other instructions which depend on tainted older instructions or
 older accessors are tainted. 
+
+This function also accounts for marking entries with DelayDataForward,
+if STT-hinting is enabled. 
 */
 void RobTimer::taint(RobEntry *ent){
 
-   // //Check for tainted input registers
+   // Check for tainted input registers
    DynamicMicroOp *duop = ent->uop;
    for(uint32_t i = 0; i < duop->getDependenciesLength(); i++){
       uint64_t prodseq = duop->getDependency(i);
@@ -335,9 +346,23 @@ void RobTimer::taint(RobEntry *ent){
       }
    }
    
+   LOG_ASSERT_ERROR(ent->isAccess == false, "initial state of isAccess of a ROB entry at taint time should be false");
+   LOG_ASSERT_ERROR(ent->delayDataForward == false, "initial state of delayDataForward of a ROB entry at taint time should be false");
+   
    //Check for access instructions
    if(isAccess(ent->uop)){
-      ent->isAccess = true;
+      if(stthint){
+         // If use STT hinting, ask predictor
+         bool shouldTaint = hintPredictor->predict(PC(ent));
+         if(shouldTaint){
+            ent->isAccess = true;
+         }else{
+            ent->delayDataForward = true;
+         }
+      }else{
+         // If not doing STT hinting, conservatively mark each load as accessor.
+         ent->isAccess = true;  
+      }
    }
 }
 
@@ -460,10 +485,6 @@ boost::tuple<uint64_t,SubsecondTime> RobTimer::simulate(const std::vector<Dynami
          // Not depending on any instruction in the rob
          m_producerInsDistance[ 0 ] += 1 ;
       }
-
-      // taint before removing dependencies
-      if(spectre_mitigation == "STT")
-         taint(entry);
 
       // If there are any dependencies to be removed, do this after iterating over them (don't mess with the list we're reading)
       LOG_ASSERT_ERROR(num_dtr < sizeof(deps_to_remove)/sizeof(deps_to_remove[0]), "Have to remove more dependencies than I expected");
@@ -607,18 +628,22 @@ SubsecondTime RobTimer::doDispatch(SubsecondTime **cpiComponent)
          ++m_rs_entries_used;
 
          // debug purposes
-         if (const HintInstruction *hint = dynamic_cast<const HintInstruction*>(uop.getMicroOp()->getInstruction()))
-         {
-            if (hint->isStart())
-               std::cout << "[HINT] core=" << m_core->getId() << " shint   start_address=0x" << std::hex << uop.getHintStartAddress()
-                         << " size=0x" << uop.getHintSize() <<" serialises loads: " << uop.getMicroOp()->isSerializing() << std::dec << std::endl;
-            else
-               std::cout << "[HINT] core=" << m_core->getId() << " sunhint start_address=0x" << std::hex << uop.getHintStartAddress()
-                         <<" serialises loads: " << uop.getMicroOp()->isMemBarrier() << std::dec << std::endl;
-         }
-
-         if(m_num_in_rob == 1 && spectre_mitigation == "STT"){
-            markHead(); //mark head if dispatched into head.
+         // if (const HintInstruction *hint = dynamic_cast<const HintInstruction*>(uop.getMicroOp()->getInstruction()))
+         // {
+         //    if (hint->isStart())
+         //       std::cout << "[HINT] core=" << m_core->getId() << " shint   start_address=0x" << std::hex << uop.getHintStartAddress()
+         //                 << " size=0x" << uop.getHintSize() <<" serialises loads: " << uop.getMicroOp()->isSerializing() << std::dec << std::endl;
+         //    else
+         //       std::cout << "[HINT] core=" << m_core->getId() << " sunhint start_address=0x" << std::hex << uop.getHintStartAddress()
+         //                 <<" serialises loads: " << uop.getMicroOp()->isMemBarrier() << std::dec << std::endl;
+         // }
+         
+         // taint
+         if(spectre_mitigation == "STT"){
+            taint(entry);
+            if(m_num_in_rob == 1){
+               markHead();
+            }
          }
 
          uops_dispatched++;
@@ -707,6 +732,66 @@ RobTimer::RobEntry *RobTimer::getYoungestOlderMatchingSpeculativeStore(uint64_t 
    return nullptr;
 }
 
+void RobTimer::forwardDataToDependents(RobEntry *entry, SubsecondTime producerReady){
+   for(size_t idx = 0; idx < entry->getNumDependants(); ++idx)
+   {
+      RobEntry *depEntry = entry->getDependant(idx);
+      LOG_ASSERT_ERROR(depEntry->uop->getDependenciesLength()> 0, "??");
+
+      // BEFORE changing readyMax, check whether this producer
+      // is the one making the dependent instruction actually ready latest.
+      if (spectre_mitigation == "STT" && producerReady > depEntry->readyMax)
+         depEntry->blameSegments = entry->blameSegments;
+
+      // Actual readiness
+      depEntry->readyMax = std::max(depEntry->readyMax, producerReady);
+
+      if (spectre_mitigation == "STT"){
+         depEntry->nstt_readyMax = std::max(depEntry->nstt_readyMax,entry->nstt_resultReady);
+      }
+
+      depEntry->uop->removeDependency(entry->uop->getSequenceNumber());
+
+      // If all dependencies are resolved, mark the uop ready
+      if (depEntry->uop->getDependenciesLength() == 0)
+      {
+         depEntry->ready = depEntry->readyMax;
+         //std::cout<<"    ready @ "<<depEntry->ready<<std::endl;
+      }
+
+      // For stores, check if their address has been produced
+      if (depEntry->uop->getMicroOp()->isStore() && depEntry->addressReady == SubsecondTime::MaxTime())
+      {
+         bool ready = true;
+         for(unsigned int i = 0; i < depEntry->getNumAddressProducers(); ++i)
+         {
+            uint64_t addressProducer = depEntry->getAddressProducer(i);
+            RobEntry *prodEntry = addressProducer >= this->rob.front().uop->getSequenceNumber()
+                                ? this->findEntryBySequenceNumber(addressProducer) : NULL;
+
+            if (prodEntry == entry)
+            {
+               // The instruction we just executed is producing an address. Update the store's addressReadyMax
+               depEntry->addressReadyMax = std::max(depEntry->addressReadyMax, producerReady);
+            }
+
+            if (prodEntry && prodEntry->done == SubsecondTime::MaxTime())
+            {
+               // An address producer has not yet been issued: address remains not ready
+               ready = false;
+            }
+         }
+
+         if (ready)
+         {
+            // We did not find any address producing instructions that have not yet been issued.
+            // Store address will be ready at addressReadyMax
+            depEntry->addressReady = depEntry->addressReadyMax;
+         }
+      }
+   }
+}
+
 void RobTimer::issueInstruction(uint64_t idx, SubsecondTime &next_event)
 {
    RobEntry *entry = &rob[idx];
@@ -734,6 +819,17 @@ void RobTimer::issueInstruction(uint64_t idx, SubsecondTime &next_event)
    if (uop.getMicroOp()->isLoad())
    {
       load_queue.getCompletionTime(now, uop.getExecLatency() * now.getPeriod(), uop.getAddress().address);
+      
+      // since we're issueing, and STT hinting is based on virtual addresses, we can assume the address of the load is ready.
+      // Thankfully this means we don't have to model AGU latency. 
+      if(stthint){
+         IntPtr dataAddress = uop.getAddress().address;
+         bool isHintBufferHit = hintBuffer->check(dataAddress);
+         //update predictor
+         hintPredictor->update(PC(entry), isHintBufferHit);
+         // if delay data forward, then turn it off if buffer hint. 
+         entry->delayDataForward = entry->delayDataForward && !isHintBufferHit;
+      }
    }
    else if (uop.getMicroOp()->isStore())
    {
@@ -801,65 +897,11 @@ void RobTimer::issueInstruction(uint64_t idx, SubsecondTime &next_event)
    #ifdef DEBUG_PERCYCLE
       std::cout<<"ISSUE    "<<entry->uop->getMicroOp()->toShortString()<<"   latency="<<uop.getExecLatency()<<std::endl;
    #endif
-
-   for(size_t idx = 0; idx < entry->getNumDependants(); ++idx)
-   {
-      RobEntry *depEntry = entry->getDependant(idx);
-      LOG_ASSERT_ERROR(depEntry->uop->getDependenciesLength()> 0, "??");
-
-      SubsecondTime producerReady = cycle_depend.getElapsedTime();
-
-      // BEFORE changing readyMax, check whether this producer
-      // is the one making the dependent instruction actually ready latest.
-      if (spectre_mitigation == "STT" && producerReady > depEntry->readyMax)
-         depEntry->blameSegments = entry->blameSegments;
-
-      // Actual readiness
-      depEntry->readyMax = std::max(depEntry->readyMax, producerReady);
-
-      if (spectre_mitigation == "STT"){
-         depEntry->nstt_readyMax = std::max(depEntry->nstt_readyMax,entry->nstt_resultReady);
-      }
-
-      depEntry->uop->removeDependency(uop.getSequenceNumber());
-
-      // If all dependencies are resolved, mark the uop ready
-      if (depEntry->uop->getDependenciesLength() == 0)
-      {
-         depEntry->ready = depEntry->readyMax;
-         //std::cout<<"    ready @ "<<depEntry->ready<<std::endl;
-      }
-
-      // For stores, check if their address has been produced
-      if (depEntry->uop->getMicroOp()->isStore() && depEntry->addressReady == SubsecondTime::MaxTime())
-      {
-         bool ready = true;
-         for(unsigned int i = 0; i < depEntry->getNumAddressProducers(); ++i)
-         {
-            uint64_t addressProducer = depEntry->getAddressProducer(i);
-            RobEntry *prodEntry = addressProducer >= this->rob.front().uop->getSequenceNumber()
-                                ? this->findEntryBySequenceNumber(addressProducer) : NULL;
-
-            if (prodEntry == entry)
-            {
-               // The instruction we just executed is producing an address. Update the store's addressReadyMax
-               depEntry->addressReadyMax = std::max(depEntry->addressReadyMax, cycle_depend.getElapsedTime());
-            }
-
-            if (prodEntry && prodEntry->done == SubsecondTime::MaxTime())
-            {
-               // An address producer has not yet been issued: address remains not ready
-               ready = false;
-            }
-         }
-
-         if (ready)
-         {
-            // We did not find any address producing instructions that have not yet been issued.
-            // Store address will be ready at addressReadyMax
-            depEntry->addressReady = depEntry->addressReadyMax;
-         }
-      }
+   
+   // forward data only if ddf isn't enabled. (or stthint disbaled)
+   if(!stthint || !entry->delayDataForward || isVisible(idx)){
+      forwardDataToDependents(entry, cycle_depend.getElapsedTime());
+      entry->delayDataForward = false;
    }
 
    // After issuing a mispredicted branch: allow the ROB to refill after flushing the pipeline
@@ -870,6 +912,21 @@ void RobTimer::issueInstruction(uint64_t idx, SubsecondTime &next_event)
          std::cout<<"-- branch resolve"<<std::endl;
       #endif
    }
+   
+   const HintInstruction *hi = isSTTHintInstruction(&uop);
+   if(hi != nullptr){
+      if(hi->getHintType() == HintInstruction::HINT_START){
+         //shint
+         IntPtr startaddr = uop.getHintStartAddress();
+         uint32_t size = uop.getHintSize() & 0xFFFFFFFF;
+         hintBuffer->hint(startaddr, size);
+      }else{
+         //sunhint
+         IntPtr addr = uop.getHintStartAddress();
+         hintBuffer->unhint(addr);
+      }
+   }
+   
 }
 
 /**
@@ -907,6 +964,16 @@ bool RobTimer::isTransmitter(uint64_t instIndex){
    
 }
 
+/**
+* Given a uop, return a hint instruction if its shint or sunhint, otherwise return nullptr.
+*/
+const HintInstruction *RobTimer::isSTTHintInstruction(DynamicMicroOp *uop){
+   if(const HintInstruction *hint = dynamic_cast<const HintInstruction*>(uop->getMicroOp()->getInstruction())){
+      return hint;
+   }
+   return nullptr;
+}
+
 SubsecondTime RobTimer::doIssue()
 {
    uint64_t num_issued = 0;
@@ -923,6 +990,7 @@ SubsecondTime RobTimer::doIssue()
       DynamicMicroOp *uop = entry->uop;
       bool wasSpectreBound = entry->cantIssueBecauseOfSpectre;
       entry->cantIssueBecauseOfSpectre = false;
+      const HintInstruction *hintInstruction = isSTTHintInstruction(uop);
 
       if (entry->done != SubsecondTime::MaxTime())
       {
@@ -979,6 +1047,11 @@ SubsecondTime RobTimer::doIssue()
          entry->cantIssueBecauseOfSpectre = true;
          if (!wasSpectreBound)
             entry->spectreBoundStart = now.getCycleCount();
+      }
+      
+      else if(stthint && hintInstruction != nullptr && !isVisible(i)){
+         //hint instructions not allowed to execute speculatively.
+         canIssue = false;
       }
 
       /*
@@ -1268,6 +1341,8 @@ void RobTimer::updateVisibilityPoint(){
 After updating visibility point we are going to untaint. This is done
 by looping through the ROB and untainting any instructions whose yrot
 is past the visibility point. 
+
+STTHint: we're also going to wakeup dependants if applicable
 */
 void RobTimer::untaint(){
 
@@ -1278,16 +1353,28 @@ void RobTimer::untaint(){
       }
       return;
    }
+   
+   uint64_t vp_seq = rob.at(vp).uop->getSequenceNumber();
 
    for(uint32_t i = 0; i < m_num_in_rob; ++i){
-      RobEntry *ent = &rob.at(i); 
+      RobEntry *ent = &rob.at(i);
 
       if(!ent->isTainted)
          continue;
       
-      uint64_t vp_seq = rob.at(vp).uop->getSequenceNumber();
       if(ent->yrot < vp_seq){
          ent->isTainted = false; //can leave yrot undefined
+      }
+   }
+}
+
+void RobTimer::delayForward(){
+   for(uint32_t i = 0; i < m_num_in_rob; ++i){
+      if(!isVisible(i)) break;
+      RobEntry *ent = &rob.at(i);
+      if(ent->delayDataForward && now > ent->done){
+         forwardDataToDependents(ent, now.getElapsedTime());
+         ent->delayDataForward = false;
       }
    }
 }
@@ -1323,6 +1410,7 @@ void RobTimer::execute(uint64_t& instructionsExecuted, SubsecondTime& latency)
 
    if(spectre_mitigation == "STT"){
       untaint();
+      if(stthint) delayForward();
    }
    
    if(doPrintRob) {

@@ -13,7 +13,7 @@ HintBuffer::HintBuffer(int size)
 
 void HintBuffer::hint(IntPtr start, uint32_t s){
     
-    // find first valid entry
+    // find first invalid entry
     for(int i = 0; i < buffer_size; i++){
         if(valid_arr[i]) continue;
         start_arr[i] = start;
@@ -29,11 +29,11 @@ void HintBuffer::hint(IntPtr start, uint32_t s){
     rr_ptr = (rr_ptr + 1) % buffer_size;
 }
 
-bool HintBuffer::load(IntPtr addr){
+bool HintBuffer::check(IntPtr addr){
     for(int i = 0; i < buffer_size; i++){
         if(!valid_arr[i]) continue;
         IntPtr start = start_arr[i];
-        int s = size_arr[i];
+        uint32_t s = size_arr[i];
         IntPtr end = start + s;
         if(addr >= start && addr < end) return true; // hit!
     }

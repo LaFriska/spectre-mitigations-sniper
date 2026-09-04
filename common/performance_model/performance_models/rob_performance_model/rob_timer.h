@@ -16,6 +16,8 @@
 #include <deque>
 #include <list>
 #include <hint_buffer.h>
+#include <hint_predictor.h>
+#include <instruction.h>
 
 class RobTimer
 {
@@ -60,7 +62,8 @@ private:
          bool isAccess;
          bool isTainted;
          UInt64 yrot;
-         // set if and only if the instruction cannot issue *solely* because of spectre mitigations,
+         
+         bool delayDataForward;
 
          // TODO get rid of this and use more accurate cycle accounting algorithm
          bool cantIssueBecauseOfSpectre;
@@ -95,6 +98,7 @@ private:
    
    // STTHint stuff
    HintBuffer *hintBuffer;
+   HintPredictor *hintPredictor;
 
    const bool doPrintRob;
    const uint64_t dispatchWidth;
@@ -212,9 +216,11 @@ private:
    SubsecondTime doDispatch(SubsecondTime **cpiComponent);
    bool isVisible(uint64_t instIndex);
    bool isTransmitter(uint64_t instIndex);
+   const HintInstruction *isSTTHintInstruction(DynamicMicroOp *uop);
    SubsecondTime doIssue();
    SubsecondTime doCommit(uint64_t& instructionsExecuted);
    RobEntry *getYoungestOlderMatchingSpeculativeStore(uint64_t idx, UInt64 addr);
+   void forwardDataToDependents(RobEntry *entry, SubsecondTime producerReady);
    void issueInstruction(uint64_t idx, SubsecondTime &next_event);
 
    // Visibility point tracking
@@ -226,6 +232,8 @@ private:
    void taint(RobEntry *ent);
    void untaint();
    bool isAccess(DynamicMicroOp *uop);
+   //delayed forward data to dependant instructions
+   void delayForward();
 
    //helpers
    void markHead();

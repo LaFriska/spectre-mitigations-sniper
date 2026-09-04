@@ -1,4 +1,10 @@
 #include <hint_predictor.h>
+#include <log.h>
+
+#define ST PredictorState::STRONGLY_TAINT
+#define WT PredictorState::WEAKLY_TAINT
+#define WNT PredictorState::WEAKLY_NO_TAINT
+#define SNT PredictorState::STRONGLY_NO_TAINT
 
 HintPredictor::HintPredictor(int size)
 : predictor_size(size)
@@ -16,8 +22,69 @@ bool HintPredictor::predict(IntPtr pc){
         if(!valid_arr[i]) continue;
         if(pc == ptr_array[i]){
             PredictorState state = state_array[i];
-            return state == PredictorState::STRONGLY_TAINT || PredictorState::WEAKLY_TAINT;
+            return state == ST || state == WT;
         }
     }
     return true; // taint by default.
+}
+
+HintPredictor::PredictorState HintPredictor::nextState(PredictorState currentState, bool taint){
+    switch (currentState) {
+        case ST:
+            return taint ? ST : WT;
+
+        case WT:
+            return taint ? ST : WNT;
+
+        case WNT:
+            return taint ? WT : SNT;
+
+        case SNT:
+            return taint ? WNT : SNT;
+    }
+    
+    LOG_ASSERT_ERROR(false, "hint predictor state falls outside of valid range");
+}
+
+void HintPredictor::update(IntPtr pc, bool hint_buffer_hit){
+    if(hint_buffer_hit){
+        
+        // first check for valid entries
+        for(int i = 0; i < predictor_size; i++){
+            if(valid_arr[i] && ptr_array[i] == pc){
+                state_array[i] = nextState(state_array[i], false);
+                return;
+            }
+        }
+        
+        //now check invalid ones 
+        for(int i = 0; i < predictor_size; i++){
+            if(!valid_arr[i]){
+                valid_arr[i] = true;
+                ptr_array[i] = pc;
+                state_array[i] = WT;
+                return;
+            }
+        }
+        
+        // no available entries, evict. 
+        ptr_array[rr_ptr] = pc;
+        valid_arr[rr_ptr] = true;
+        state_array[rr_ptr] = WT;
+        rr_ptr = (rr_ptr + 1) % predictor_size;
+        
+    }else{
+        
+        // first check for valid entries
+        for(int i = 0; i < predictor_size; i++){
+            if(valid_arr[i] && ptr_array[i] == pc){
+                state_array[i] = nextState(state_array[i], true);
+                return;
+            }
+        }
+        
+        // if no valid entries correspond to pc, do nothing,
+        // because by default STTHint will taint if no valid entries
+        // in predictor table. 
+    }
 }

@@ -3,8 +3,8 @@
 * - Harold
 */
 
-#ifndef ROBTIMER_HPP_
-#define ROBTIMER_HPP_
+#ifndef HINT_PREDICTOR_HPP_
+#define HINT_PREDICTOR_HPP_
 
 #include <fixed_types.h>
 
@@ -14,6 +14,7 @@ class HintPredictor {
         HintPredictor(int size);
         // return true if taint, false if no taint.
         bool predict(IntPtr pc);
+        void update(IntPtr pc, bool hint_buffer_hit);
     private:
         
         enum PredictorState{
@@ -28,6 +29,7 @@ class HintPredictor {
         IntPtr *ptr_array;
         PredictorState *state_array;
         bool *valid_arr;
+        PredictorState nextState(PredictorState currentState, bool taint);
         
 };
 

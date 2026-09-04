@@ -12,7 +12,7 @@ class HintBuffer {
     public:
         HintBuffer(int size);
         void hint(IntPtr start, uint32_t s);
-        bool load(IntPtr addr);
+        bool check(IntPtr addr);
         void unhint(IntPtr addr);
     private: 
         int buffer_size;
