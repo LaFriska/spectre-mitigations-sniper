@@ -919,11 +919,13 @@ void RobTimer::issueInstruction(uint64_t idx, SubsecondTime &next_event)
          //shint
          IntPtr startaddr = uop.getHintStartAddress();
          uint32_t size = uop.getHintSize() & 0xFFFFFFFF;
-         hintBuffer->hint(startaddr, size);
+         hintBuffer->hint(startaddr, startaddr + size);
+         hintBuffer->printHintBuffer();
       }else{
          //sunhint
          IntPtr addr = uop.getHintStartAddress();
          hintBuffer->unhint(addr);
+         hintBuffer->printHintBuffer();
       }
    }
    

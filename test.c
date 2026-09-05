@@ -6,13 +6,6 @@
 #define N 1024      // small enough to stay resident in L1 (4KB for int array)
 #define M 400000
 
-// #define SHINT_LOCALS() do {                                   \
-//     void *_shint_top    = __builtin_frame_address(0);          \
-//     void *_shint_bottom = alloca(0);                           \
-//     shint(_shint_bottom,                                       \
-//           (size_t)((char*)_shint_top - (char*)_shint_bottom)); \
-// } while (0)
-
 int main(void){
     srand(12345);
     int A[N];
@@ -29,11 +22,11 @@ int main(void){
     }
 
     SimRoiStart();
-    // shint(A, N * sizeof(int));
-    // shint(B, N * sizeof(int));
-    // shint(&i, sizeof(i));
-    // shint(&sum, sizeof(sum));
-    // shint(&idx, sizeof(idx));
+    shint(A, N * sizeof(int));
+    shint(B, N * sizeof(int));
+    shint(&i, sizeof(i));
+    shint(&sum, sizeof(sum));
+    shint(&idx, sizeof(idx));
     for(i = 0; i < M; i++){
         
         if(i % 5 == 0) sum += 2;
