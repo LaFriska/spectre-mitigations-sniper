@@ -13,6 +13,8 @@ kernels = ["bc", "bfs", "cc", "cc_sv", "pr", "pr_spmv", "sssp", "tc"]
 
 mprofile2 = ["Baseline", "DelayExecute", "STT"]
 colourprofile2 = ["blue", "orange", "red"]
+mprofile = ["Baseline", "STT", "STTHint"]
+colourprofile = ["blue", "red", "green"]
 
 def get_mitigations(p):
     res = []
@@ -23,6 +25,8 @@ def get_mitigations(p):
     # TODO generalise this
     if(sorted(res) == sorted(mprofile2)):
         return mprofile2, colourprofile2
+    elif(sorted(res) == sorted(mprofile)):
+        return mprofile, colourprofile
 
     return res, None
 
