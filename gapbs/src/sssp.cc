@@ -94,14 +94,13 @@ pvector<WeightT> DeltaStep(const WGraph &g, NodeID source, WeightT delta,
   dist[source] = 0;
   pvector<NodeID> frontier(g.num_edges_directed());
   shint_object(frontier);
+  shint_object(g);
   // two element arrays for double buffering curr=iter&1, next=(iter+1)&1
   size_t shared_indexes[2] = {0, kMaxBin};
   size_t frontier_tails[2] = {1, 0};
   shint(shared_indexes, sizeof(size_t) * 2);
   shint(frontier_tails, sizeof(size_t) * 2);
   frontier[0] = source;
-  NodeID hinted_u; // Note from Harold: variable declaration renamed, and moved up so it can be hinted at the start.
-  shint(&hinted_u, sizeof(NodeID));
   t.Start();
   #pragma omp parallel
   {
@@ -114,9 +113,9 @@ pvector<WeightT> DeltaStep(const WGraph &g, NodeID source, WeightT delta,
       size_t &next_frontier_tail = frontier_tails[(iter+1)&1];
       #pragma omp for nowait schedule(dynamic, 64)
       for (size_t i=0; i < curr_frontier_tail; i++) {
-        hinted_u = frontier[i];
-        if (dist[hinted_u] >= delta * static_cast<WeightT>(curr_bin_index))
-          RelaxEdges(g, hinted_u, delta, dist, local_bins);
+        NodeID u = frontier[i];
+        if (dist[u] >= delta * static_cast<WeightT>(curr_bin_index))
+          RelaxEdges(g, u, delta, dist, local_bins);
       }
       while (curr_bin_index < local_bins.size() &&
              !local_bins[curr_bin_index].empty() &&
