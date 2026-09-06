@@ -117,15 +117,23 @@ class CSRGraph {
   };
 
   void ReleaseResources() {
-    if (out_index_ != nullptr)
+    if (out_index_ != nullptr) {
+      sunhint(out_index_);
       delete[] out_index_;
-    if (out_neighbors_ != nullptr)
+    }
+    if (out_neighbors_ != nullptr) {
+      sunhint(out_neighbors_);
       delete[] out_neighbors_;
+    }
     if (directed_) {
-      if (in_index_ != nullptr)
+      if (in_index_ != nullptr) {
+        sunhint(in_index_);
         delete[] in_index_;
-      if (in_neighbors_ != nullptr)
+      }
+      if (in_neighbors_ != nullptr) {
+        sunhint(in_neighbors_);
         delete[] in_neighbors_;
+      }
     }
   }
 
@@ -236,6 +244,15 @@ class CSRGraph {
         std::cout << j << " ";
       }
       std::cout << std::endl;
+    }
+  }
+
+  void shintTopology() const {
+    shint(out_index_, (num_nodes_ + 1) * sizeof(DestID_*));
+    shint(out_neighbors_, (out_index_[num_nodes_] - out_index_[0]) * sizeof(DestID_));
+    if (directed_) {
+      shint(in_index_, (num_nodes_ + 1) * sizeof(DestID_*));
+      shint(in_neighbors_, (in_index_[num_nodes_] - in_index_[0]) * sizeof(DestID_));
     }
   }
 

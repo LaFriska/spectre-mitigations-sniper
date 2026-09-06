@@ -104,6 +104,9 @@ void BenchmarkKernel(const CLApp &cli, const GraphT_ &g,
                      VerifierFunc verify) {
 
   SimRoiStart();
+  
+  //shints the graph itself
+  g.shintTopology();
 
   g.PrintStats();
   double total_seconds = 0;

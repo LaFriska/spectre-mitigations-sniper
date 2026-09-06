@@ -5,7 +5,8 @@
 #define PVECTOR_H_
 
 #include <algorithm>
-
+#include <stthint.h>
+#include <stdio.h>
 
 /*
 GAP Benchmark Suite
@@ -30,6 +31,8 @@ class pvector {
     start_ = new T_[num_elements];
     end_size_ = start_ + num_elements;
     end_capacity_ = end_size_;
+    enableSTTHint = false;
+    shint_pvector();
   }
 
   pvector(size_t num_elements, T_ init_val) : pvector(num_elements) {
@@ -69,8 +72,21 @@ class pvector {
     return *this;
   }
 
+  void shint_pvector(){
+    enableSTTHint = true;
+    shint(start_, capacity() * sizeof(T_));
+  }
+
+  void sunhint_pvector(){
+    enableSTTHint = false;
+    sunhint(start_);
+  }
+
   void ReleaseResources(){
     if (start_ != nullptr) {
+      if(enableSTTHint){
+        sunhint(start_);
+      }
       delete[] start_;
     }
   }
@@ -83,11 +99,17 @@ class pvector {
   void reserve(size_t num_elements) {
     if (num_elements > capacity()) {
       T_ *new_range = new T_[num_elements];
+      if(enableSTTHint){
+        shint(new_range, num_elements * sizeof(T_));
+      }
       #pragma omp parallel for
       for (size_t i=0; i < size(); i++)
         new_range[i] = start_[i];
       end_size_ = new_range + size();
       delete[] start_;
+      if(enableSTTHint){
+        sunhint(start_);
+      }
       start_ = new_range;
       end_capacity_ = start_ + num_elements;
     }
@@ -156,9 +178,15 @@ class pvector {
   }
 
   void swap(pvector &other) {
+    if(enableSTTHint){
+      sunhint(start_);
+    }
     std::swap(start_, other.start_);
     std::swap(end_size_, other.end_size_);
     std::swap(end_capacity_, other.end_capacity_);
+    if(enableSTTHint){
+      shint(start_, capacity() * sizeof(T_));
+    }
   }
 
 
@@ -167,6 +195,7 @@ class pvector {
   T_* end_size_;
   T_* end_capacity_;
   static const size_t growth_factor = 2;
+  bool enableSTTHint;
 };
 
 #endif  // PVECTOR_H_

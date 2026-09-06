@@ -4,7 +4,7 @@
 #include <sim_api.h>
 
 #define N 1024      // small enough to stay resident in L1 (4KB for int array)
-#define M 400000
+#define M 40000000
 
 int main(void){
     srand(12345);

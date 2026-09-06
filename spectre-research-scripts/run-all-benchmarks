@@ -20,6 +20,7 @@ usage()
     echo "          [--parsec]          (runs parsec benchmarks)"
     echo "          [--gap]             (runs gap benchmarks)"
     echo "          [--no-parallel]     (runs experiments sequentially)"
+    echo "          [--print]           (prints output)"
     echo "          [-s <graph size>]   (specify GAP graph sizes)"
     echo "          [-k <space-separated gapbs kernel list>]    (specify list of GAP kernels to run e.g. -k \"bc bfs cc\")"
     echo "          [-a <space-separated parsec app list>]      (specify list of parsec apps to run e.g. -a \"blackscholes vips\")"
@@ -42,6 +43,8 @@ parsec=false
 redirection="/dev/null"
 cpu=0
 
+export SAVE_STDOUT_LOG="true"
+
 while [ "$#" -gt 0 ]; do
     case "$1" in
         -h|--help)
@@ -56,6 +59,11 @@ while [ "$#" -gt 0 ]; do
         
         --no-parallel)
             parallel=false
+            shift
+            ;;
+        
+        --print)
+            export SAVE_STDOUT_LOG="false"
             shift
             ;;
 
@@ -160,7 +168,8 @@ run_one_gap(){
     k=$1
     m=$2
     cpu=$3
-    taskset -c "$cpu" run-benchmark "$k" "$size" "$m" 1 "$m" --roi >$redirection 2>&1
+    # taskset -c "$cpu" run-benchmark "$k" "$size" "$m" 1 "$m" --roi >$redirection 2>&1
+    taskset -c "$cpu" run-benchmark "$k" "$size" "$m" 1 "$m" --roi
 }
 
 if [ "$parallel" = false ]; then 

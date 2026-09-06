@@ -13,6 +13,7 @@
 #include "command_line.h"
 #include "graph.h"
 #include "pvector.h"
+#include "util.h"
 
 
 /*

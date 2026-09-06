@@ -8,6 +8,7 @@
 #include <cinttypes>
 
 #include "platform_atomics.h"
+#include <stthint.h>
 
 
 /*
@@ -26,10 +27,20 @@ class Bitmap {
     uint64_t num_words = (size + kBitsPerWord - 1) / kBitsPerWord;
     start_ = new uint64_t[num_words];
     end_ = start_ + num_words;
+    shint_bm();
   }
 
   ~Bitmap() {
+    sunhint(start_);
     delete[] start_;
+  }
+
+  void shint_bm(){
+    shint_e(start_, end_);
+  }
+
+  void sunhint_bm(){
+    sunhint(start_);
   }
 
   void reset() {

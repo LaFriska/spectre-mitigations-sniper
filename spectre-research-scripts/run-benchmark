@@ -30,7 +30,11 @@ echo "number of threads: $num_threads"
 export OMP_NUM_THREADS=$num_threads
 command="$SNIPER_ROOT/run-sniper -n $num_threads --frontend=pin -c gainestown -c rob --roi -c $spectre_mitigation -d $result_dir $@ -- ./gapbs/$kernel -u $size -n 1"
 echo $command
-$command>"$result_dir/stdout.log"
+if [ -z "$SAVE_STDOUT_LOG" ] || [ "$SAVE_STDOUT_LOG" = "false" ]; then
+    $command
+else
+    $command > "$result_dir/stdout.log"
+fi
 
 image_name=$result_name-cpistack
 cpistat_name=$result_name-cpistat.txt

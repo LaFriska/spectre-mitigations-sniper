@@ -52,7 +52,7 @@ RobTimer::RobTimer(
       , stthint(Sim()->getCfg()->getBoolDefault("spectre_mitigation/STT/stthint", false))
       
       //TODO make size configurable
-      , hintBuffer(stthint ? new HintBuffer(8) : nullptr)
+      , hintBuffer(stthint ? new HintBuffer(16) : nullptr)
       , hintPredictor(stthint ? new HintPredictor(16) : nullptr)
 
       , doPrintRob(Sim()->getCfg()->getBoolDefault("spectre_mitigation/printRob", false))
@@ -354,9 +354,16 @@ void RobTimer::taint(RobEntry *ent){
       if(stthint){
          // If use STT hinting, ask predictor
          bool shouldTaint = hintPredictor->predict(PC(ent));
+         // std::cout << (shouldTaint ? "taint\n" : "don't taint\n");
          if(shouldTaint){
             ent->isAccess = true;
          }else{
+            // std::cout << (ent->isTainted ? "already tainted " : "not already tainted\n");
+            // if(ent->isTainted){
+            //    std::cout << "yrot pc: " << std::hex << (PC(findEntryBySequenceNumber(ent->yrot))) 
+            //    << " pc: " << std::hex << PC(ent)
+            //    << "\n"; 
+            // }
             ent->delayDataForward = true;
          }
       }else{
@@ -792,10 +799,12 @@ void RobTimer::forwardDataToDependents(RobEntry *entry, SubsecondTime producerRe
    }
 }
 
-void RobTimer::issueInstruction(uint64_t idx, SubsecondTime &next_event)
+void RobTimer:: issueInstruction(uint64_t idx, SubsecondTime &next_event)
 {
    RobEntry *entry = &rob[idx];
    DynamicMicroOp &uop = *entry->uop;
+
+   // std::cout << entry->uop->getSequenceNumber() << "\n";
 
    if ((uop.getMicroOp()->isLoad() || uop.getMicroOp()->isStore())
       && uop.getDCacheHitWhere() == HitWhere::UNKNOWN)
@@ -825,6 +834,9 @@ void RobTimer::issueInstruction(uint64_t idx, SubsecondTime &next_event)
       if(stthint){
          IntPtr dataAddress = uop.getAddress().address;
          bool isHintBufferHit = hintBuffer->check(dataAddress);
+         // if(entry->delayDataForward){
+         //    std::cout << (isHintBufferHit ? "hit\n" : "miss\n");
+         // }
          //update predictor
          hintPredictor->update(PC(entry), isHintBufferHit);
          // if delay data forward, then turn it off if buffer hint. 
@@ -900,8 +912,11 @@ void RobTimer::issueInstruction(uint64_t idx, SubsecondTime &next_event)
    
    // forward data only if ddf isn't enabled. (or stthint disbaled)
    if(!stthint || !entry->delayDataForward || isVisible(idx)){
+      // std::cout << "smooth wakeup\n";
       forwardDataToDependents(entry, cycle_depend.getElapsedTime());
       entry->delayDataForward = false;
+   }else{
+      // std::cout << "delayed wakeup\n";
    }
 
    // After issuing a mispredicted branch: allow the ROB to refill after flushing the pipeline
@@ -1063,12 +1078,14 @@ SubsecondTime RobTimer::doIssue()
 
          bool t = isTransmitter(i); 
          if(t){
+            // std::cout << "tainted stall\n";
             UInt64 yrot = entry->yrot;
             // RobEntry *accessor = findEntryBySequenceNumber(yrot);
             LOG_ASSERT_ERROR(vp < m_num_in_rob,  "A tainted transmitter exists but all instructions are visible");
             LOG_ASSERT_ERROR(yrot >= rob.at(vp).uop->getSequenceNumber(), "If a transmitter is tainted, accessor must be younger than VP, which implies accessor is speculative.");
             canIssue = false;
             entry->cantIssueBecauseOfSpectre = true;
+            // std::cout << std::hex << PC(findEntryBySequenceNumber(yrot)) << "\n";
             if (!wasSpectreBound)
                entry->spectreBoundStart = now.getCycleCount();
             
@@ -1212,8 +1229,8 @@ void RobTimer::hideBlameSegments(std::vector<STTBlameSegment>& segments, UInt64 
     UInt64 total = 0;
     for (const auto &s : segments)
         total += s.cycles;
-
-    LOG_ASSERT_ERROR(keep <= total,"Cannot retain more STT blame than exists");
+    
+    if(keep <= total) return;
 
     UInt64 drop = total - keep;
 
@@ -1374,7 +1391,7 @@ void RobTimer::delayForward(){
    for(uint32_t i = 0; i < m_num_in_rob; ++i){
       if(!isVisible(i)) break;
       RobEntry *ent = &rob.at(i);
-      if(ent->delayDataForward && now > ent->done){
+      if(ent->delayDataForward && now >= ent->done){
          forwardDataToDependents(ent, now.getElapsedTime());
          ent->delayDataForward = false;
       }

@@ -8,6 +8,8 @@
 
 #include "platform_atomics.h"
 
+#include <stthint.h>
+
 
 /*
 GAP Benchmark Suite
@@ -38,7 +40,16 @@ class SlidingQueue {
   }
 
   ~SlidingQueue() {
+    sunhint(shared);
     delete[] shared;
+  }
+
+  void shint_sq(){
+    shint(shared, size() * sizeof(T));
+  }
+
+  void sunhint_sq(){
+    sunhint(shared);
   }
 
   void push_back(T to_add) {
@@ -91,7 +102,16 @@ class QueueBuffer {
   }
 
   ~QueueBuffer() {
+    sunhint(local_queue);
     delete[] local_queue;
+  }
+
+  void shint_sq(){
+    shint(local_queue, local_size * sizeof(T));
+  }
+
+  void sunhint_sq(){
+    sunhint(local_queue);
   }
 
   void push_back(T to_add) {

@@ -92,4 +92,8 @@ command="$SNIPER_ROOT/run-sniper -n 1 --frontend=pin $f_roi -c gainestown -c rob
 echo $command
 # echo "LD_LIBRARY_PATH=$LD_LIBRARY_PATH"
 # ldd "$run_exec"
-$command>"$result_dir/stdout.log"
+if [ -z "$SAVE_STDOUT_LOG" ] || [ "$SAVE_STDOUT_LOG" = "false" ]; then
+    $command
+else
+    $command > "$result_dir/stdout.log"
+fi

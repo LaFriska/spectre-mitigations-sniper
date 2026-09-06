@@ -9,6 +9,7 @@
 #include <string>
 
 #include "timer.h"
+#include <stthint.h>
 
 
 /*
@@ -78,5 +79,17 @@ class Range{
   RangeIter<T_> begin() const { return RangeIter<T_>(from_); }
   RangeIter<T_> end() const { return RangeIter<T_>(to_); }
 };
+
+template <typename T>
+void shint_object(T& obj) {
+    void* start = const_cast<void*>(static_cast<const void*>(std::addressof(obj)));
+    shint(start, sizeof(T));
+}
+
+template <typename T>
+void sunhint_object(T& obj) {
+    void* start = static_cast<void*>(std::addressof(obj));
+    sunhint(start);
+}
 
 #endif  // UTIL_H_

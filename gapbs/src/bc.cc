@@ -62,6 +62,7 @@ void PBFS(const Graph &g, NodeID source, pvector<CountT> &path_counts,
   {
     NodeID depth = 0;
     QueueBuffer<NodeID> lqueue(queue);
+    lqueue.shint_sq();
     while (!queue.empty()) {
       depth++;
       #pragma omp for schedule(dynamic, 64) nowait
@@ -99,8 +100,10 @@ pvector<ScoreT> Brandes(const Graph &g, SourcePicker<Graph> &sp,
   pvector<ScoreT> scores(g.num_nodes(), 0);
   pvector<CountT> path_counts(g.num_nodes());
   Bitmap succ(g.num_edges_directed());
+  succ.shint_bm();
   vector<SlidingQueue<NodeID>::iterator> depth_index;
   SlidingQueue<NodeID> queue(g.num_nodes());
+  queue.shint_sq();
   t.Stop();
   if (logging_enabled)
     PrintStep("a", t.Seconds());
@@ -146,6 +149,8 @@ pvector<ScoreT> Brandes(const Graph &g, SourcePicker<Graph> &sp,
   #pragma omp parallel for
   for (NodeID n=0; n < g.num_nodes(); n++)
     scores[n] = scores[n] / biggest_score;
+  succ.sunhint_bm();
+  queue.sunhint_sq();
   return scores;
 }
 

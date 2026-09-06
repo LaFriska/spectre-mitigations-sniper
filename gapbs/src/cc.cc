@@ -13,6 +13,7 @@
 #include "command_line.h"
 #include "graph.h"
 #include "pvector.h"
+#include "util.h"
 
 
 /*
@@ -95,6 +96,8 @@ NodeID SampleFrequentElement(const pvector<NodeID>& comp,
 pvector<NodeID> Afforest(const Graph &g, bool logging_enabled = false,
                          int32_t neighbor_rounds = 2) {
   pvector<NodeID> comp(g.num_nodes());
+  shint_object(comp);
+  shint_object(g);
 
   // Initialize each node to a single-node self-pointing tree
   #pragma omp parallel for
