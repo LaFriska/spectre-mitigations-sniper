@@ -101,54 +101,58 @@ def get_parallelism_denom(dir):
     return denom
 
 
+def get_total_blame(dir):
+    statName = 'rob_timer.totalInstructionBlame'
+    binName = SNIPER_ROOT + '/tools/get_stat.py'
+    proc = subprocess.run(
+        [binName, dir, statName],
+        capture_output=True,
+        text=True
+    )
+    blame = round(float(proc.stdout.strip()))
+    return blame
+
+
 def plot_instruction_blame_stack(
     results,
-    cycles,
-    denom,
+    total_blame,
     save_directory,
     title="STT Stall Attribution",
-    xlabel="Parallelism",
-    ylabel="Percentage of cycles stalled",
+    ylabel="Static instruction's share of dynamic instructions stalled by a Spectre mitigation",
     filename="instruction_blame_stack.png",
     other_limit=0.03
 ):
     """
-    Plot a stacked bar showing how much each instruction contributes
-    to total execution cycles stalled by STT. Each box in the stack is
-    as wide as the parallelism of that instruction, so the stack is
-    aligned against the left (x=0) instead of being centred.
+    Plot a single stacked bar showing how much each static instruction
+    contributes to the total number of dynamic instructions stalled by
+    a Spectre mitigation. There is no x axis: every box spans the same
+    width, and its height is the instruction's blame divided by the
+    total instruction blame, so the full stack sums to 100%.
 
     results:
         Output from resolved_instruction_blame().
 
-    cycles:
-        Total number of cycles in the experiment.
-
-    denom:
-        Denominator used to turn parallelism cycles into a parallelism
-        value (rob_timer.cyclesParallelismDenomSTT).
+    total_blame:
+        Total instruction blame for the experiment
+        (rob_timer.totalInstructionBlame), used as the denominator for
+        each box's height.
 
     other_limit:
-        Maximum total percentage of execution cycles that may be
-        grouped into the "Other" category. 0.03 means 3%.
+        Maximum total percentage of the stack that may be grouped into
+        the "Other" category. 0.03 means 3%.
     """
 
-    if cycles <= 0:
-        print("cannot plot instruction blame: total cycles is zero")
+    if total_blame <= 0:
+        print("cannot plot instruction blame: total instruction blame is zero")
         return
 
-    if denom <= 0:
-        print("cannot plot instruction blame: parallelism denominator is zero")
-        return
-
-    # each entry: [address, label, percentage, parallelism]
+    # each entry: [address, label, percentage]
     segments = []
     total_stalls = 0
 
     for (address, location), (stalls, parallelism_cycles) in results:
 
-        percent = stalls / cycles
-        parallelism = parallelism_cycles / denom
+        percent = stalls / total_blame
         total_stalls += stalls
 
         # We only care about the final line of addr2line output.
@@ -169,12 +173,11 @@ def plot_instruction_blame_stack(
         else:
             label = f"{short_location} [{address}]"
 
-        segments.append([address, label, percent, parallelism])
+        segments.append([address, label, percent])
 
 
-    other_limit = other_limit * (total_stalls / cycles)
+    other_limit = other_limit * (total_stalls / total_blame)
     other_percent = 0.0
-    other_parallelism = 0.0
     first_other_index = len(segments)
 
     i = len(segments) - 1
@@ -185,7 +188,6 @@ def plot_instruction_blame_stack(
 
         if other_percent + percent <= other_limit:
             other_percent += percent
-            other_parallelism += segments[i][3]
             first_other_index = i
         else:
             break
@@ -200,32 +202,31 @@ def plot_instruction_blame_stack(
         i += 1
 
     if other_percent > 0:
-        plot_segments.append(["other", "Other", other_percent, other_parallelism])
+        plot_segments.append(["other", "Other", other_percent])
 
-    fig, ax = plt.subplots(figsize=(10, 7))
+    fig, ax = plt.subplots(figsize=(5, 8))
 
     bottom = 0.0
-    total_stack_height = total_stalls / cycles
+    total_stack_height = total_stalls / total_blame
     alternating_colours = ["blue", "orange"]
     c = 0
 
-    # find the widest box, so the x axis can be sized to fit the stack
-    max_parallelism = 0.0
-    for address, label, percent, parallelism in plot_segments:
-        if parallelism > max_parallelism:
-            max_parallelism = parallelism
+    bar_width = 0.6
 
     # xlim needs to be set before we measure label sizes below, since the
     # data-to-pixel scale on the x axis depends on it.
-    ax.set_xlim(0, max_parallelism * 1.05)
-    label_pad = max_parallelism * 0.01
+    ax.set_xlim(-1, 1)
 
     # a renderer lets us measure how wide a label will be once drawn, so we
     # can tell if it overflows the box it is meant to sit inside.
     fig.canvas.draw()
     renderer = fig.canvas.get_renderer()
 
-    for address, label, percent, parallelism in plot_segments:
+    box_left_pixels, _ = ax.transData.transform((-bar_width / 2, 0))
+    box_right_pixels, _ = ax.transData.transform((bar_width / 2, 0))
+    box_width_pixels = box_right_pixels - box_left_pixels
+
+    for address, label, percent in plot_segments:
         if address == "other":
             colour = "black"
         elif address == "unknown":
@@ -234,29 +235,24 @@ def plot_instruction_blame_stack(
             colour = alternating_colours[c]
             c ^= 1
 
-        # align="edge" with x=0 keeps the left edge of every box against
-        # the y axis, so the box width (x axis) shows its parallelism.
-        ax.bar(0, percent, bottom=bottom, width=parallelism, align="edge", color=colour)
+        # every box is the same width (bar_width), centred on x=0, since
+        # the stack no longer has a parallelism-based x axis.
+        ax.bar(0, percent, bottom=bottom, width=bar_width, align="center", color=colour)
 
-        if percent >= 0.02 * total_stack_height: # don't label if its less than 10% of stack height
-            text = ax.text(parallelism / 2, bottom + percent / 2, label, ha="center", va="center", color="black", fontsize=9)
-
-            box_left_pixels, _ = ax.transData.transform((0, bottom))
-            box_right_pixels, _ = ax.transData.transform((parallelism, bottom))
-            box_width_pixels = box_right_pixels - box_left_pixels
+        if percent >= 0.02 * total_stack_height: # don't label if its less than 2% of stack height
+            text = ax.text(0, bottom + percent / 2, label, ha="center", va="center", color="black", fontsize=9)
 
             label_bbox = text.get_window_extent(renderer=renderer)
 
             # label doesn't fit inside its box, move it just outside to the
-            # right, where the narrower box leaves some empty space.
+            # right, where there is empty space.
             if label_bbox.width > box_width_pixels:
                 text.remove()
-                ax.text(parallelism + label_pad, bottom + percent / 2, label, ha="left", va="center", color="black", fontsize=9)
+                ax.text(bar_width / 2 + 0.05, bottom + percent / 2, label, ha="left", va="center", color="black", fontsize=9)
 
         bottom += percent
 
     ax.set_title(title)
-    ax.set_xlabel(xlabel)
     ax.set_ylabel(ylabel)
 
     # Internally 0.30 means 30%.
@@ -268,6 +264,11 @@ def plot_instruction_blame_stack(
     #     loc="center left",
     #     bbox_to_anchor=(1.02, 0.5)
     # )
+
+    ax.get_xaxis().set_visible(False)
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
+    ax.spines["bottom"].set_visible(False)
 
     ax.grid(axis="y", alpha=0.3)
 
@@ -337,6 +338,7 @@ def main():
 
     cycles = get_total_cycles(dir)
     denom = get_parallelism_denom(dir)
+    total_blame = get_total_blame(dir)
     source_name = os.path.basename(source)
 
     entries = read_instruction_blame(dir, name)
@@ -351,12 +353,10 @@ def main():
 
     plot_instruction_blame_stack(
         results,
-        cycles,
-        denom,
+        total_blame,
         stack_save,
         title=title,
-        xlabel="Parallelism",
-        ylabel="Cycles stalled due to STT",
+        ylabel="Static instruction's share of dynamic instructions stalled by a Spectre mitigation",
         filename=f"{name.split(".")[0]}.png",
         other_limit=0
     )

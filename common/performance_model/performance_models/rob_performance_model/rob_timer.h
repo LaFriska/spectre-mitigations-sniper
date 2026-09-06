@@ -22,11 +22,6 @@
 class RobTimer
 {
 private:
-   struct STTBlameSegment {
-      IntPtr transmitterPC;
-      IntPtr accessorPC;
-      UInt64 cycles;
-   };
    class RobEntry
    {
       private:
@@ -64,23 +59,10 @@ private:
          UInt64 yrot;
          
          bool delayDataForward;
-
-         // TODO get rid of this and use more accurate cycle accounting algorithm
-         bool cantIssueBecauseOfSpectre;
-         UInt64 spectreBoundStart;
-         UInt64 numCyclesSpectreBound;
-
-         // variables for our instruction blame, and accurate lost cycles 
-         // due to spectre calculation
-         UInt64 nstt_readyMax; // approximation of ready if without STT.
-         UInt64 nstt_resultReady;
-         UInt64 nstt_done;
-         UInt64 nstt_rob_head_entry;
-         UInt64 cycle_entered_rob_head;
-
-         //attributes segments of cycles lost in total inflight lifetime of this instruction to transmitter and
-         //accessor addresses in order. This will give us a more accurate instruction blame.
-         std::vector<STTBlameSegment> blameSegments;
+         bool cantIssueBecauseOfSpectre; // set if currently the instruction can't issue solely because of spectre
+         
+         // Used to track instruction blame.
+         bool isSpectreStalled; // set if and only if this instruction stalled at some point due to spectre mitigations.
          IntPtr accessorPC;
 
    };
@@ -95,6 +77,8 @@ private:
    const bool blockImplicitMemorySpeculation;
    // whether or not to enable stthint
    const bool stthint;
+   
+   //instruction blame
    
    // STTHint stuff
    HintBuffer *hintBuffer;
@@ -129,11 +113,6 @@ private:
    uint64_t nextSequenceNumber;
    bool will_skip;
    SubsecondTime time_skipped;
-
-   // for keeping track of hypothetical related to no stt
-   UInt64 nstt_last_commit_cycle; // the last cycle an instruction could've committed if no STT
-   UInt32 nstt_commits_this_cycle; // number of instructions commited on nstt_last_commit_cycle
-   bool nstt_commit_initialized; // initialisation purposes
 
    RegisterDependencies* const registerDependencies;
    MemoryDependencies* const memoryDependencies;
@@ -203,8 +182,6 @@ private:
    // itself.
    UInt32 vp;
 
-   UInt64 s_total_cycles_blamed;
-
    RobEntry *findEntryBySequenceNumber(UInt64 sequenceNumber);
    SubsecondTime* findCpiComponent();
    void countOutstandingMemop(SubsecondTime time);
@@ -235,24 +212,11 @@ private:
    //delayed forward data to dependant instructions
    void delayForward();
 
-   //helpers
-   void markHead();
-   void accountHead();
-   void hideBlameSegments(std::vector<STTBlameSegment>& segments, UInt64 keep);
-   void accountSTTParallelism(SubsecondTime time);
-
 public:
-   // Blame stacks: which static instruction addresses make up x%
-   // number of transmitters or accessors? 
    // Maps static addresses to number of blamed stalls
    std::unordered_map<IntPtr, UInt64> s_accessor_blame;
    std::unordered_map<IntPtr, UInt64> s_transmitter_blame;
-
-   // maps static instruction addresses to the total cycles stalled while accounting parallelism
-   // (i.e. no hiding behind rob head)
-   std::unordered_map<IntPtr, UInt64> s_accessor_parallelism;
-   std::unordered_map<IntPtr, UInt64> s_transmitter_parallelism;
-   UInt64 s_cycles_parallelism_denom; // total numebr of cycles where there's at least one transmitter in the ROB that stalls
+   UInt64 s_num_transmitters_stalled;
 
    RobTimer(Core *core, PerformanceModel *perf, const CoreModel *core_model, int misprediction_penalty, int dispatch_width, int window_size);
    ~RobTimer();
