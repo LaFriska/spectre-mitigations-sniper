@@ -7,6 +7,7 @@ fi
 
 useGap=1
 resultsDir=""
+mitigation="STT"
 
 while [ $# -gt 0 ]; do
     case "$1" in
@@ -17,6 +18,14 @@ while [ $# -gt 0 ]; do
         --parsec)
             useGap=0
             shift 
+            ;;
+        -m)
+            if [ -z "$2" ]; then
+                echo "-m requires a mitigations argument"
+                exit 1
+            fi
+            mitigation="$2"
+            shift 2
             ;;
         -d)
             if [ -z "$2" ]; then
@@ -54,7 +63,7 @@ fi
 for k in $benchList; do
     echo "processing blames for $k"
     
-    if [ ! -d $resultsDir/STT/$k ]; then 
+    if [ ! -d $resultsDir/$mitigation/$k ]; then 
         echo "result directory for $k doesn't exist. Skipping."
         continue
     fi
@@ -70,8 +79,8 @@ for k in $benchList; do
             bl=$PARSEC_ROOT/pkgs/apps/$k/inst/amd64-linux.gcc-serial-hooks/bin/$k
         fi
     fi
-    iblame -d $resultsDir/STT/$k -n accessor_blame.csv -b $bl | tee $resultsDir/STT/$k/accessor_blame.txt
-    iblame -d $resultsDir/STT/$k -n transmitter_blame.csv -b $bl | tee $resultsDir/STT/$k/transmitter_blame.txt
+    iblame -d $resultsDir/$mitigation/$k -n accessor_blame.csv -b $bl | tee $resultsDir/$mitigation/$k/accessor_blame.txt
+    iblame -d $resultsDir/$mitigation/$k -n transmitter_blame.csv -b $bl | tee $resultsDir/$mitigation/$k/transmitter_blame.txt
 done
 
 echo "generating combined blame stack file"
@@ -79,10 +88,10 @@ echo "generating combined blame stack file"
 images=""
 
 for k in $benchList; do
-    images="$images $resultsDir/STT/$k/accessor_blame.png"
-    images="$images $resultsDir/STT/$k/transmitter_blame.png"
+    images="$images $resultsDir/$mitigation/$k/accessor_blame.png"
+    images="$images $resultsDir/$mitigation/$k/transmitter_blame.png"
 done
 
-img2pdf $images -o "$resultsDir/STT/instruction_blame_stacks.pdf"
+img2pdf $images -o "$resultsDir/$mitigation/instruction_blame_stacks.pdf"
 
 echo "done!"

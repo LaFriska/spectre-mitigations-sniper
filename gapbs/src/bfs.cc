@@ -13,6 +13,7 @@
 #include "pvector.h"
 #include "sliding_queue.h"
 #include "timer.h"
+#include "util.h"
 
 //#include <sim_api.h>
 
@@ -129,6 +130,7 @@ pvector<NodeID> DOBFS(const Graph &g, NodeID source, bool logging_enabled = fals
   if (logging_enabled)
     PrintStep("Source", static_cast<int64_t>(source));
   Timer t;
+  shint_object(g);
   t.Start();
   pvector<NodeID> parent = InitParent(g);
   t.Stop();
@@ -180,6 +182,7 @@ pvector<NodeID> DOBFS(const Graph &g, NodeID source, bool logging_enabled = fals
   for (NodeID n = 0; n < g.num_nodes(); n++)
     if (parent[n] < -1)
       parent[n] = -1;
+  sunhint_object(g);
   return parent;
 }
 

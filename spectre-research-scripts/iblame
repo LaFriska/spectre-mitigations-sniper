@@ -23,9 +23,9 @@ def read_instruction_blame(directory, name):
             if not line:
                 continue
 
-            address, stalls, parallelism_cycles = line.split(",")
+            address, stalls = line.split(",")
 
-            entries.append((address, int(stalls), int(parallelism_cycles)))
+            entries.append((address, int(stalls)))
 
     entries.sort(key=lambda x: x[1], reverse=True)
 
@@ -36,10 +36,9 @@ def resolved_instruction_blame(entries, source):
 
     results = {}
     other_stalls = 0
-    other_parallelism_cycles = 0
     entries_len = len(entries)
     counter = 0
-    for address, stalls, parallelism_cycles in entries:
+    for address, stalls in entries:
         proc = subprocess.run(
             ["addr2line", "-e", source, "-i", address],
             capture_output=True,
@@ -54,21 +53,19 @@ def resolved_instruction_blame(entries, source):
 
         #if not output or "??" in output:
         #    other_stalls += stalls
-        #    other_parallelism_cycles += parallelism_cycles
         #    continue
 
         key = (address, output)
 
         if key in results:
-            prev_stalls, prev_parallelism_cycles = results[key]
-            results[key] = (prev_stalls + stalls, prev_parallelism_cycles + parallelism_cycles)
+            results[key] = results[key] + stalls
         else:
-            results[key] = (stalls, parallelism_cycles)
+            results[key] = stalls
 
-    results[("unknown", "unknown")] = (other_stalls, other_parallelism_cycles)
+    results[("unknown", "unknown")] = other_stalls
 
     results = list(results.items())
-    results.sort(key=lambda x: x[1][0], reverse=True)
+    results.sort(key=lambda x: x[1], reverse=True)
 
     return results
 
@@ -89,18 +86,6 @@ def get_total_cycles(dir):
     return cycles
 
 
-def get_parallelism_denom(dir):
-    statName = 'rob_timer.cyclesParallelismDenomSTT'
-    binName = SNIPER_ROOT + '/tools/get_stat.py'
-    proc = subprocess.run(
-        [binName, dir, statName],
-        capture_output=True,
-        text=True
-    )
-    denom = round(float(proc.stdout.strip()))
-    return denom
-
-
 def get_total_blame(dir):
     statName = 'rob_timer.totalInstructionBlame'
     binName = SNIPER_ROOT + '/tools/get_stat.py'
@@ -113,46 +98,39 @@ def get_total_blame(dir):
     return blame
 
 
-def plot_instruction_blame_stack(
-    results,
-    total_blame,
-    save_directory,
-    title="STT Stall Attribution",
-    ylabel="Static instruction's share of dynamic instructions stalled by a Spectre mitigation",
-    filename="instruction_blame_stack.png",
-    other_limit=0.03
-):
+def get_total_instructions(dir):
+    statName = 'core.instructions'
+    binName = SNIPER_ROOT + '/tools/get_stat.py'
+    proc = subprocess.run(
+        [binName, dir, statName],
+        capture_output=True,
+        text=True
+    )
+    instructions = round(float(proc.stdout.strip()))
+    return instructions
+
+
+def build_blame_segments(results, denom, other_limit):
     """
-    Plot a single stacked bar showing how much each static instruction
-    contributes to the total number of dynamic instructions stalled by
-    a Spectre mitigation. There is no x axis: every box spans the same
-    width, and its height is the instruction's blame divided by the
-    total instruction blame, so the full stack sums to 100%.
+    Turn resolved_instruction_blame() results into a list of
+    [address, label, percent] segments, where percent is each
+    instruction's stalls divided by denom, with the smallest
+    contributors merged into an "Other" segment once their combined
+    share passes other_limit (as a fraction of the stack's own total
+    height).
 
-    results:
-        Output from resolved_instruction_blame().
-
-    total_blame:
-        Total instruction blame for the experiment
-        (rob_timer.totalInstructionBlame), used as the denominator for
-        each box's height.
-
-    other_limit:
-        Maximum total percentage of the stack that may be grouped into
-        the "Other" category. 0.03 means 3%.
+    Returns (plot_segments, total_stack_height).
     """
 
-    if total_blame <= 0:
-        print("cannot plot instruction blame: total instruction blame is zero")
-        return
+    if denom <= 0:
+        return [], 0.0
 
-    # each entry: [address, label, percentage]
     segments = []
     total_stalls = 0
 
-    for (address, location), (stalls, parallelism_cycles) in results:
+    for (address, location), stalls in results:
 
-        percent = stalls / total_blame
+        percent = stalls / denom
         total_stalls += stalls
 
         # We only care about the final line of addr2line output.
@@ -175,8 +153,8 @@ def plot_instruction_blame_stack(
 
         segments.append([address, label, percent])
 
-
-    other_limit = other_limit * (total_stalls / total_blame)
+    total_stack_height = total_stalls / denom
+    other_limit_abs = other_limit * total_stack_height
     other_percent = 0.0
     first_other_index = len(segments)
 
@@ -186,7 +164,7 @@ def plot_instruction_blame_stack(
 
         percent = segments[i][2]
 
-        if other_percent + percent <= other_limit:
+        if other_percent + percent <= other_limit_abs:
             other_percent += percent
             first_other_index = i
         else:
@@ -204,27 +182,25 @@ def plot_instruction_blame_stack(
     if other_percent > 0:
         plot_segments.append(["other", "Other", other_percent])
 
-    fig, ax = plt.subplots(figsize=(5, 8))
+    return plot_segments, total_stack_height
+
+
+def draw_blame_stack(ax, plot_segments, x, bar_width, box_width_pixels, renderer, label_side, min_label_percent=0.015):
+    """
+    Draw a single stack of boxes centred on x, with height equal to
+    each segment's percent. label_side is "left" or "right", and
+    controls which way an overflowing label is pushed outside the bar
+    so that two stacks side by side don't have their labels collide.
+
+    min_label_percent is checked against the shared 0-1 y axis (not
+    the stack's own total height), since two stacks of very different
+    heights share that axis: a stack squeezed into a small fraction of
+    it has no more room for labels than its share of the axis allows.
+    """
 
     bottom = 0.0
-    total_stack_height = total_stalls / total_blame
     alternating_colours = ["blue", "orange"]
     c = 0
-
-    bar_width = 0.6
-
-    # xlim needs to be set before we measure label sizes below, since the
-    # data-to-pixel scale on the x axis depends on it.
-    ax.set_xlim(-1, 1)
-
-    # a renderer lets us measure how wide a label will be once drawn, so we
-    # can tell if it overflows the box it is meant to sit inside.
-    fig.canvas.draw()
-    renderer = fig.canvas.get_renderer()
-
-    box_left_pixels, _ = ax.transData.transform((-bar_width / 2, 0))
-    box_right_pixels, _ = ax.transData.transform((bar_width / 2, 0))
-    box_width_pixels = box_right_pixels - box_left_pixels
 
     for address, label, percent in plot_segments:
         if address == "other":
@@ -235,40 +211,109 @@ def plot_instruction_blame_stack(
             colour = alternating_colours[c]
             c ^= 1
 
-        # every box is the same width (bar_width), centred on x=0, since
-        # the stack no longer has a parallelism-based x axis.
-        ax.bar(0, percent, bottom=bottom, width=bar_width, align="center", color=colour)
+        ax.bar(x, percent, bottom=bottom, width=bar_width, align="center", color=colour)
 
-        if percent >= 0.02 * total_stack_height: # don't label if its less than 2% of stack height
-            text = ax.text(0, bottom + percent / 2, label, ha="center", va="center", color="black", fontsize=9)
+        if percent >= min_label_percent: # don't label if its less than min_label_percent of the axis
+            text = ax.text(x, bottom + percent / 2, label, ha="center", va="center", color="black", fontsize=9)
 
             label_bbox = text.get_window_extent(renderer=renderer)
 
-            # label doesn't fit inside its box, move it just outside to the
-            # right, where there is empty space.
+            # label doesn't fit inside its box, move it just outside to
+            # the side that keeps it clear of the other stack.
             if label_bbox.width > box_width_pixels:
                 text.remove()
-                ax.text(bar_width / 2 + 0.05, bottom + percent / 2, label, ha="left", va="center", color="black", fontsize=9)
+                if label_side == "right":
+                    ax.text(x + bar_width / 2 + 0.05, bottom + percent / 2, label, ha="left", va="center", color="black", fontsize=9)
+                else:
+                    ax.text(x - bar_width / 2 - 0.05, bottom + percent / 2, label, ha="right", va="center", color="black", fontsize=9)
 
         bottom += percent
+
+
+def plot_instruction_blame_stack(
+    results,
+    total_blame,
+    total_instructions,
+    save_directory,
+    title="STT Stall Attribution",
+    ylabel="Static instruction's share of dynamic instructions stalled by a Spectre mitigation",
+    filename="instruction_blame_stack.png",
+    other_limit=0.03
+):
+    """
+    Plot two stacked bars side by side, showing how much each static
+    instruction contributes to the total number of dynamic
+    instructions stalled by a Spectre mitigation, normalized two
+    different ways: once against the total number of instructions the
+    program executed, and once against the total instruction blame.
+    Since every stalled instruction is counted in the blame total, the
+    blame-normalized stack always reaches exactly 100%; the y axis is
+    fixed to 0-100% so the instructions-normalized stack can be
+    visually compared against it.
+
+    results:
+        Output from resolved_instruction_blame().
+
+    total_blame:
+        Total instruction blame for the experiment
+        (rob_timer.totalInstructionBlame), used as the denominator for
+        the right-hand stack.
+
+    total_instructions:
+        Total number of instructions the program executed
+        (core.instructions), used as the denominator for the
+        left-hand stack.
+
+    other_limit:
+        Maximum total percentage of a stack's own height that may be
+        grouped into the "Other" category. 0.03 means 3%.
+    """
+
+    if total_blame <= 0:
+        print("cannot plot instruction blame: total instruction blame is zero")
+        return
+
+    if total_instructions <= 0:
+        print("cannot plot instruction blame: total instructions is zero")
+        return
+
+    instructions_segments, _ = build_blame_segments(results, total_instructions, other_limit)
+    blame_segments, _ = build_blame_segments(results, total_blame, other_limit)
+
+    fig, ax = plt.subplots(figsize=(8, 8))
+
+    bar_width = 0.6
+    x_instructions = -0.75
+    x_blame = 0.75
+
+    # xlim needs to be set before we measure label sizes below, since the
+    # data-to-pixel scale on the x axis depends on it.
+    ax.set_xlim(x_instructions - 1.5, x_blame + 1.5)
+    ax.set_ylim(0, 1.0)
+
+    # a renderer lets us measure how wide a label will be once drawn, so we
+    # can tell if it overflows the box it is meant to sit inside.
+    fig.canvas.draw()
+    renderer = fig.canvas.get_renderer()
+
+    box_left_pixels, _ = ax.transData.transform((-bar_width / 2, 0))
+    box_right_pixels, _ = ax.transData.transform((bar_width / 2, 0))
+    box_width_pixels = box_right_pixels - box_left_pixels
+
+    draw_blame_stack(ax, instructions_segments, x_instructions, bar_width, box_width_pixels, renderer, label_side="left")
+    draw_blame_stack(ax, blame_segments, x_blame, bar_width, box_width_pixels, renderer, label_side="right")
 
     ax.set_title(title)
     ax.set_ylabel(ylabel)
 
+    ax.set_xticks([x_instructions, x_blame])
+    ax.set_xticklabels(["Total instructions executed", "Total instruction blame"])
+
     # Internally 0.30 means 30%.
     ax.yaxis.set_major_formatter(PercentFormatter(1.0))
 
-    # Legend can get very big.
-    # ax.legend(
-    #     title="Instruction",
-    #     loc="center left",
-    #     bbox_to_anchor=(1.02, 0.5)
-    # )
-
-    ax.get_xaxis().set_visible(False)
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
-    ax.spines["bottom"].set_visible(False)
 
     ax.grid(axis="y", alpha=0.3)
 
@@ -337,8 +382,8 @@ def main():
         return 
 
     cycles = get_total_cycles(dir)
-    denom = get_parallelism_denom(dir)
     total_blame = get_total_blame(dir)
+    total_instructions = get_total_instructions(dir)
     source_name = os.path.basename(source)
 
     entries = read_instruction_blame(dir, name)
@@ -354,6 +399,7 @@ def main():
     plot_instruction_blame_stack(
         results,
         total_blame,
+        total_instructions,
         stack_save,
         title=title,
         ylabel="Static instruction's share of dynamic instructions stalled by a Spectre mitigation",
@@ -365,21 +411,18 @@ def main():
 
     percent_width = 18
     stalls_width = 14
-    parallelism_width = 14
     address_width = 18
     total_stalls = 0
 
     print(
-        f"{'cycles stalled (%)':<{percent_width}}"
-        f"{'cycles stalled':>{stalls_width}}   "
-        f"{'parallelism':>{parallelism_width}}   "
+        f"{'percentage blamed (%)':<{percent_width}}"
+        f"{'transmitters stalled':>{stalls_width}}   "
         f"{'address':<{address_width}}"
         f"location"
     )
 
-    for (address, location), (stalls, parallelism_cycles) in results:
-        percent = stalls / cycles
-        parallelism = round(parallelism_cycles / denom, 2)
+    for (address, location), stalls in results:
+        percent = stalls / total_blame
         total_stalls += stalls
         total_percent += percent
 
@@ -388,20 +431,19 @@ def main():
         print(
             f"{percent:<{percent_width}.2%}"
             f"{stalls:>{stalls_width}d}   "
-            f"{parallelism:>{parallelism_width}.2f}   "
             f"{address:<{address_width}}"
             f"{lines[0]}"
         )
 
-        indent = " " * (percent_width + stalls_width + 3 + parallelism_width + 3 + address_width)
+        indent = " " * (percent_width + stalls_width + 3 + address_width)
 
         for line in lines[1:]:
             print(f"{indent}{line}")
 
     print("----")
-    print(f"total number of cycles stalled due to spectre mitigation: {total_stalls}")
+    print(f"total number of transmitters stalled due to spectre mitigation: {total_stalls}")
     print(f"total number of cycles in experiment: {cycles}")
-    print(f"total percentage of cycles stalled due to spectre mitigation {total_percent:.2%}")
+    print(f"total percentage blamed due to spectre mitigation {total_percent:.2%}")
 
 
 if __name__=="__main__":

@@ -88,7 +88,7 @@ void shint_object(T& obj) {
 
 template <typename T>
 void sunhint_object(T& obj) {
-    void* start = static_cast<void*>(std::addressof(obj));
+    void* start = const_cast<void*>(static_cast<const void*>(std::addressof(obj)));
     sunhint(start);
 }
 
