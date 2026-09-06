@@ -1,0 +1,132 @@
+#!/usr/bin/env python3
+
+"""
+Computes the CPI performance degradation of one sniper experiment
+configuration relative to another (e.g. STT vs Baseline), for one or
+all benchmarks found in a results directory.
+
+The results directory is expected to look like:
+
+    <dir>/<baseline>/<name>
+    <dir>/<worse>/<name>
+
+where <name> is a benchmark/kernel name and each such directory holds
+the sniper results for that benchmark under that configuration, e.g.
+<dir>/STT/blackscholes.
+"""
+
+import argparse
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+
+def usage_env():
+    print("SNIPER_ROOT undefined: please run '. env.sh' in sniper root first", file=sys.stderr)
+
+
+def parse_args():
+    parser = argparse.ArgumentParser(
+        description="Compute CPI performance degradation between two sniper experiment "
+                     "configurations (e.g. STT vs Baseline) for one or more benchmarks."
+    )
+    parser.add_argument("-d", "--dir", required=True, type=Path,
+                         help="results directory containing one subdirectory per configuration, "
+                              "e.g. <dir>/Baseline/<name> and <dir>/STT/<name>")
+    parser.add_argument("-b", "--baseline", default="Baseline",
+                         help="name of the baseline configuration directory (default: Baseline)")
+    parser.add_argument("-s", "--worse", default="STT",
+                         help="name of the configuration directory to compare against the "
+                              "baseline (default: STT)")
+    parser.add_argument("name", nargs="?", default=None,
+                         help="only compute degradation for this benchmark name; if omitted, "
+                              "computes it for every benchmark common to both configurations")
+    parser.add_argument("--json", action="store_true",
+                         help="print machine-readable JSON ({name: degradation, ...}) instead "
+                              "of a human-readable report")
+    return parser.parse_args()
+
+
+def get_cpi(get_total_cpi, path):
+    result = subprocess.run(
+        [get_total_cpi, str(path)],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    return float(result.stdout)
+
+
+def common_names(baseline_dir, worse_dir):
+    baseline_names = {p.name for p in baseline_dir.iterdir() if p.is_dir()}
+    worse_names = {p.name for p in worse_dir.iterdir() if p.is_dir()}
+    return sorted(baseline_names & worse_names)
+
+
+def degradation(baseline_cpi, worse_cpi):
+    return (worse_cpi - baseline_cpi) / baseline_cpi
+
+
+def main():
+    sniper_root = os.environ.get("SNIPER_ROOT")
+    if sniper_root is None:
+        usage_env()
+        return 1
+
+    get_total_cpi = f"{sniper_root}/tools/get_total_cpi.py"
+
+    args = parse_args()
+
+    baseline_dir = args.dir / args.baseline
+    worse_dir = args.dir / args.worse
+
+    for d, label in ((baseline_dir, args.baseline), (worse_dir, args.worse)):
+        if not d.is_dir():
+            print(f"error: {label} directory {d} does not exist", file=sys.stderr)
+            return 1
+
+    if args.name is not None:
+        names = [args.name]
+    else:
+        names = common_names(baseline_dir, worse_dir)
+        if not names:
+            print(f"error: no benchmark names common to {baseline_dir} and {worse_dir}",
+                  file=sys.stderr)
+            return 1
+
+    results = {}
+    for name in names:
+        b_path = baseline_dir / name
+        w_path = worse_dir / name
+        if not b_path.is_dir() or not w_path.is_dir():
+            print(f"warning: skipping '{name}', missing from {args.baseline} or {args.worse}",
+                  file=sys.stderr)
+            continue
+        try:
+            b_cpi = get_cpi(get_total_cpi, b_path)
+            w_cpi = get_cpi(get_total_cpi, w_path)
+        except (subprocess.CalledProcessError, ValueError) as e:
+            print(f"warning: skipping '{name}': {e}", file=sys.stderr)
+            continue
+        results[name] = degradation(b_cpi, w_cpi)
+
+    if not results:
+        print("error: no degradation could be computed", file=sys.stderr)
+        return 1
+
+    if args.json:
+        print(json.dumps(results))
+    else:
+        for name, d in results.items():
+            print(f"{name}: {d:+.2%}")
+        if len(results) > 1:
+            avg = sum(results.values()) / len(results)
+            print(f"average: {avg:+.2%}")
+
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
