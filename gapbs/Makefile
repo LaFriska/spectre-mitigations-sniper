@@ -2,6 +2,7 @@
 
 CXX_FLAGS += -std=c++11 -O3 -Wall -static -I$(SNIPER_ROOT)/include -L$(SNIPER_ROOT)/lib -lm -g -no-pie
 PAR_FLAG = -fopenmp
+SERIAL = 1 # this project does not do multi threading
 
 ifneq (,$(findstring icpc,$(CXX)))
 	PAR_FLAG = -openmp
