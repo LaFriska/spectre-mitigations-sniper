@@ -16,8 +16,8 @@ if [ -z "$PARSEC_ROOT" ]; then
     exit 1
 fi
 
-if [ -z $4 ]; then
-    echo "usage: ./run-parsec <app> <input> <result_name> <spectre_mitigation> ?<additional_sniper_flags>"
+if [ -z $5 ]; then
+    echo "usage: ./run-parsec <app> <input> <result_name> <spectre_mitigation> <full|partial> ?<additional_sniper_flags>"
     exit 1
 fi
 
@@ -30,6 +30,7 @@ app=$1
 input=$2
 result_name=$3
 mitigation=$4
+length=$5
 
 result_dir_name="$SNIPER_ROOT/parsec_results"
 result_dir=$result_dir_name/$result_name/$app
@@ -74,11 +75,16 @@ if [ $app = "vips" ]; then
     f_roi=""
 fi
 
+if [ $length = "partial" ]; then
+    # Cache warm up for 3 billion instructions, then detailed simulation for 1 billion instructions.
+    f_roi="-s stop-by-icount:1000000000:3000000000 --roi-script"
+fi
+
 # source run configuration to know how to run binaryh
 . $loc/$input.runconf
 
 # shifting so that additional sniper flags make sense
-shift 4
+shift 5
 
 # Links libhooks library
 libhook=$PARSEC_ROOT/pkgs/libs/hooks/inst/amd64-linux.gcc-serial-hooks/lib
