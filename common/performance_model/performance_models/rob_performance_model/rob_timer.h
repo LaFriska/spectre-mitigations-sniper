@@ -182,6 +182,9 @@ private:
    // itself.
    UInt32 vp;
 
+   UInt64 numCorrectHintPrediction;
+   UInt64 numHintMisprediction;
+
    RobEntry *findEntryBySequenceNumber(UInt64 sequenceNumber);
    SubsecondTime* findCpiComponent();
    void countOutstandingMemop(SubsecondTime time);

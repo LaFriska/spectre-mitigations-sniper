@@ -3,13 +3,17 @@
 
 HintBuffer::HintBuffer(int size) 
     : buffer_size(size)
-    , rr_ptr(0)
+    , n(0)
     , start_arr(new IntPtr[size])
     , end_arr(new IntPtr[size])
     , valid_arr(new bool[size])
 {
     for(int i = 0; i < buffer_size; i++)
         valid_arr[i] = false;
+}
+
+int HintBuffer::num_elems(){
+    return n;
 }
 
 void HintBuffer::hint(IntPtr start, IntPtr end){
@@ -32,14 +36,11 @@ void HintBuffer::hint(IntPtr start, IntPtr end){
         start_arr[i] = start;
         end_arr[i] = end;
         valid_arr[i] = true;
+        n++;
         return;
     }
     
-    // if none is found, then evict and increment rr_ptr
-    start_arr[rr_ptr] = start;
-    end_arr[rr_ptr] = end;
-    valid_arr[rr_ptr] = true;
-    rr_ptr = (rr_ptr + 1) % buffer_size;
+    // if none is found, don't hint
 }
 
 bool HintBuffer::check(IntPtr addr){
@@ -59,13 +60,14 @@ void HintBuffer::unhint(IntPtr addr){
         IntPtr start = start_arr[i];
         IntPtr end = end_arr[i];
         if(addr >= start && addr < end){
+            n--;
             valid_arr[i] = false;
         }
     }
 }
 
 void HintBuffer::printHintBuffer() {
-    fprintf(stderr, "=== HintBuffer Table (size=%d, rr_ptr=%d) ===\n", buffer_size, rr_ptr);
+    fprintf(stderr, "=== HintBuffer Table (size=%d, num_elems=%d) ===\n", buffer_size, n);
     fprintf(stderr, "%-6s %-18s %-18s %-12s %s\n", "Idx", "Start", "End", "Size", "Valid");
     fprintf(stderr, "------------------------------------------------------\n");
 

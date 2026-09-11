@@ -32,6 +32,7 @@ Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301, USA.
 
 #include <math.h>
 #include "emd.h"
+#include <stthint.h>
 
 #define DEBUG_LEVEL 0
 /*
@@ -110,17 +111,31 @@ emd(signature_t *Signature1, signature_t *Signature2, float (*Dist)(cass_size_t,
   emd_node2_t *XP;
   flow_t *FlowP;
   emd_node1_t U[MAX_SIG_SIZE1], V[MAX_SIG_SIZE1];
+  
+  //Hinting state
+  shint(&emd_state, sizeof(emd_state));
+  shint(U, MAX_SIG_SIZE1 * sizeof(emd_node1_t));
+  shint(V, MAX_SIG_SIZE1 * sizeof(emd_node1_t));
 
   if (C == NULL) C = type_matrix_alloc(double, MAX_SIG_SIZE1, MAX_SIG_SIZE1);
 
   bzero(state, sizeof *state);
 
   state->C = C;
+  
+  // Hinting state->C
+  shint(state->C, (MAX_SIG_SIZE1 + 1) * sizeof(void *));
+  shint(state->C[0], MAX_SIG_SIZE1 * MAX_SIG_SIZE1 * sizeof(double));
 
   w = emdinit(state, Signature1, Signature2, Dist, dim, param);
 
   if (w == EMD_INFINITY) {
       // init failed, due to nr_reg too high, ignore this seg.
+      sunhint(&emd_state);
+      sunhint(U);
+      sunhint(V);
+      sunhint(state->C[0]);
+      sunhint(state->C);
       return EMD_INFINITY;
   }
 
@@ -189,6 +204,11 @@ emd(signature_t *Signature1, signature_t *Signature2, float (*Dist)(cass_size_t,
   /* RETURN THE NORMALIZED COST == EMD */
 //  print("avg_flow_costs: %g/%d = %g\n", state->tot_flow_costs,
 //	state->tot_flow, state->tot_flow_costs / state->tot_flow);
+  sunhint(&emd_state);
+  sunhint(U);
+  sunhint(V);
+  sunhint(state->C[0]);
+  sunhint(state->C);
   return (float)(totalCost / w);
 }
 
@@ -279,6 +299,22 @@ findBasicVariables(emd_state_t *state, emd_node1_t *U, emd_node1_t *V)
   int UfoundNum, VfoundNum;
   emd_node1_t u0Head, u1Head, *CurU, *PrevU;
   emd_node1_t v0Head, v1Head, *CurV, *PrevV;
+  shint(&state, sizeof(state));
+  shint(&U, sizeof(U));
+  shint(&V, sizeof(V));
+  // shint(&u0Head, sizeof(u0Head));
+  // shint(&u1Head, sizeof(u1Head));
+  // shint(&v0Head, sizeof(v0Head));
+  // shint(&v1Head, sizeof(v1Head));
+  shint(&CurU, sizeof(CurU));
+  shint(&PrevU, sizeof(PrevU));
+  shint(&CurV, sizeof(CurV));
+  shint(&PrevV, sizeof(PrevV));
+  shint(&i, sizeof(i));
+  shint(&j, sizeof(j));
+  shint(&found, sizeof(found));
+  shint(&UfoundNum, sizeof(UfoundNum));
+  shint(&VfoundNum, sizeof(VfoundNum));
 
   /* INITIALIZE THE ROWS LIST (U) AND THE COLUMNS LIST (V) */
   u0Head.Next = CurU = U;
@@ -403,13 +439,35 @@ findBasicVariables(emd_state_t *state, emd_node1_t *U, emd_node1_t *V)
 	 fatal("emd: errr in findBasicVariables");
        }
     }
+  sunhint(&state);
+  sunhint(&U);
+  sunhint(&V);
+  // sunhint(&u0Head);
+  // sunhint(&u1Head);
+  // sunhint(&v0Head);
+  // sunhint(&v1Head);
+  sunhint(&i);
+  sunhint(&j);
+  // sunhint(&found);
+  // sunhint(&UfoundNum);
+  // sunhint(&VfoundNum);
+  sunhint(&CurU);
+  sunhint(&PrevU);
+  sunhint(&CurV);
+  sunhint(&PrevV);
 }
 
 static int
 isOptimal(emd_state_t *state, emd_node1_t *U, emd_node1_t *V)
-{    
+{
   double delta, deltaMin;
   int i, j, minI, minJ;
+
+  shint(&state, sizeof(state));
+  shint(&U, sizeof(U));
+  shint(&V, sizeof(V));
+  shint(&i, sizeof(i));
+  shint(&j, sizeof(j));
 
   minI = minJ = 0;	/* XXX: used but not set */ 
 
@@ -442,6 +500,11 @@ isOptimal(emd_state_t *state, emd_node1_t *U, emd_node1_t *V)
    state->EnterX->j = minJ;
    
    /* IF NO NEGATIVE deltaMin, WE FOUND THE OPTIMAL SOLUTION */
+   sunhint(&state);
+   sunhint(&U);
+   sunhint(&V);
+   sunhint(&i);
+   sunhint(&j);
    return deltaMin >= -EPSILON * state->maxC;
 
 /*
@@ -456,6 +519,14 @@ newSol(emd_state_t *state)
     double xMin;
     int steps;
     emd_node2_t *Loop[2*MAX_SIG_SIZE1], *CurX, *LeaveX;
+    
+    shint(&state, sizeof(state));
+    shint(&i, sizeof(i));
+    shint(&j, sizeof(j));
+    shint(&k, sizeof(k));
+    shint(&CurX, sizeof(CurX));
+    shint(&LeaveX, sizeof(LeaveX));
+    shint(Loop, 2*MAX_SIG_SIZE1 * sizeof(emd_node2_t *));
 
     LeaveX = NULL;	/* XXX: used but not set */
  
@@ -523,6 +594,13 @@ newSol(emd_state_t *state)
 
     /* SET _EnterX TO BE THE NEW EMPTY SLOT */
     state->EnterX = LeaveX;
+    sunhint(&state);
+    sunhint(&i);
+    sunhint(&j);
+    sunhint(&k);
+    sunhint(&CurX);
+    sunhint(&LeaveX);
+    sunhint(Loop);
 }
 
 static int
@@ -627,6 +705,16 @@ russel(emd_state_t *state, double *S, double *D)
   emd_node1_t *PrevUMinI, *PrevVMinJ, *Remember;
 
   PrevUMinI = PrevVMinJ = NULL;
+  
+  shint(&state, sizeof(state));
+  shint(&S, sizeof(S));
+  shint(&D, sizeof(D));
+  shint(&i, sizeof(i));
+  shint(&j, sizeof(j));
+  shint(&CurU, sizeof(CurU));
+  shint(&PrevU, sizeof(PrevU));
+  shint(&CurV, sizeof(CurV));
+  shint(&PrevV, sizeof(PrevV));
 
   /* INITIALIZE THE ROWS LIST (Ur), AND THE COLUMNS LIST (Vr) */
   uHead.Next = CurU = Ur;
@@ -773,6 +861,16 @@ russel(emd_state_t *state, double *S, double *D)
 	    }
 	}
     } while (uHead.Next != NULL || vHead.Next != NULL);
+    
+  sunhint(&state);
+  sunhint(&S);
+  sunhint(&D);
+  sunhint(&i);
+  sunhint(&j);
+  sunhint(&CurU);
+  sunhint(&PrevU);
+  sunhint(&CurV);
+  sunhint(&PrevV);
 }
 
 static void

@@ -15,9 +15,10 @@ class HintBuffer {
         bool check(IntPtr addr);
         void unhint(IntPtr addr);
         void printHintBuffer();
+        int num_elems();
     private: 
         int buffer_size;
-        int rr_ptr;
+        int n;
         
         // Hint buffer structure: each entry has start_address, 32-bit size, and valid bits.
         // This makes lookup (in the simulator) O(size), but she'll be right since size is usually small. 

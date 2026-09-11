@@ -2,6 +2,7 @@
 
 #include "rob_timer.h"
 
+#include "1bit_bimodal_hint_predictor.h"
 #include "dynamic_micro_op.h"
 #include "inst_mode.h"
 #include "log.h"
@@ -53,7 +54,7 @@ RobTimer::RobTimer(
       
       //TODO make size configurable
       , hintBuffer(stthint ? new HintBuffer(16) : nullptr)
-      , hintPredictor(stthint ? new HintPredictor(16) : nullptr)
+      , hintPredictor(stthint ? new BimodalHintPredictor1Bit(10, 1) : nullptr)
 
       , doPrintRob(Sim()->getCfg()->getBoolDefault("spectre_mitigation/printRob", false))
 
@@ -90,6 +91,8 @@ RobTimer::RobTimer(
                Sim()->getCfg()->getBoolArray("perf_model/core/rob_timer/mlp_histogram", core->getId())
                : 0)
       , vp(0)
+      , numCorrectHintPrediction(0)
+      , numHintMisprediction(0)
       , s_num_transmitters_stalled(0)
 {
 
@@ -168,6 +171,8 @@ RobTimer::RobTimer(
    registerStatsMetric("rob_timer", core->getId(), "stores-latency", &m_stores_latency);
    
    registerStatsMetric("rob_timer", core->getId(), "totalInstructionBlame", &s_num_transmitters_stalled);
+   registerStatsMetric("rob_timer", core->getId(), "numCorrectHintPrediction", &numCorrectHintPrediction);
+   registerStatsMetric("rob_timer", core->getId(), "numHintMisprediction", &numHintMisprediction);
 
    m_totalProducerInsDistance = 0;
    m_totalConsumers = 0;
@@ -212,7 +217,6 @@ RobTimer::~RobTimer()
       it->free();
    
    delete hintBuffer;
-   delete hintPredictor;
 }
 
 void RobTimer::RobEntry::init(DynamicMicroOp *_uop, UInt64 sequenceNumber)
@@ -368,6 +372,13 @@ boost::tuple<uint64_t,SubsecondTime> RobTimer::simulate(const std::vector<Dynami
    {
       if ((*it)->isSquashed())
       {
+         delete *it;
+         continue;
+      }
+      
+      if (!stthint && isSTTHintInstruction(*it) != nullptr)
+      {
+         // ignore unless STT hinting is enabled.
          delete *it;
          continue;
       }
@@ -803,6 +814,16 @@ void RobTimer:: issueInstruction(uint64_t idx, SubsecondTime &next_event)
          // if(entry->delayDataForward){
          //    std::cout << (isHintBufferHit ? "hit\n" : "miss\n");
          // }
+         
+         //predictor accuracy
+         if(hintBuffer->num_elems() > 0){
+            if((entry->isAccess && !isHintBufferHit) || (entry->delayDataForward && isHintBufferHit)){
+               numCorrectHintPrediction++;
+            }else{
+               numHintMisprediction++;
+            }
+         }
+
          //update predictor
          hintPredictor->update(PC(entry), isHintBufferHit);
          // if delay data forward, then turn it off if buffer hint. 

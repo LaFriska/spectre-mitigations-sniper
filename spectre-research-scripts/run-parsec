@@ -77,7 +77,8 @@ fi
 
 if [ $length = "partial" ]; then
     # Cache warm up for 3 billion instructions, then detailed simulation for 1 billion instructions.
-    f_roi="-s stop-by-icount:1000000000:3000000000 --roi-script"
+    # f_roi="-s stop-by-icount:1000000000:3000000000 --roi-script"
+    f_roi="-s stop-by-icount:500000000:1000000000 --roi-script"
 fi
 
 # source run configuration to know how to run binaryh
