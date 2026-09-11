@@ -1,0 +1,66 @@
+processed 0/58 entries
+saved instruction blame stack to saved_results/10-september/parsec-results/STT/blackscholes/accessor_blame.png
+percentage blamed (%)transmitters stalled   address           location
+51.13%                   5858604   0x7d33bf0d0c65    ??:0
+21.97%                   2517264   0x401396          /home/harold/Dev/snipersim/parsec/pkgs/apps/blackscholes/obj/amd64-linux.gcc-serial-hooks/blackscholes.c:104
+7.31%                     837558   0x4013c5          /home/harold/Dev/snipersim/parsec/pkgs/apps/blackscholes/obj/amd64-linux.gcc-serial-hooks/blackscholes.c:112
+6.72%                     769787   0x4021a9          /home/harold/Dev/snipersim/parsec/pkgs/apps/blackscholes/obj/amd64-linux.gcc-serial-hooks/blackscholes.c:323
+6.70%                     767833   0x4013c0          /home/harold/Dev/snipersim/parsec/pkgs/apps/blackscholes/obj/amd64-linux.gcc-serial-hooks/blackscholes.c:112
+3.77%                     432091   0x4021c8          /home/harold/Dev/snipersim/parsec/pkgs/apps/blackscholes/obj/amd64-linux.gcc-serial-hooks/blackscholes.c:439
+1.71%                     195640   0x40218a          /home/harold/Dev/snipersim/parsec/pkgs/apps/blackscholes/obj/amd64-linux.gcc-serial-hooks/blackscholes.c:216
+0.34%                      38400   0x7d33bf0d0cf1    ??:0
+0.22%                      24808   0x401808          /home/harold/Dev/snipersim/parsec/pkgs/apps/blackscholes/obj/amd64-linux.gcc-serial-hooks/blackscholes.c:297
+0.07%                       7903   0x7d33bf0d0ce7    ??:0
+0.06%                       6969   0x7d33bf0c5be4    ??:0
+0.00%                        456   0x401391          /home/harold/Dev/snipersim/parsec/pkgs/apps/blackscholes/obj/amd64-linux.gcc-serial-hooks/blackscholes.c:104
+0.00%                        100   0x4018dc          /home/harold/Dev/snipersim/parsec/pkgs/apps/blackscholes/obj/amd64-linux.gcc-serial-hooks/blackscholes.c:285
+0.00%                         80   0x4015ad          /home/harold/Dev/snipersim/parsec/pkgs/apps/blackscholes/obj/amd64-linux.gcc-serial-hooks/blackscholes.c:144
+0.00%                         11   0x7d33d270b590    ??:0
+0.00%                         11   0x7d33d270b59a    ??:0
+0.00%                         11   0x7d33d270c120    ??:0
+0.00%                         11   0x7d33d270c141    ??:0
+0.00%                         11   0x7d33d270b5b3    ??:0
+0.00%                         11   0x7d33d270b651    ??:0
+0.00%                         10   0x7d33d270b5ca    ??:0
+0.00%                         10   0x7d33d270b5c2    ??:0
+0.00%                         10   0x7d33d270b897    ??:0
+0.00%                         10   0x7d33d270b5e0    ??:0
+0.00%                         10   0x7d33d270c230    ??:0
+0.00%                          7   0x7d33d270b7d6    ??:0
+0.00%                          7   0x7d33d270b61d    ??:0
+0.00%                          7   0x7d33d2713b7d    ??:0
+0.00%                          6   0x7d33d270b4bb    ??:0
+0.00%                          4   0x7d33d270b818    ??:0
+0.00%                          4   0x7d33d2713bd8    ??:0
+0.00%                          4   0x7d33d270b809    ??:0
+0.00%                          4   0x7d33d2713b25    ??:0
+0.00%                          4   0x7d33d270b3f6    ??:0
+0.00%                          4   0x7d33d270b7b0    ??:0
+0.00%                          4   0x7d33d2713c73    ??:0
+0.00%                          4   0x7d33d270c266    ??:0
+0.00%                          3   0x7d33d270c177    ??:0
+0.00%                          3   0x7d33d270c170    ??:0
+0.00%                          3   0x7d33d270b831    ??:0
+0.00%                          3   0x7d33d270c27e    ??:0
+0.00%                          3   0x7d33d270c166    ??:0
+0.00%                          3   0x7d33d270b4b8    ??:0
+0.00%                          3   0x7d33d270b41c    ??:0
+0.00%                          2   0x7d33d270c257    ??:0
+0.00%                          2   0x7d33d2713bb6    ??:0
+0.00%                          2   0x7d33d2713c84    ??:0
+0.00%                          2   0x7d33d2713c4f    ??:0
+0.00%                          2   0x7d33d2713c13    ??:0
+0.00%                          2   0x7d33d270b458    ??:0
+0.00%                          1   0x4018ef          /home/harold/Dev/snipersim/parsec/pkgs/apps/blackscholes/obj/amd64-linux.gcc-serial-hooks/blackscholes.c:312
+0.00%                          1   0x7d33d270c103    ??:0
+0.00%                          1   0x7d33d2713b34    ??:0
+0.00%                          1   0x7d33d270c17c    ??:0
+0.00%                          1   0x7d33d2713b8f    ??:0
+0.00%                          1   0x7d33d272944f    ??:0
+0.00%                          1   0x7d33d270b407    ??:0
+0.00%                          1   0x7d33bf0923bd    ??:0
+0.00%                          0   unknown           unknown
+----
+total number of transmitters stalled due to spectre mitigation: 11457709
+total number of cycles in experiment: 891921733
+total percentage blamed due to spectre mitigation 100.00%
