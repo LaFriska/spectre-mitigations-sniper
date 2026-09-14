@@ -1,0 +1,324 @@
+processed 0/267 entries
+processed 100/267 entries
+processed 200/267 entries
+saved instruction blame stack to gapbs_results//STT/bfs/transmitter_blame.png
+percentage blamed (%)transmitters stalled   address           location
+27.71%                     31131   0x407343          /home/harold/project/gapbs/src/bfs.cc:54
+24.73%                     27788   0x407466          /home/harold/project/gapbs/src/bfs.cc:79
+14.58%                     16380   0x407c3b          /home/harold/project/gapbs/src/bfs.cc:187
+9.12%                      10247   0x40790c          /home/harold/project/gapbs/src/bfs.cc:124 (discriminator 1)
+                                                     /home/harold/project/gapbs/src/bfs.cc:135
+7.29%                       8193   0x407657          /home/harold/project/gapbs/src/bitmap.h:62 (discriminator 2)
+                                                     /home/harold/project/gapbs/src/bfs.cc:111
+7.29%                       8188   0x40765f          /home/harold/project/gapbs/src/bfs.cc:111
+1.71%                       1917   0x407349          /home/harold/project/gapbs/src/graph.h:116
+                                                     /home/harold/project/gapbs/src/graph.h:111
+                                                     /home/harold/project/gapbs/src/graph.h:220
+                                                     /home/harold/project/gapbs/src/bfs.cc:55
+1.65%                       1850   0x4073a9          /home/harold/project/gapbs/src/bfs.cc:53
+1.64%                       1845   0x40734d          /home/harold/project/gapbs/src/graph.h:115
+                                                     /home/harold/project/gapbs/src/graph.h:111
+                                                     /home/harold/project/gapbs/src/graph.h:220
+                                                     /home/harold/project/gapbs/src/bfs.cc:55
+0.78%                        881   0x4074af          /home/harold/project/gapbs/src/bfs.cc:76
+0.77%                        866   0x40743e          /home/harold/project/gapbs/src/graph.h:116
+                                                     /home/harold/project/gapbs/src/graph.h:111
+                                                     /home/harold/project/gapbs/src/graph.h:215
+                                                     /home/harold/project/gapbs/src/bfs.cc:78
+0.75%                        844   0x407442          /home/harold/project/gapbs/src/graph.h:115
+                                                     /home/harold/project/gapbs/src/graph.h:111
+                                                     /home/harold/project/gapbs/src/graph.h:215
+                                                     /home/harold/project/gapbs/src/bfs.cc:78
+0.53%                        592   0x40746b          /home/harold/project/gapbs/src/bfs.cc:80
+0.38%                        431   0x40733b          /home/harold/project/gapbs/src/bfs.cc:53
+0.15%                        173   0x407459          /home/harold/project/gapbs/src/bfs.cc:78
+0.12%                        139   0x407373          /home/harold/project/gapbs/src/bitmap.h:62 (discriminator 2)
+                                                     /home/harold/project/gapbs/src/bfs.cc:56
+0.11%                        129   0x40744a          /home/harold/project/gapbs/src/bfs.cc:78
+0.04%                         45   0x407354          /home/harold/project/gapbs/src/bfs.cc:55
+0.02%                         24   0x407369          /home/harold/project/gapbs/src/bfs.cc:55
+0.02%                         20   0x407457          /home/harold/project/gapbs/src/bfs.cc:78
+0.02%                         19   0x7fffc1337afa    ??:0
+0.02%                         18   0x7fffc1337b34    ??:0
+0.01%                         15   0x41ecc2          ??:?
+0.01%                         10   0x40737b          /home/harold/project/gapbs/src/bfs.cc:56
+0.01%                          9   0x7fffc1337b78    ??:0
+0.01%                          9   0x7fffc1337b4b    ??:0
+0.01%                          9   0x56ba85          printf_fp.o:?
+0.01%                          8   0x5040b1          malloc.o:?
+0.01%                          8   0x503730          malloc.o:?
+0.01%                          8   0x503711          malloc.o:?
+0.01%                          8   0x505262          malloc.o:?
+0.01%                          8   0x5071fa          ??:?
+0.01%                          7   0x5040a7          malloc.o:?
+0.01%                          7   0x56bd09          printf_fp.o:?
+0.01%                          7   0x40739a          /home/harold/project/gapbs/src/bitmap.h:50 (discriminator 2)
+                                                     /home/harold/project/gapbs/src/bfs.cc:59
+0.01%                          7   0x50370d          malloc.o:?
+0.01%                          7   0x4f6d44          ??:?
+0.01%                          7   0x503707          malloc.o:?
+0.01%                          7   0x4f48c8          ??:?
+0.01%                          7   0x56afa9          ??:?
+0.01%                          7   0x56ba61          printf_fp.o:?
+0.01%                          7   0x4f6d85          ??:?
+0.01%                          7   0x4fc2ba          ??:?
+0.01%                          6   0x50406f          malloc.o:?
+0.01%                          6   0x507207          ??:?
+0.01%                          6   0x50436d          malloc.o:?
+0.01%                          6   0x4f6e23          ??:?
+0.01%                          6   0x4f6dfb          ??:?
+0.01%                          6   0x505284          malloc.o:?
+0.01%                          6   0x486d4f          ??:?
+0.01%                          6   0x4f6e26          ??:?
+0.01%                          6   0x5039b6          malloc.o:?
+0.01%                          6   0x5040d9          malloc.o:?
+0.00%                          5   0x504364          malloc.o:?
+0.00%                          5   0x5052e6          malloc.o:?
+0.00%                          5   0x4f6dac          ??:?
+0.00%                          5   0x48797b          ??:?
+0.00%                          5   0x50373c          malloc.o:?
+0.00%                          5   0x5052b5          malloc.o:?
+0.00%                          5   0x48785e          ??:?
+0.00%                          5   0x504099          malloc.o:?
+0.00%                          5   0x5052f4          malloc.o:?
+0.00%                          5   0x5078ab          ??:?
+0.00%                          5   0x50407b          malloc.o:?
+0.00%                          5   0x4f6db2          ??:?
+0.00%                          5   0x5055e5          malloc.o:?
+0.00%                          5   0x504287          malloc.o:?
+0.00%                          4   0x5056c7          malloc.o:?
+0.00%                          4   0x7fffc1337b56    ??:0
+0.00%                          4   0x5042c0          malloc.o:?
+0.00%                          4   0x505294          malloc.o:?
+0.00%                          4   0x5050b4          malloc.o:?
+0.00%                          4   0x505caf          malloc.o:?
+0.00%                          4   0x505c8a          malloc.o:?
+0.00%                          4   0x505c86          malloc.o:?
+0.00%                          4   0x503747          malloc.o:?
+0.00%                          4   0x5052dc          malloc.o:?
+0.00%                          4   0x504276          malloc.o:?
+0.00%                          4   0x7fffc1337aed    ??:0
+0.00%                          4   0x504380          malloc.o:?
+0.00%                          4   0x504258          malloc.o:?
+0.00%                          4   0x5036ef          malloc.o:?
+0.00%                          4   0x56afff          ??:?
+0.00%                          3   0x53a9ee          ??:?
+0.00%                          3   0x407433          /home/harold/project/gapbs/src/graph.h:215
+                                                     /home/harold/project/gapbs/src/bfs.cc:78
+0.00%                          3   0x56bdb6          printf_fp.o:?
+0.00%                          3   0x488013          ??:?
+0.00%                          3   0x50575a          malloc.o:?
+0.00%                          3   0x407496          /home/harold/project/gapbs/src/bfs.cc:78
+0.00%                          3   0x5071ed          ??:?
+0.00%                          3   0x505d1f          malloc.o:?
+0.00%                          3   0x507352          ??:?
+0.00%                          3   0x503c34          malloc.o:?
+0.00%                          3   0x479935          ??:?
+0.00%                          3   0x48796d          ??:?
+0.00%                          3   0x487f73          ??:?
+0.00%                          3   0x479961          ??:?
+0.00%                          3   0x503732          malloc.o:?
+0.00%                          3   0x5040e5          malloc.o:?
+0.00%                          3   0x5039c1          malloc.o:?
+0.00%                          3   0x4fc2b1          ??:?
+0.00%                          3   0x487f52          ??:?
+0.00%                          3   0x50405c          malloc.o:?
+0.00%                          3   0x5040df          malloc.o:?
+0.00%                          3   0x505247          malloc.o:?
+0.00%                          3   0x5055d7          malloc.o:?
+0.00%                          2   0x550e34          ??:?
+0.00%                          2   0x5057f7          malloc.o:?
+0.00%                          2   0x487f9e          ??:?
+0.00%                          2   0x56ae74          ??:?
+0.00%                          2   0x503742          malloc.o:?
+0.00%                          2   0x5036f9          malloc.o:?
+0.00%                          2   0x503736          malloc.o:?
+0.00%                          2   0x5036fe          malloc.o:?
+0.00%                          2   0x56d453          ??:?
+0.00%                          2   0x407d20          /home/harold/project/gapbs/src/bfs.cc:178
+0.00%                          2   0x475290          locale-inst.o:?
+0.00%                          2   0x550a2b          ??:?
+0.00%                          2   0x550cc0          ??:?
+0.00%                          2   0x505824          malloc.o:?
+0.00%                          2   0x56b9e5          printf_fp.o:?
+0.00%                          2   0x48785b          ??:?
+0.00%                          2   0x45a80f          ??:?
+0.00%                          2   0x56bd9e          printf_fp.o:?
+0.00%                          2   0x407d14          /home/harold/project/gapbs/src/bfs.cc:181
+0.00%                          2   0x5036e1          malloc.o:?
+0.00%                          2   0x407d1b          /home/harold/project/gapbs/src/bfs.cc:177
+0.00%                          2   0x550a68          ??:?
+0.00%                          2   0x50578b          malloc.o:?
+0.00%                          2   0x487996          ??:?
+0.00%                          2   0x505c55          malloc.o:?
+0.00%                          2   0x5115e2          ??:?
+0.00%                          2   0x505a3d          malloc.o:?
+0.00%                          2   0x4fc2eb          ??:?
+0.00%                          2   0x4f6eb0          ??:?
+0.00%                          2   0x5509df          ??:?
+0.00%                          2   0x406bb8          /usr/include/c++/13/bits/basic_string.h:223
+                                                     /usr/include/c++/13/bits/basic_string.h:264
+                                                     /usr/include/c++/13/bits/basic_string.h:282
+                                                     /usr/include/c++/13/bits/basic_string.h:804
+                                                     /home/harold/project/gapbs/src/util.h:31
+0.00%                          2   0x50408c          malloc.o:?
+0.00%                          2   0x56d51a          ??:?
+0.00%                          2   0x5041be          malloc.o:?
+0.00%                          2   0x53a9f8          ??:?
+0.00%                          2   0x56b380          printf_fp.o:?
+0.00%                          2   0x5509ac          ??:?
+0.00%                          2   0x54066d          ??:?
+0.00%                          2   0x5057d5          malloc.o:?
+0.00%                          2   0x504244          malloc.o:?
+0.00%                          2   0x5039d8          malloc.o:?
+0.00%                          2   0x50413f          malloc.o:?
+0.00%                          2   0x550e76          ??:?
+0.00%                          2   0x56bf7c          printf_fp.o:?
+0.00%                          2   0x552dcb          ??:?
+0.00%                          2   0x406bdb          /home/harold/project/gapbs/src/util.h:32
+0.00%                          2   0x5509d1          ??:?
+0.00%                          1   0x54e632          ??:?
+0.00%                          1   0x54e609          ??:?
+0.00%                          1   0x56ae52          ??:?
+0.00%                          1   0x56b375          printf_fp.o:?
+0.00%                          1   0x56c100          printf_fp.o:?
+0.00%                          1   0x51133d          ??:?
+0.00%                          1   0x511338          ??:?
+0.00%                          1   0x511333          ??:?
+0.00%                          1   0x56bdd8          printf_fp.o:?
+0.00%                          1   0x505a67          malloc.o:?
+0.00%                          1   0x407aa1          /home/harold/project/gapbs/src/graph.h:206
+                                                     /home/harold/project/gapbs/src/bfs.cc:152
+0.00%                          1   0x5059e5          malloc.o:?
+0.00%                          1   0x55110f          ??:?
+0.00%                          1   0x407a9c          /home/harold/project/gapbs/src/graph.h:206
+                                                     /home/harold/project/gapbs/src/bfs.cc:152
+0.00%                          1   0x488005          ??:?
+0.00%                          1   0x407c9b          /home/harold/project/gapbs/src/sliding_queue.h:44
+                                                     /home/harold/project/gapbs/src/bfs.cc:193
+0.00%                          1   0x5063a5          malloc.o:?
+0.00%                          1   0x56b815          printf_fp.o:?
+0.00%                          1   0x515047          ??:?
+0.00%                          1   0x5063f7          malloc.o:?
+0.00%                          1   0x479834          ??:?
+0.00%                          1   0x56bdbc          printf_fp.o:?
+0.00%                          1   0x486b99          ??:?
+0.00%                          1   0x40a169          /home/harold/project/gapbs/src/graph.h:226
+0.00%                          1   0x5061e7          malloc.o:?
+0.00%                          1   0x4fb8d7          ??:?
+0.00%                          1   0x4f6685          ??:?
+0.00%                          1   0x486d19          ??:?
+0.00%                          1   0x40a126          /usr/include/c++/13/ostream:169
+                                                     /home/harold/project/gapbs/src/graph.h:224
+0.00%                          1   0x407c01          /home/harold/project/gapbs/src/sliding_queue.h:60
+                                                     /home/harold/project/gapbs/src/bfs.cc:153
+0.00%                          1   0x56aa19          ??:?
+0.00%                          1   0x486fd4          ??:?
+0.00%                          1   0x56b80e          printf_fp.o:?
+0.00%                          1   0x56bfa0          printf_fp.o:?
+0.00%                          1   0x40a186          /home/harold/project/gapbs/src/graph.h:229
+0.00%                          1   0x5104f5          ??:?
+0.00%                          1   0x405711          /home/harold/project/gapbs/src/benchmark.h:114 (discriminator 2)
+                                                     /home/harold/project/gapbs/src/bfs.cc:279
+0.00%                          1   0x552d52          ??:?
+0.00%                          1   0x54e620          ??:?
+0.00%                          1   0x486f7b          ??:?
+0.00%                          1   0x407c85          /home/harold/project/gapbs/src/bitmap.h:34
+                                                     /home/harold/project/gapbs/src/bfs.cc:193
+0.00%                          1   0x51130b          ??:?
+0.00%                          1   0x50410a          malloc.o:?
+0.00%                          1   0x486d12          ??:?
+0.00%                          1   0x40a18f          /home/harold/project/gapbs/src/graph.h:229
+0.00%                          1   0x4752a1          locale-inst.o:?
+0.00%                          1   0x486d42          ??:?
+0.00%                          1   0x407c6f          /home/harold/project/gapbs/src/bitmap.h:34
+                                                     /home/harold/project/gapbs/src/bfs.cc:193
+0.00%                          1   0x511348          ??:?
+0.00%                          1   0x4f669d          ??:?
+0.00%                          1   0x407ac0          /home/harold/project/gapbs/src/bfs.cc:154
+0.00%                          1   0x56bffa          printf_fp.o:?
+0.00%                          1   0x407bcf          /home/harold/project/gapbs/src/bfs.cc:170
+0.00%                          1   0x506372          malloc.o:?
+0.00%                          1   0x407ac7          /home/harold/project/gapbs/src/bfs.cc:154
+0.00%                          1   0x42f8b9          ??:?
+0.00%                          1   0x486bdf          ??:?
+0.00%                          1   0x40a149          /usr/include/c++/13/ostream:169
+                                                     /home/harold/project/gapbs/src/graph.h:225
+0.00%                          1   0x552d3e          ??:?
+0.00%                          1   0x504382          malloc.o:?
+0.00%                          1   0x4068b7          /usr/include/c++/13/bits/basic_string.h:650
+0.00%                          1   0x407adf          /home/harold/project/gapbs/src/bitmap.h:56
+                                                     /home/harold/project/gapbs/src/bfs.cc:98
+                                                     /home/harold/project/gapbs/src/bfs.cc:156
+0.00%                          1   0x56bf0d          printf_fp.o:?
+0.00%                          1   0x407b24          /home/harold/project/gapbs/src/bitmap.h:57 (discriminator 1)
+                                                     /home/harold/project/gapbs/src/bfs.cc:98 (discriminator 1)
+                                                     /home/harold/project/gapbs/src/bfs.cc:156
+0.00%                          1   0x42f9d0          ??:?
+0.00%                          1   0x56bf6c          printf_fp.o:?
+0.00%                          1   0x407301          /usr/include/c++/13/bits/stl_algobase.h:930 (discriminator 1)
+                                                     /usr/include/c++/13/bits/stl_algobase.h:977 (discriminator 1)
+                                                     /usr/include/c++/13/bits/stl_algobase.h:1007 (discriminator 1)
+                                                     /home/harold/project/gapbs/src/bitmap.h:46 (discriminator 1)
+                                                     /home/harold/project/gapbs/src/bfs.cc:51
+0.00%                          1   0x55118b          ??:?
+0.00%                          1   0x4073b3          /home/harold/project/gapbs/src/bfs.cc:66
+0.00%                          1   0x56bde7          printf_fp.o:?
+0.00%                          1   0x407c31          /home/harold/project/gapbs/src/bfs.cc:186
+0.00%                          1   0x407c38          /home/harold/project/gapbs/src/bfs.cc:187
+0.00%                          1   0x407b32          /home/harold/project/gapbs/src/bfs.cc:157
+0.00%                          1   0x50789f          ??:?
+0.00%                          1   0x56bdde          printf_fp.o:?
+0.00%                          1   0x504106          malloc.o:?
+0.00%                          1   0x550b45          ??:?
+0.00%                          1   0x56b057          printf_fp.o:?
+0.00%                          1   0x56b811          printf_fp.o:?
+0.00%                          1   0x407ada          /home/harold/project/gapbs/src/sliding_queue.h:77
+                                                     /home/harold/project/gapbs/src/bfs.cc:96
+                                                     /home/harold/project/gapbs/src/bfs.cc:156
+0.00%                          1   0x4056ed          /home/harold/project/gapbs/src/pvector.h:85
+                                                     /home/harold/project/gapbs/src/pvector.h:94
+                                                     /home/harold/project/gapbs/src/benchmark.h:114
+                                                     /home/harold/project/gapbs/src/bfs.cc:279
+0.00%                          1   0x4056f7          /home/harold/project/gapbs/src/pvector.h:86
+                                                     /home/harold/project/gapbs/src/pvector.h:94
+                                                     /home/harold/project/gapbs/src/benchmark.h:114
+                                                     /home/harold/project/gapbs/src/bfs.cc:279
+0.00%                          1   0x50413e          malloc.o:?
+0.00%                          1   0x49a623          ??:?
+0.00%                          1   0x551a28          ??:?
+0.00%                          1   0x54e61b          ??:?
+0.00%                          1   0x407bf6          /home/harold/project/gapbs/src/bfs.cc:172
+0.00%                          1   0x55105f          ??:?
+0.00%                          1   0x551065          ??:?
+0.00%                          1   0x551075          ??:?
+0.00%                          1   0x550e22          ??:?
+0.00%                          1   0x550e68          ??:?
+0.00%                          1   0x511380          ??:?
+0.00%                          1   0x5567d0          ??:?
+0.00%                          1   0x407c09          /home/harold/project/gapbs/src/sliding_queue.h:60
+                                                     /home/harold/project/gapbs/src/bfs.cc:153
+0.00%                          1   0x56aa6c          ??:?
+0.00%                          1   0x550ff0          ??:?
+0.00%                          1   0x55173b          ??:?
+0.00%                          1   0x56b05e          printf_fp.o:?
+0.00%                          1   0x56b8d2          printf_fp.o:?
+0.00%                          1   0x5509c3          ??:?
+0.00%                          1   0x56b8df          printf_fp.o:?
+0.00%                          1   0x56b90a          printf_fp.o:?
+0.00%                          1   0x56b985          printf_fp.o:?
+0.00%                          1   0x56c2ca          printf_fp.o:?
+0.00%                          1   0x56b079          printf_fp.o:?
+0.00%                          1   0x56ba36          printf_fp.o:?
+0.00%                          1   0x407bc1          /home/harold/project/gapbs/src/bfs.cc:169
+0.00%                          1   0x4f48de          ??:?
+0.00%                          1   0x56be63          printf_fp.o:?
+0.00%                          1   0x56bf07          printf_fp.o:?
+0.00%                          1   0x56bf3d          printf_fp.o:?
+0.00%                          1   0x56bf74          printf_fp.o:?
+0.00%                          1   0x56bfde          printf_fp.o:?
+0.00%                          0   unknown           unknown
+----
+total number of transmitters stalled due to spectre mitigation: 112360
+total number of cycles in experiment: 1692933
+total percentage blamed due to spectre mitigation 100.00%
