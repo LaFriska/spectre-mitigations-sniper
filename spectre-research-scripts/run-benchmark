@@ -20,6 +20,11 @@ result_name=$3
 num_threads=$4
 spectre_mitigation=$5
 result_dir_name="$SNIPER_ROOT/gapbs_results"
+hintedprefix=""
+
+# if [ "$spectre_mitigation" = "STTHint" ]; then 
+#     hintedprefix="-hinted"
+# fi
 
 result_dir=$result_dir_name/$result_name/$kernel/
 
@@ -28,7 +33,7 @@ mkdir -p $result_dir
 shift 5
 echo "number of threads: $num_threads"
 export OMP_NUM_THREADS=$num_threads
-command="$SNIPER_ROOT/run-sniper -n $num_threads --frontend=pin -c gainestown -c rob --roi -c $spectre_mitigation -d $result_dir $@ -- ./gapbs/$kernel -u $size -n 1"
+command="$SNIPER_ROOT/run-sniper -n $num_threads --frontend=pin -c gainestown -c rob --roi -c $spectre_mitigation -d $result_dir $@ -- ./gapbs/$kernel$hintedprefix -u $size -n 1"
 echo $command
 if [ -z "$SAVE_STDOUT_LOG" ] || [ "$SAVE_STDOUT_LOG" = "false" ]; then
     $command

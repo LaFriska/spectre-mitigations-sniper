@@ -27,7 +27,6 @@ class Bitmap {
     uint64_t num_words = (size + kBitsPerWord - 1) / kBitsPerWord;
     start_ = new uint64_t[num_words];
     end_ = start_ + num_words;
-    shint_bm();
   }
 
   ~Bitmap() {

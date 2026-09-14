@@ -49,6 +49,8 @@ using namespace std;
 // independent of the edge's direction.
 pvector<NodeID> ShiloachVishkin(const Graph &g) {
   pvector<NodeID> comp(g.num_nodes());
+  shint_object(comp);
+  comp.shint_pvector();
   #pragma omp parallel for
   for (NodeID n=0; n < g.num_nodes(); n++)
     comp[n] = n;
@@ -79,6 +81,8 @@ pvector<NodeID> ShiloachVishkin(const Graph &g) {
       }
     }
   }
+  comp.sunhint_pvector();
+  sunhint_object(comp);
   cout << "Shiloach-Vishkin took " << num_iter << " iterations" << endl;
   return comp;
 }

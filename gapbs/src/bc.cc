@@ -58,11 +58,17 @@ void PBFS(const Graph &g, NodeID source, pvector<CountT> &path_counts,
   depth_index.push_back(queue.begin());
   queue.slide_window();
   const NodeID* g_out_start = g.out_neigh(0).begin();
+  
+  path_counts.shint_pvector();
+  depths.shint_pvector();
+  shint(&path_counts, sizeof(path_counts));
+  shint(&depths, sizeof(depths));
+  succ.shint_bm();
   #pragma omp parallel
   {
     NodeID depth = 0;
     QueueBuffer<NodeID> lqueue(queue);
-    lqueue.shint_sq();
+
     while (!queue.empty()) {
       depth++;
       #pragma omp for schedule(dynamic, 64) nowait
@@ -89,7 +95,12 @@ void PBFS(const Graph &g, NodeID source, pvector<CountT> &path_counts,
       }
     }
   }
-  depth_index.push_back(queue.begin());
+  depth_index.push_back(queue.begin());                                
+  depths.sunhint_pvector();   
+  path_counts.sunhint_pvector();
+  sunhint(&path_counts);
+  sunhint(&depths);
+  sunhint(&succ);
 }
 
 
@@ -100,14 +111,16 @@ pvector<ScoreT> Brandes(const Graph &g, SourcePicker<Graph> &sp,
   pvector<ScoreT> scores(g.num_nodes(), 0);
   pvector<CountT> path_counts(g.num_nodes());
   Bitmap succ(g.num_edges_directed());
-  succ.shint_bm();
+
   vector<SlidingQueue<NodeID>::iterator> depth_index;
   SlidingQueue<NodeID> queue(g.num_nodes());
-  queue.shint_sq();
+  NodeID u; // Declaration moved to top of function to allow hinting.
+  shint(&u, sizeof(u));
   t.Stop();
   if (logging_enabled)
     PrintStep("a", t.Seconds());
   const NodeID* g_out_start = g.out_neigh(0).begin();
+  shint(&succ, sizeof(succ));
   for (NodeID iter=0; iter < num_iters; iter++) {
     NodeID source = sp.PickNext();
     if (logging_enabled)
@@ -126,7 +139,7 @@ pvector<ScoreT> Brandes(const Graph &g, SourcePicker<Graph> &sp,
     for (int d=depth_index.size()-2; d >= 0; d--) {
       #pragma omp parallel for schedule(dynamic, 64)
       for (auto it = depth_index[d]; it < depth_index[d+1]; it++) {
-        NodeID u = *it;
+        u = *it;
         ScoreT delta_u = 0;
         for (NodeID &v : g.out_neigh(u)) {
           if (succ.get_bit(&v - g_out_start)) {
@@ -137,10 +150,12 @@ pvector<ScoreT> Brandes(const Graph &g, SourcePicker<Graph> &sp,
         scores[u] += delta_u;
       }
     }
+    succ.sunhint_bm();
     t.Stop();
     if (logging_enabled)
       PrintStep("p", t.Seconds());
   }
+  sunhint(&u);
   // normalize scores
   ScoreT biggest_score = 0;
   #pragma omp parallel for reduction(max : biggest_score)
@@ -149,8 +164,8 @@ pvector<ScoreT> Brandes(const Graph &g, SourcePicker<Graph> &sp,
   #pragma omp parallel for
   for (NodeID n=0; n < g.num_nodes(); n++)
     scores[n] = scores[n] / biggest_score;
-  succ.sunhint_bm();
-  queue.sunhint_sq();
+
+    
   return scores;
 }
 

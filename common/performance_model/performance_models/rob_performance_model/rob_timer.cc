@@ -93,6 +93,8 @@ RobTimer::RobTimer(
       , vp(0)
       , numCorrectHintPrediction(0)
       , numHintMisprediction(0)
+      , numSHints(0)
+      , numSUNHints(0)
       , s_num_transmitters_stalled(0)
 {
 
@@ -173,6 +175,8 @@ RobTimer::RobTimer(
    registerStatsMetric("rob_timer", core->getId(), "totalInstructionBlame", &s_num_transmitters_stalled);
    registerStatsMetric("rob_timer", core->getId(), "numCorrectHintPrediction", &numCorrectHintPrediction);
    registerStatsMetric("rob_timer", core->getId(), "numHintMisprediction", &numHintMisprediction);
+   registerStatsMetric("rob_timer", core->getId(), "numSHints", &numSHints);
+   registerStatsMetric("rob_timer", core->getId(), "numSunhints", &numSUNHints);
 
    m_totalProducerInsDistance = 0;
    m_totalConsumers = 0;
@@ -367,6 +371,7 @@ boost::tuple<uint64_t,SubsecondTime> RobTimer::simulate(const std::vector<Dynami
 {
    uint64_t totalInsnExec = 0;
    SubsecondTime totalLat = SubsecondTime::Zero();
+   const HintInstruction *hi;
 
    for (std::vector<DynamicMicroOp*>::const_iterator it = insts.begin(); it != insts.end(); it++ )
    {
@@ -376,11 +381,15 @@ boost::tuple<uint64_t,SubsecondTime> RobTimer::simulate(const std::vector<Dynami
          continue;
       }
       
-      if (!stthint && isSTTHintInstruction(*it) != nullptr)
+      if ((hi = isSTTHintInstruction(*it)) != nullptr)
       {
-         // ignore unless STT hinting is enabled.
-         delete *it;
-         continue;
+         if(!stthint){
+            // ignore unless STT hinting is enabled.
+            delete *it;
+            continue;
+         }else{
+            (hi->getHintType() == HintInstruction::HINT_START ? numSHints : numSUNHints)++;
+         }
       }
 
       RobEntry *entry = &this->rob.next();

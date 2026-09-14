@@ -32,7 +32,6 @@ class pvector {
     end_size_ = start_ + num_elements;
     end_capacity_ = end_size_;
     enableSTTHint = false;
-    shint_pvector();
   }
 
   pvector(size_t num_elements, T_ init_val) : pvector(num_elements) {

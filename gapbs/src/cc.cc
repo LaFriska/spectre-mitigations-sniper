@@ -97,8 +97,7 @@ pvector<NodeID> Afforest(const Graph &g, bool logging_enabled = false,
                          int32_t neighbor_rounds = 2) {
   pvector<NodeID> comp(g.num_nodes());
   shint_object(comp);
-  shint_object(g);
-
+  comp.shint_pvector();
   // Initialize each node to a single-node self-pointing tree
   #pragma omp parallel for
   for (NodeID n = 0; n < g.num_nodes(); n++)
@@ -150,6 +149,8 @@ pvector<NodeID> Afforest(const Graph &g, bool logging_enabled = false,
   }
   // Finally, 'compress' for final convergence
   Compress(g, comp);
+  sunhint_object(comp);
+  comp.sunhint_pvector();
   return comp;
 }
 

@@ -8,6 +8,29 @@ fi
 useGap=1
 resultsDir=""
 mitigation="STT"
+kernelsFilter=""
+
+usage() {
+    cat <<EOF
+Usage: gen-blame-stacks [options]
+
+Generates accessor/transmitter blame stacks (and a combined PDF) for
+GAPBS kernels or PARSEC apps from simulation results.
+
+Options:
+  --gap             Target GAPBS kernels (default)
+  --parsec          Target PARSEC apps instead of GAPBS kernels
+  -m MITIGATION     Mitigation subdirectory to use (default: STT)
+  -d PATH           Results directory (default: \$SNIPER_ROOT/gapbs_results)
+  -k "K1 K2 ..."    Space-separated list of kernels/apps to target.
+                    If omitted, all kernels (or apps, with --parsec) are used.
+  -h                Show this help message and exit
+
+Examples:
+  gen-blame-stacks -k "bfs cc"
+  gen-blame-stacks --parsec -k "blackscholes vips" -m STT
+EOF
+}
 
 while [ $# -gt 0 ]; do
     case "$1" in
@@ -17,7 +40,7 @@ while [ $# -gt 0 ]; do
             ;;
         --parsec)
             useGap=0
-            shift 
+            shift
             ;;
         -m)
             if [ -z "$2" ]; then
@@ -35,14 +58,29 @@ while [ $# -gt 0 ]; do
             resultsDir="$2"
             shift 2
             ;;
+        -k)
+            if [ -z "$2" ]; then
+                echo "-k requires a list of kernels/apps"
+                exit 1
+            fi
+            kernelsFilter="$2"
+            shift 2
+            ;;
+        -h)
+            usage
+            exit 0
+            ;;
         *)
             echo "Unknown argument: $1"
+            usage
             exit 1
             ;;
     esac
 done
 
-if [ "$useGap" = "1" ]; then
+if [ -n "$kernelsFilter" ]; then
+    benchList="$kernelsFilter"
+elif [ "$useGap" = "1" ]; then
     if [ -z "$kernels" ]; then
         echo "kernels undefined: please run '. env.sh' in sniper root first"
         exit 1
@@ -88,9 +126,26 @@ echo "generating combined blame stack file"
 images=""
 
 for k in $benchList; do
-    images="$images $resultsDir/$mitigation/$k/accessor_blame.png"
-    images="$images $resultsDir/$mitigation/$k/transmitter_blame.png"
+    accessorImg="$resultsDir/$mitigation/$k/accessor_blame.png"
+    transmitterImg="$resultsDir/$mitigation/$k/transmitter_blame.png"
+
+    if [ -f "$accessorImg" ]; then
+        images="$images $accessorImg"
+    else
+        echo "warning: $accessorImg not found, skipping"
+    fi
+
+    if [ -f "$transmitterImg" ]; then
+        images="$images $transmitterImg"
+    else
+        echo "warning: $transmitterImg not found, skipping"
+    fi
 done
+
+if [ -z "$images" ]; then
+    echo "no blame images found, skipping PDF generation"
+    exit 1
+fi
 
 img2pdf $images -o "$resultsDir/$mitigation/instruction_blame_stacks.pdf"
 

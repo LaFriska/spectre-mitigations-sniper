@@ -117,23 +117,15 @@ class CSRGraph {
   };
 
   void ReleaseResources() {
-    if (out_index_ != nullptr) {
-      sunhint(out_index_);
+    if (out_index_ != nullptr)
       delete[] out_index_;
-    }
-    if (out_neighbors_ != nullptr) {
-      sunhint(out_neighbors_);
+    if (out_neighbors_ != nullptr)
       delete[] out_neighbors_;
-    }
     if (directed_) {
-      if (in_index_ != nullptr) {
-        sunhint(in_index_);
+      if (in_index_ != nullptr)
         delete[] in_index_;
-      }
-      if (in_neighbors_ != nullptr) {
-        sunhint(in_neighbors_);
+      if (in_neighbors_ != nullptr)
         delete[] in_neighbors_;
-      }
     }
   }
 
@@ -247,13 +239,20 @@ class CSRGraph {
     }
   }
 
-  void shintTopology() const {
+  void shint_graph() const {
     shint(out_index_, (num_nodes_ + 1) * sizeof(DestID_*));
     shint(out_neighbors_, (out_index_[num_nodes_] - out_index_[0]) * sizeof(DestID_));
     if (directed_) {
       shint(in_index_, (num_nodes_ + 1) * sizeof(DestID_*));
       shint(in_neighbors_, (in_index_[num_nodes_] - in_index_[0]) * sizeof(DestID_));
     }
+  }
+  
+  void sunhint_graph() const {
+    sunhint(out_index_);
+    sunhint(out_neighbors_);
+    sunhint(in_index_);
+    sunhint(in_neighbors_);
   }
 
   static DestID_** GenIndex(const pvector<SGOffset> &offsets, DestID_* neighs) {

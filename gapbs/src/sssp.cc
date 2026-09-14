@@ -70,6 +70,10 @@ const size_t kBinSizeThreshold = 1000;
 inline
 void RelaxEdges(const WGraph &g, NodeID u, WeightT delta,
                 pvector<WeightT> &dist, vector <vector<NodeID>> &local_bins) {
+  shint_object(u);
+  shint_object(delta);
+  shint_object(dist);
+  shint_object(local_bins);
   for (WNode wn : g.out_neigh(u)) {
     WeightT old_dist = dist[wn.v];
     WeightT new_dist = dist[u] + wn.w;
@@ -84,17 +88,21 @@ void RelaxEdges(const WGraph &g, NodeID u, WeightT delta,
       old_dist = dist[wn.v];      // swap failed, recheck dist update & retry
     }
   }
+  sunhint_object(u);
+  sunhint_object(delta);
+  sunhint_object(dist);
+  sunhint_object(local_bins);
 }
 
 pvector<WeightT> DeltaStep(const WGraph &g, NodeID source, WeightT delta,
                            bool logging_enabled = false) {
   Timer t;
   pvector<WeightT> dist(g.num_nodes(), kDistInf);
-  shint_object(dist);
+  dist.shint_pvector();
   dist[source] = 0;
   pvector<NodeID> frontier(g.num_edges_directed());
   shint_object(frontier);
-  shint_object(g);
+  frontier.shint_pvector();
   // two element arrays for double buffering curr=iter&1, next=(iter+1)&1
   size_t shared_indexes[2] = {0, kMaxBin};
   size_t frontier_tails[2] = {1, 0};
@@ -156,10 +164,8 @@ pvector<WeightT> DeltaStep(const WGraph &g, NodeID source, WeightT delta,
     if (logging_enabled)
       cout << "took " << iter << " iterations" << endl;
   }
-  sunhint_object(frontier);
-  sunhint_object(dist);
-  sunhint(shared_indexes);
-  sunhint(frontier_tails);
+  dist.sunhint_pvector();
+  frontier.sunhint_pvector();
   return dist;
 }
 

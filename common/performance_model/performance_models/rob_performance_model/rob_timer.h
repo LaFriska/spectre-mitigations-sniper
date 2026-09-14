@@ -184,6 +184,8 @@ private:
 
    UInt64 numCorrectHintPrediction;
    UInt64 numHintMisprediction;
+   UInt64 numSHints;
+   UInt64 numSUNHints;
 
    RobEntry *findEntryBySequenceNumber(UInt64 sequenceNumber);
    SubsecondTime* findCpiComponent();

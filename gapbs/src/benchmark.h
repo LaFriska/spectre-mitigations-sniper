@@ -106,8 +106,8 @@ void BenchmarkKernel(const CLApp &cli, const GraphT_ &g,
   SimRoiStart();
   
   //shints the graph itself
-  g.shintTopology();
-
+  g.shint_graph();
+  shint(&g, sizeof(g));
   g.PrintStats();
   double total_seconds = 0;
   Timer trial_timer;
@@ -128,7 +128,8 @@ void BenchmarkKernel(const CLApp &cli, const GraphT_ &g,
     }
   }
   PrintTime("Average Time", total_seconds / cli.num_trials());
-
+  g.sunhint_graph(); //graph sunhint
+  sunhint(&g);
   SimRoiEnd();
 }
 

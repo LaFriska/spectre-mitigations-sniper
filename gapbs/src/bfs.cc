@@ -48,8 +48,6 @@ using namespace std;
 int64_t BUStep(const Graph &g, pvector<NodeID> &parent, Bitmap &front,
                Bitmap &next) {
   int64_t awake_count = 0;
-  front.shint_bm();
-  next.shint_bm();
   next.reset();
   #pragma omp parallel for reduction(+ : awake_count) schedule(dynamic, 1024)
   for (NodeID u=0; u < g.num_nodes(); u++) {
@@ -64,8 +62,6 @@ int64_t BUStep(const Graph &g, pvector<NodeID> &parent, Bitmap &front,
       }
     }
   }
-  front.sunhint_bm();
-  next.sunhint_bm();
   return awake_count;
 }
 
@@ -103,8 +99,10 @@ void QueueToBitmap(const SlidingQueue<NodeID> &queue, Bitmap &bm) {
   }
 }
 
-void BitmapToQueue(const Graph &g, const Bitmap &bm,
+void BitmapToQueue(const Graph &g, Bitmap &bm,
                    SlidingQueue<NodeID> &queue) {
+  shint_object(bm);
+  bm.shint_bm();
   #pragma omp parallel
   {
     QueueBuffer<NodeID> lqueue(queue);
@@ -115,6 +113,8 @@ void BitmapToQueue(const Graph &g, const Bitmap &bm,
     lqueue.flush();
   }
   queue.slide_window();
+  sunhint_object(bm);
+  bm.sunhint_bm();
 }
 
 pvector<NodeID> InitParent(const Graph &g) {
@@ -130,10 +130,14 @@ pvector<NodeID> DOBFS(const Graph &g, NodeID source, bool logging_enabled = fals
   if (logging_enabled)
     PrintStep("Source", static_cast<int64_t>(source));
   Timer t;
-  shint_object(g);
+
   t.Start();
   pvector<NodeID> parent = InitParent(g);
   t.Stop();
+  
+  shint_object(parent);
+  parent.shint_pvector();
+  
   if (logging_enabled)
     PrintStep("i", t.Seconds());
   parent[source] = source;
@@ -182,7 +186,9 @@ pvector<NodeID> DOBFS(const Graph &g, NodeID source, bool logging_enabled = fals
   for (NodeID n = 0; n < g.num_nodes(); n++)
     if (parent[n] < -1)
       parent[n] = -1;
-  sunhint_object(g);
+  
+  parent.sunhint_pvector();
+  sunhint_object(parent);
   return parent;
 }
 
