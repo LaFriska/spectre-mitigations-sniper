@@ -106,8 +106,8 @@ pvector<WeightT> DeltaStep(const WGraph &g, NodeID source, WeightT delta,
   // two element arrays for double buffering curr=iter&1, next=(iter+1)&1
   size_t shared_indexes[2] = {0, kMaxBin};
   size_t frontier_tails[2] = {1, 0};
-  shint(shared_indexes, sizeof(size_t) * 2);
-  shint(frontier_tails, sizeof(size_t) * 2);
+  shint_object(shared_indexes);
+  shint_object(frontier_tails);
   frontier[0] = source;
   t.Start();
   #pragma omp parallel
@@ -164,6 +164,8 @@ pvector<WeightT> DeltaStep(const WGraph &g, NodeID source, WeightT delta,
     if (logging_enabled)
       cout << "took " << iter << " iterations" << endl;
   }
+  sunhint_object(frontier_tails);
+  sunhint_object(shared_indexes);
   dist.sunhint_pvector();
   frontier.sunhint_pvector();
   return dist;
