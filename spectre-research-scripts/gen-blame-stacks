@@ -9,13 +9,14 @@ useGap=1
 resultsDir=""
 mitigation="STT"
 kernelsFilter=""
+partialBlame=0
 
 usage() {
     cat <<EOF
 Usage: gen-blame-stacks [options]
 
-Generates accessor/transmitter blame stacks (and a combined PDF) for
-GAPBS kernels or PARSEC apps from simulation results.
+Generates a combined accessor/transmitter blame stack (and a combined
+PDF) for GAPBS kernels or PARSEC apps from simulation results.
 
 Options:
   --gap             Target GAPBS kernels (default)
@@ -24,6 +25,8 @@ Options:
   -d PATH           Results directory (default: \$SNIPER_ROOT/gapbs_results)
   -k "K1 K2 ..."    Space-separated list of kernels/apps to target.
                     If omitted, all kernels (or apps, with --parsec) are used.
+  --partial-blame   Also plot blame divided by total instructions executed
+                    (passed through to iblame). Omitted by default.
   -h                Show this help message and exit
 
 Examples:
@@ -65,6 +68,10 @@ while [ $# -gt 0 ]; do
             fi
             kernelsFilter="$2"
             shift 2
+            ;;
+        --partial-blame)
+            partialBlame=1
+            shift
             ;;
         -h)
             usage
@@ -117,8 +124,11 @@ for k in $benchList; do
             bl=$PARSEC_ROOT/pkgs/apps/$k/inst/amd64-linux.gcc-serial-hooks/bin/$k
         fi
     fi
-    iblame -d $resultsDir/$mitigation/$k -n accessor_blame.csv -b $bl | tee $resultsDir/$mitigation/$k/accessor_blame.txt
-    iblame -d $resultsDir/$mitigation/$k -n transmitter_blame.csv -b $bl | tee $resultsDir/$mitigation/$k/transmitter_blame.txt
+    if [ "$partialBlame" = "1" ]; then
+        iblame -d $resultsDir/$mitigation/$k -b $bl --partial-blame | tee $resultsDir/$mitigation/$k/blame.txt
+    else
+        iblame -d $resultsDir/$mitigation/$k -b $bl | tee $resultsDir/$mitigation/$k/blame.txt
+    fi
 done
 
 echo "generating combined blame stack file"
@@ -126,19 +136,12 @@ echo "generating combined blame stack file"
 images=""
 
 for k in $benchList; do
-    accessorImg="$resultsDir/$mitigation/$k/accessor_blame.png"
-    transmitterImg="$resultsDir/$mitigation/$k/transmitter_blame.png"
+    blameImg="$resultsDir/$mitigation/$k/blame_stack.png"
 
-    if [ -f "$accessorImg" ]; then
-        images="$images $accessorImg"
+    if [ -f "$blameImg" ]; then
+        images="$images $blameImg"
     else
-        echo "warning: $accessorImg not found, skipping"
-    fi
-
-    if [ -f "$transmitterImg" ]; then
-        images="$images $transmitterImg"
-    else
-        echo "warning: $transmitterImg not found, skipping"
+        echo "warning: $blameImg not found, skipping"
     fi
 done
 

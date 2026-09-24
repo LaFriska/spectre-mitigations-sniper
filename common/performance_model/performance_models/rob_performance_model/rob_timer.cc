@@ -247,6 +247,8 @@ void RobTimer::RobEntry::init(DynamicMicroOp *_uop, UInt64 sequenceNumber)
    delayDataForward = false;
    cantIssueBecauseOfSpectre = false; // by default an issue can't issue not because of spectre
    isSpectreStalled = false; 
+   
+   resolvedProducers.clear();
 }
 
 void RobTimer::RobEntry::free()
@@ -310,6 +312,25 @@ bool RobTimer::isAccess(DynamicMicroOp *uop){
    return uop->getMicroOp()->isLoad();
 }
 
+
+void RobTimer::considerTaint(RobEntry *ent, uint64_t prodseq){
+   // if prodseq already committed then do nothing (this can happen when considering resolved producers)
+   if (prodseq < rob.front().uop->getSequenceNumber()) return;
+   DynamicMicroOp *duop = ent->uop;
+   LOG_ASSERT_ERROR(prodseq < duop->getSequenceNumber(), "a producer must be older than a consumer.")
+   RobEntry *prodEntry = findEntryBySequenceNumber(prodseq);
+   if(prodEntry->isTainted || prodEntry->isAccess) {
+      uint64_t prodYrot = prodEntry->isAccess ? prodEntry->uop->getSequenceNumber() : prodEntry->yrot;
+      // we found a tainted input (producer output tainted)
+      ent->isTainted = true;
+      if(prodYrot > ent->yrot){
+         ent->yrot = prodYrot;
+         ent->accessorPC = prodEntry->isAccess ? prodEntry->uop->getMicroOp()->getInstruction()->getAddress()
+                                                  : prodEntry->accessorPC;
+      }
+   }
+}
+
 /*
 Given a new rob entry let's taint it using
 STT tainting rules. Accessors are marked as an accessor. 
@@ -325,19 +346,11 @@ void RobTimer::taint(RobEntry *ent){
    DynamicMicroOp *duop = ent->uop;
    for(uint32_t i = 0; i < duop->getDependenciesLength(); i++){
       uint64_t prodseq = duop->getDependency(i);
-      LOG_ASSERT_ERROR(prodseq < duop->getSequenceNumber(), "a producer must be older than a consumer.")
-      RobEntry *prodEntry = findEntryBySequenceNumber(prodseq);
-      if(prodEntry->isTainted || prodEntry->isAccess) {
-
-         uint64_t prodYrot = prodEntry->isAccess ? prodEntry->uop->getSequenceNumber() : prodEntry->yrot;
-         // we found a tainted input (producer output tainted)
-         ent->isTainted = true;
-         if(prodYrot > ent->yrot){
-            ent->yrot = prodYrot;
-            ent->accessorPC = prodEntry->isAccess ? prodEntry->uop->getMicroOp()->getInstruction()->getAddress()
-                                                  : prodEntry->accessorPC;
-         }
-      }
+      considerTaint(ent, prodseq);
+   }
+   
+   for(UInt64 prodSeq : ent->resolvedProducers){
+      considerTaint(ent, prodSeq);
    }
    
    LOG_ASSERT_ERROR(ent->isAccess == false, "initial state of isAccess of a ROB entry at taint time should be false");
@@ -497,8 +510,10 @@ boost::tuple<uint64_t,SubsecondTime> RobTimer::simulate(const std::vector<Dynami
 
       // If there are any dependencies to be removed, do this after iterating over them (don't mess with the list we're reading)
       LOG_ASSERT_ERROR(num_dtr < sizeof(deps_to_remove)/sizeof(deps_to_remove[0]), "Have to remove more dependencies than I expected");
-      for(uint64_t i = 0; i < num_dtr; ++i)
+      for(uint64_t i = 0; i < num_dtr; ++i){
          entry->uop->removeDependency(deps_to_remove[i]);
+         entry->resolvedProducers.push_back(deps_to_remove[i]);
+      }
       if (entry->uop->getDependenciesLength() == 0)
       {
          // We have no dependencies in the ROB: mark ourselves as ready
@@ -744,6 +759,7 @@ void RobTimer::forwardDataToDependents(RobEntry *entry, SubsecondTime producerRe
 
       depEntry->readyMax = std::max(depEntry->readyMax, producerReady);
       depEntry->uop->removeDependency(entry->uop->getSequenceNumber());
+      depEntry->resolvedProducers.push_back(entry->uop->getSequenceNumber());
 
       // If all dependencies are resolved, mark the uop ready
       if (depEntry->uop->getDependenciesLength() == 0)

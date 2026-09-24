@@ -231,64 +231,41 @@ def draw_blame_stack(ax, plot_segments, x, bar_width, box_width_pixels, renderer
 
 
 def plot_instruction_blame_stack(
-    results,
-    total_blame,
-    total_instructions,
+    bars,
     save_directory,
     title="STT Stall Attribution",
-    ylabel="Static instruction's share of dynamic instructions stalled by a Spectre mitigation",
+    ylabel="Attributed blame of each static instruction (%)",
     filename="instruction_blame_stack.png",
-    other_limit=0.03
 ):
     """
-    Plot two stacked bars side by side, showing how much each static
-    instruction contributes to the total number of dynamic
-    instructions stalled by a Spectre mitigation, normalized two
-    different ways: once against the total number of instructions the
-    program executed, and once against the total instruction blame.
-    Since every stalled instruction is counted in the blame total, the
-    blame-normalized stack always reaches exactly 100%; the y axis is
-    fixed to 0-100% so the instructions-normalized stack can be
-    visually compared against it.
+    Plot one stacked bar per (plot_segments, xtick_label) entry in
+    bars, showing how much each static instruction contributes to the
+    total number of dynamic instructions stalled by a Spectre
+    mitigation. A stack normalized against its own attributed blame
+    total (the "Total ... blame" stacks) always reaches exactly 100%;
+    a "Partial ... blame" stack, normalized against the total number
+    of instructions the program executed, reaches less than that and
+    can be visually compared against it on the shared 0-100% axis.
 
-    results:
-        Output from resolved_instruction_blame().
-
-    total_blame:
-        Total instruction blame for the experiment
-        (rob_timer.totalInstructionBlame), used as the denominator for
-        the right-hand stack.
-
-    total_instructions:
-        Total number of instructions the program executed
-        (core.instructions), used as the denominator for the
-        left-hand stack.
-
-    other_limit:
-        Maximum total percentage of a stack's own height that may be
-        grouped into the "Other" category. 0.03 means 3%.
+    bars:
+        List of (plot_segments, xtick_label) tuples, where
+        plot_segments comes from build_blame_segments().
     """
 
-    if total_blame <= 0:
-        print("cannot plot instruction blame: total instruction blame is zero")
+    if not bars:
+        print("cannot plot instruction blame: nothing to plot")
         return
 
-    if total_instructions <= 0:
-        print("cannot plot instruction blame: total instructions is zero")
-        return
-
-    instructions_segments, _ = build_blame_segments(results, total_instructions, other_limit)
-    blame_segments, _ = build_blame_segments(results, total_blame, other_limit)
-
-    fig, ax = plt.subplots(figsize=(8, 8))
+    fig, ax = plt.subplots(figsize=(4 * len(bars), 8))
 
     bar_width = 0.6
-    x_instructions = -0.75
-    x_blame = 0.75
+    spacing = 1.5
+    n = len(bars)
+    xs = [(i - (n - 1) / 2) * spacing for i in range(n)]
 
     # xlim needs to be set before we measure label sizes below, since the
     # data-to-pixel scale on the x axis depends on it.
-    ax.set_xlim(x_instructions - 1.5, x_blame + 1.5)
+    ax.set_xlim(xs[0] - 1.5, xs[-1] + 1.5)
     ax.set_ylim(0, 1.0)
 
     # a renderer lets us measure how wide a label will be once drawn, so we
@@ -300,14 +277,15 @@ def plot_instruction_blame_stack(
     box_right_pixels, _ = ax.transData.transform((bar_width / 2, 0))
     box_width_pixels = box_right_pixels - box_left_pixels
 
-    draw_blame_stack(ax, instructions_segments, x_instructions, bar_width, box_width_pixels, renderer, label_side="left")
-    draw_blame_stack(ax, blame_segments, x_blame, bar_width, box_width_pixels, renderer, label_side="right")
+    for x, (plot_segments, _) in zip(xs, bars):
+        label_side = "left" if x < 0 else "right"
+        draw_blame_stack(ax, plot_segments, x, bar_width, box_width_pixels, renderer, label_side=label_side)
 
     ax.set_title(title)
     ax.set_ylabel(ylabel)
 
-    ax.set_xticks([x_instructions, x_blame])
-    ax.set_xticklabels(["Total instructions executed", "Total instruction blame"])
+    ax.set_xticks(xs)
+    ax.set_xticklabels([label for _, label in bars])
 
     # Internally 0.30 means 30%.
     ax.yaxis.set_major_formatter(PercentFormatter(1.0))
@@ -333,79 +311,7 @@ def plot_instruction_blame_stack(
     print(f"saved instruction blame stack to {save_path}")
 
 
-
-def usage(argv0):
-    print(f"usage: {argv0}")
-    print("           [-h|--help]       (prints usage)")
-    print("           [-d <dir>]        (simulation result directory)")
-    print("           [-n <name>]       (name of the blame file)")
-    print("           [-b <dir>]        (path to program source)")
-    print("           [-s <dir>]        (path to save blame stack)")
-
-
-def main():
-    # if len(argv) < 4:
-    #     print(f"usage: {argv[0]} <result directory> <path to program source> <name of blame file>")
-    #     exit(1)
-    global SNIPER_ROOT
-    SNIPER_ROOT = os.environ.get("SNIPER_ROOT")
-    if SNIPER_ROOT is None:
-        usage_env()
-        return
-
-    parser = argparse.ArgumentParser(add_help=False)
-    parser.add_argument("-h", "--help", action="store_true")
-    parser.add_argument("-d")
-    parser.add_argument("-n")
-    parser.add_argument("-b")
-    parser.add_argument("-s")
-    args = parser.parse_args()
-
-    if args.help:
-        usage(argv[0])
-        return 0
-    
-    dir = args.d
-    
-    source = args.b
-    name = args.n
-    stack_save = dir if args.s == None else args.s
-
-    if dir == None:
-        print("you need to specify an experiment result directory, run iblame -h for help.")
-        return
-    if source == None:
-        print("you need to specify a path to binary source, run iblame -h for help.")
-        return 
-    if name == None:
-        print("you need to specify name of blame file, run iblame -h for help.")
-        return 
-
-    cycles = get_total_cycles(dir)
-    total_blame = get_total_blame(dir)
-    total_instructions = get_total_instructions(dir)
-    source_name = os.path.basename(source)
-
-    entries = read_instruction_blame(dir, name)
-    results = resolved_instruction_blame(entries, source)
-
-    title = f"Blame stack over {source_name}"
-    if "transmitter" in name:
-        title = f"Transmitter blame stack over {source_name}"
-
-    elif "accessor" in name:
-            title = f"Accessor blame stack over {source_name}"
-
-    plot_instruction_blame_stack(
-        results,
-        total_blame,
-        total_instructions,
-        stack_save,
-        title=title,
-        ylabel="Static instruction's share of dynamic instructions stalled by a Spectre mitigation",
-        filename=f"{name.split(".")[0]}.png",
-        other_limit=0
-    )
+def print_blame_report(label, results, total_blame, cycles):
 
     total_percent = 0
 
@@ -414,9 +320,10 @@ def main():
     address_width = 18
     total_stalls = 0
 
+    print(f"---- {label} blame ----")
     print(
         f"{'percentage blamed (%)':<{percent_width}}"
-        f"{'transmitters stalled':>{stalls_width}}   "
+        f"{'instructions stalled':>{stalls_width}}   "
         f"{'address':<{address_width}}"
         f"location"
     )
@@ -441,9 +348,97 @@ def main():
             print(f"{indent}{line}")
 
     print("----")
-    print(f"total number of transmitters stalled due to spectre mitigation: {total_stalls}")
+    print(f"total number of {label.lower()} instructions stalled due to spectre mitigation: {total_stalls}")
     print(f"total number of cycles in experiment: {cycles}")
     print(f"total percentage blamed due to spectre mitigation {total_percent:.2%}")
+
+
+def usage(argv0):
+    print(f"usage: {argv0}")
+    print("           [-h|--help]        (prints usage)")
+    print("           [-d <dir>]         (simulation result directory)")
+    print("           [-b <dir>]         (path to program source)")
+    print("           [-s <dir>]         (path to save blame stack)")
+    print("           [--partial-blame]  (also plot blame divided by total instructions executed)")
+
+
+def main():
+    global SNIPER_ROOT
+    SNIPER_ROOT = os.environ.get("SNIPER_ROOT")
+    if SNIPER_ROOT is None:
+        usage_env()
+        return
+
+    parser = argparse.ArgumentParser(add_help=False)
+    parser.add_argument("-h", "--help", action="store_true")
+    parser.add_argument("-d")
+    parser.add_argument("-b")
+    parser.add_argument("-s")
+    parser.add_argument("--partial-blame", action="store_true", dest="partial_blame")
+    args = parser.parse_args()
+
+    if args.help:
+        usage(argv[0])
+        return 0
+
+    dir = args.d
+
+    source = args.b
+    stack_save = dir if args.s == None else args.s
+    partial_blame = args.partial_blame
+
+    if dir == None:
+        print("you need to specify an experiment result directory, run iblame -h for help.")
+        return
+    if source == None:
+        print("you need to specify a path to binary source, run iblame -h for help.")
+        return
+
+    cycles = get_total_cycles(dir)
+    total_blame = get_total_blame(dir)
+    total_instructions = get_total_instructions(dir)
+    source_name = os.path.basename(source)
+
+    accessor_entries = read_instruction_blame(dir, "accessor_blame.csv")
+    transmitter_entries = read_instruction_blame(dir, "transmitter_blame.csv")
+
+    accessor_results = resolved_instruction_blame(accessor_entries, source)
+    transmitter_results = resolved_instruction_blame(transmitter_entries, source)
+
+    title = f"Accessor/transmitter blame stack over {source_name}"
+
+    if total_blame <= 0:
+        print("cannot plot instruction blame: total instruction blame is zero")
+    elif partial_blame and total_instructions <= 0:
+        print("cannot plot partial instruction blame: total instructions is zero")
+    else:
+        bars = []
+
+        if partial_blame:
+            accessor_partial_segments, _ = build_blame_segments(accessor_results, total_instructions, other_limit=0)
+            bars.append((accessor_partial_segments, "Partial accessor blame"))
+
+        accessor_total_segments, _ = build_blame_segments(accessor_results, total_blame, other_limit=0)
+        bars.append((accessor_total_segments, "Total accessor blame"))
+
+        if partial_blame:
+            transmitter_partial_segments, _ = build_blame_segments(transmitter_results, total_instructions, other_limit=0)
+            bars.append((transmitter_partial_segments, "Partial transmitter blame"))
+
+        transmitter_total_segments, _ = build_blame_segments(transmitter_results, total_blame, other_limit=0)
+        bars.append((transmitter_total_segments, "Total transmitter blame"))
+
+        plot_instruction_blame_stack(
+            bars,
+            stack_save,
+            title=title,
+            ylabel="Static instruction's share of dynamic instructions stalled by a Spectre mitigation",
+            filename="blame_stack.png",
+        )
+
+    print_blame_report("Accessor", accessor_results, total_blame, cycles)
+    print()
+    print_blame_report("Transmitter", transmitter_results, total_blame, cycles)
 
 
 if __name__=="__main__":

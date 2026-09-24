@@ -39,6 +39,9 @@ def parse_args():
                          help="file to save the plot to (default: degradation.png)")
     parser.add_argument("--title", default=None,
                          help="title for the plot (default: auto-generated from -b/-s)")
+    parser.add_argument("-t", "--benchmark-name", default=None,
+                         help="name of the benchmark suite to include in the plot title, "
+                              "e.g. -t \"GAP benchmarks\" or -t \"PARSEC benchmarks\"")
     return parser.parse_args()
 
 
@@ -54,7 +57,7 @@ def get_degradations(dir_, baseline, worse):
     return json.loads(result.stdout)
 
 
-def plot_degradations(degradations, baseline, worse, title):
+def plot_degradations(degradations, baseline, worse, title, benchmark_name):
     names = sorted(degradations, key=lambda n: degradations[n])
     values = [degradations[n] * 100 for n in names]
 
@@ -68,10 +71,14 @@ def plot_degradations(degradations, baseline, worse, title):
     ax.legend()
 
     ax.set_xlabel("Benchmark")
-    ax.set_ylabel(f"CPI degradation of {worse} vs {baseline} (%)")
-    ax.set_title(title or f"CPI performance degradation: {worse} vs {baseline}")
+    ax.set_ylabel(f"CPI degradation of {worse} over {baseline} (%)")
+    default_title = f"Performance degradation"
+    if benchmark_name:
+        default_title += f" ({benchmark_name})"
+    ax.set_title(title or default_title)
     ax.set_xticks(range(len(names)))
     ax.set_xticklabels(names, rotation=45, ha="right")
+    ax.set_ylim(0, 100)
     fig.tight_layout()
 
     return fig
@@ -95,7 +102,7 @@ def main():
 
     degradations = get_degradations(args.dir, args.baseline, args.worse)
 
-    fig = plot_degradations(degradations, args.baseline, args.worse, args.title)
+    fig = plot_degradations(degradations, args.baseline, args.worse, args.title, args.benchmark_name)
     fig.savefig(args.output)
     print(f"saved plot to {args.output}")
     return 0

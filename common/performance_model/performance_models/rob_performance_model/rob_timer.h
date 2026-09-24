@@ -58,6 +58,11 @@ private:
          bool isTainted;
          UInt64 yrot;
          
+         // Sniper removes dependencies when they resolve. Here, semantically removing them
+         // means the producer is *done*, not *non-speculative*.
+         // Thus, we need to keep track of resolved dependencies for an accurate taint tracking. 
+         std::vector<UInt64> resolvedProducers;
+         
          bool delayDataForward;
          bool cantIssueBecauseOfSpectre; // set if currently the instruction can't issue solely because of spectre
          
@@ -212,6 +217,7 @@ private:
 
    //tainting / untainting
    void taint(RobEntry *ent);
+   void considerTaint(RobEntry *ent, uint64_t prodseq); //helper for taint
    void untaint();
    bool isAccess(DynamicMicroOp *uop);
    //delayed forward data to dependant instructions
