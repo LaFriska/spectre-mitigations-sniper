@@ -219,7 +219,6 @@ void Simulator::collectAdditionalData(){
       // instruction blames
       std::unordered_map<IntPtr, UInt64>& s_transmitter_blame = robpm.getTransmitterBlame();
       std::unordered_map<IntPtr, UInt64>& s_accessor_blame = robpm.getAccessorBlame();
-      UInt64 total_blame = robpm.getTotalBlame();
 
       if (!s_transmitter_blame.empty()) {
          String fn = Sim()->getConfig()->formatOutputFileName("transmitter_blame.csv");

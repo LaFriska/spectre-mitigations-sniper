@@ -69,6 +69,10 @@ private:
          // Used to track instruction blame.
          bool isSpectreStalled; // set if and only if this instruction stalled at some point due to spectre mitigations.
          IntPtr accessorPC;
+         
+         // Tracking ALL taint roots, not just the youngest one
+         // vector of (sequenceNumber, instructionPC)
+         std::set<std::pair<UInt64, IntPtr>> taintRoots;
 
    };
 
@@ -228,6 +232,7 @@ public:
    std::unordered_map<IntPtr, UInt64> s_accessor_blame;
    std::unordered_map<IntPtr, UInt64> s_transmitter_blame;
    UInt64 s_num_transmitters_stalled;
+   UInt64 s_num_accessors_responsible;
 
    RobTimer(Core *core, PerformanceModel *perf, const CoreModel *core_model, int misprediction_penalty, int dispatch_width, int window_size);
    ~RobTimer();

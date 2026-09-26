@@ -86,8 +86,8 @@ def get_total_cycles(dir):
     return cycles
 
 
-def get_total_blame(dir):
-    statName = 'rob_timer.totalInstructionBlame'
+def get_total_transmitter_blame(dir):
+    statName = 'rob_timer.totalTransmitterBlame'
     binName = SNIPER_ROOT + '/tools/get_stat.py'
     proc = subprocess.run(
         [binName, dir, statName],
@@ -97,6 +97,16 @@ def get_total_blame(dir):
     blame = round(float(proc.stdout.strip()))
     return blame
 
+def get_total_accessor_blame(dir):
+    statName = 'rob_timer.totalAccessorBlame'
+    binName = SNIPER_ROOT + '/tools/get_stat.py'
+    proc = subprocess.run(
+        [binName, dir, statName],
+        capture_output=True,
+        text=True
+    )
+    blame = round(float(proc.stdout.strip()))
+    return blame
 
 def get_total_instructions(dir):
     statName = 'core.instructions'
@@ -149,9 +159,9 @@ def build_blame_segments(results, denom, other_limit):
         if address == "unknown":
             label = short_location
         else:
-            label = f"{short_location} [{address}]"
+            label = f"{short_location} [{address}]" # We can also display line number but for now i'll disable it.
 
-        segments.append([address, label, percent])
+        segments.append([address, address, percent])
 
     total_stack_height = total_stalls / denom
     other_limit_abs = other_limit * total_stack_height
@@ -199,7 +209,7 @@ def draw_blame_stack(ax, plot_segments, x, bar_width, box_width_pixels, renderer
     """
 
     bottom = 0.0
-    alternating_colours = ["blue", "orange"]
+    alternating_colours = ["lime", "yellow"]
     c = 0
 
     for address, label, percent in plot_segments:
@@ -395,7 +405,8 @@ def main():
         return
 
     cycles = get_total_cycles(dir)
-    total_blame = get_total_blame(dir)
+    total_transmitter_blame = get_total_transmitter_blame(dir)
+    total_accessor_blame = get_total_accessor_blame(dir)
     total_instructions = get_total_instructions(dir)
     source_name = os.path.basename(source)
 
@@ -407,7 +418,7 @@ def main():
 
     title = f"Accessor/transmitter blame stack over {source_name}"
 
-    if total_blame <= 0:
+    if total_transmitter_blame <= 0 or total_accessor_blame <= 0:
         print("cannot plot instruction blame: total instruction blame is zero")
     elif partial_blame and total_instructions <= 0:
         print("cannot plot partial instruction blame: total instructions is zero")
@@ -418,14 +429,14 @@ def main():
             accessor_partial_segments, _ = build_blame_segments(accessor_results, total_instructions, other_limit=0)
             bars.append((accessor_partial_segments, "Partial accessor blame"))
 
-        accessor_total_segments, _ = build_blame_segments(accessor_results, total_blame, other_limit=0)
+        accessor_total_segments, _ = build_blame_segments(accessor_results, total_accessor_blame, other_limit=0)
         bars.append((accessor_total_segments, "Total accessor blame"))
 
         if partial_blame:
             transmitter_partial_segments, _ = build_blame_segments(transmitter_results, total_instructions, other_limit=0)
             bars.append((transmitter_partial_segments, "Partial transmitter blame"))
 
-        transmitter_total_segments, _ = build_blame_segments(transmitter_results, total_blame, other_limit=0)
+        transmitter_total_segments, _ = build_blame_segments(transmitter_results, total_transmitter_blame, other_limit=0)
         bars.append((transmitter_total_segments, "Total transmitter blame"))
 
         plot_instruction_blame_stack(
@@ -436,9 +447,9 @@ def main():
             filename="blame_stack.png",
         )
 
-    print_blame_report("Accessor", accessor_results, total_blame, cycles)
+    print_blame_report("Accessor", accessor_results, total_accessor_blame, cycles)
     print()
-    print_blame_report("Transmitter", transmitter_results, total_blame, cycles)
+    print_blame_report("Transmitter", transmitter_results, total_transmitter_blame, cycles)
 
 
 if __name__=="__main__":

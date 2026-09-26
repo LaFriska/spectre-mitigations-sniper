@@ -12,7 +12,6 @@ public:
    ~RobPerformanceModel();
    std::unordered_map<IntPtr, UInt64>& getTransmitterBlame();
    std::unordered_map<IntPtr, UInt64>& getAccessorBlame();
-   UInt64 getTotalBlame();
 protected:
    virtual boost::tuple<uint64_t,uint64_t> simulate(const std::vector<DynamicMicroOp*>& insts);
    virtual void notifyElapsedTimeUpdate();

@@ -96,6 +96,7 @@ RobTimer::RobTimer(
       , numSHints(0)
       , numSUNHints(0)
       , s_num_transmitters_stalled(0)
+      , s_num_accessors_responsible(0)
 {
 
    registerStatsMetric("rob_timer", core->getId(), "time_skipped", &time_skipped);
@@ -172,7 +173,8 @@ RobTimer::RobTimer(
    registerStatsMetric("rob_timer", core->getId(), "stores-count", &m_stores_count);
    registerStatsMetric("rob_timer", core->getId(), "stores-latency", &m_stores_latency);
    
-   registerStatsMetric("rob_timer", core->getId(), "totalInstructionBlame", &s_num_transmitters_stalled);
+   registerStatsMetric("rob_timer", core->getId(), "totalTransmitterBlame", &s_num_transmitters_stalled);
+   registerStatsMetric("rob_timer", core->getId(), "totalAccessorBlame", &s_num_accessors_responsible);
    registerStatsMetric("rob_timer", core->getId(), "numCorrectHintPrediction", &numCorrectHintPrediction);
    registerStatsMetric("rob_timer", core->getId(), "numHintMisprediction", &numHintMisprediction);
    registerStatsMetric("rob_timer", core->getId(), "numSHints", &numSHints);
@@ -249,6 +251,7 @@ void RobTimer::RobEntry::init(DynamicMicroOp *_uop, UInt64 sequenceNumber)
    isSpectreStalled = false; 
    
    resolvedProducers.clear();
+   taintRoots.clear();
 }
 
 void RobTimer::RobEntry::free()
@@ -328,6 +331,14 @@ void RobTimer::considerTaint(RobEntry *ent, uint64_t prodseq){
          ent->accessorPC = prodEntry->isAccess ? prodEntry->uop->getMicroOp()->getInstruction()->getAddress()
                                                   : prodEntry->accessorPC;
       }
+      
+      UInt64 headSeq = rob.front().uop->getSequenceNumber();
+      for(const auto &r : prodEntry->taintRoots){ // We don't care about committed roots
+         if(r.first >= headSeq) ent->taintRoots.insert(r);
+      }
+      if(prodEntry->isAccess){
+         ent->taintRoots.insert({prodEntry->uop->getSequenceNumber(), PC(prodEntry)});
+      }
    }
 }
 
@@ -361,16 +372,9 @@ void RobTimer::taint(RobEntry *ent){
       if(stthint){
          // If use STT hinting, ask predictor
          bool shouldTaint = hintPredictor->predict(PC(ent));
-         // std::cout << (shouldTaint ? "taint\n" : "don't taint\n");
          if(shouldTaint){
             ent->isAccess = true;
          }else{
-            // std::cout << (ent->isTainted ? "already tainted " : "not already tainted\n");
-            // if(ent->isTainted){
-            //    std::cout << "yrot pc: " << std::hex << (PC(findEntryBySequenceNumber(ent->yrot))) 
-            //    << " pc: " << std::hex << PC(ent)
-            //    << "\n"; 
-            // }
             ent->delayDataForward = true;
          }
       }else{
@@ -651,7 +655,6 @@ SubsecondTime RobTimer::doDispatch(SubsecondTime **cpiComponent)
          ++m_num_in_rob;
          ++m_rs_entries_used;
 
-         // debug purposes
          // if (const HintInstruction *hint = dynamic_cast<const HintInstruction*>(uop.getMicroOp()->getInstruction()))
          // {
          //    if (hint->isStart())
@@ -1074,9 +1077,27 @@ SubsecondTime RobTimer::doIssue()
             LOG_ASSERT_ERROR(vp < m_num_in_rob,  "A tainted transmitter exists but all instructions are visible");
             LOG_ASSERT_ERROR(yrot >= rob.at(vp).uop->getSequenceNumber(), "If a transmitter is tainted, accessor must be younger than VP, which implies accessor is speculative.");
             canIssue = false;
+            
+            // First cycle where we can't issue because of spectre, remove 
+            // taint roots that have already passed the visibiliy point for an accurate accounting.
+            // We conservatively keep all taint roots that stalled in the first cycle within the visibility point 
+            // Don't need to do anything if VP points at rob head. 
+            if(!entry->isSpectreStalled && vp != m_num_in_rob){
+               std::vector<std::pair<UInt64, IntPtr>> toRemove;
+               for(std::pair<UInt64, IntPtr> taintRoot : entry->taintRoots){
+                  UInt64 seq = taintRoot.first;
+                  if(seq <= rob.at(vp).uop->getSequenceNumber()){
+                     toRemove.push_back(taintRoot);
+                  }
+               }
+               for(std::pair<UInt64, IntPtr> taintRoot : toRemove){
+                  entry->taintRoots.erase(taintRoot);
+               }
+               LOG_ASSERT_ERROR(!entry->taintRoots.empty(), "Stalled transmitter has no speculative taint roots");
+            }
+            
             entry->cantIssueBecauseOfSpectre = true;
             entry->isSpectreStalled = true;
-            // std::cout << std::hex << PC(findEntryBySequenceNumber(yrot)) << "\n";
             
          }else goto CAN_ISSUE;
       }
@@ -1187,7 +1208,10 @@ SubsecondTime RobTimer::doCommit(uint64_t& instructionsExecuted)
          instructionsExecuted++;
       
       if(entry->isSpectreStalled){
-         s_accessor_blame[entry->accessorPC]++;
+         for(std::pair<UInt64, IntPtr> taintRoot : entry->taintRoots){
+            s_accessor_blame[taintRoot.second]++;
+            s_num_accessors_responsible++;
+         }
          s_transmitter_blame[PC(entry)]++;
          s_num_transmitters_stalled++;
       }
