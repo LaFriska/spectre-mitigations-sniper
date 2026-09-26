@@ -209,7 +209,7 @@ def draw_blame_stack(ax, plot_segments, x, bar_width, box_width_pixels, renderer
     """
 
     bottom = 0.0
-    alternating_colours = ["lime", "yellow"]
+    alternating_colours = ["green", "yellow"]
     c = 0
 
     for address, label, percent in plot_segments:
