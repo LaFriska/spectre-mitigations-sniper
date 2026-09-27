@@ -17,7 +17,7 @@ if [ -z "$PARSEC_ROOT" ]; then
 fi
 
 if [ -z $5 ]; then
-    echo "usage: ./run-parsec <app> <input> <result_name> <spectre_mitigation> <full|partial> ?<additional_sniper_flags>"
+    echo "usage: ./run-parsec <app> <input> <result_name> <spectre_mitigation> [full|<num_instructions_detailed>:<num_instructions_warmup>] ?<additional_sniper_flags>"
     exit 1
 fi
 
@@ -75,10 +75,10 @@ if [ $app = "vips" ]; then
     f_roi=""
 fi
 
-if [ $length = "partial" ]; then
+if [ ! $length = "full" ]; then
     # Cache warm up for 3 billion instructions, then detailed simulation for 1 billion instructions.
-    # f_roi="-s stop-by-icount:1000000000:3000000000 --roi-script"
-    f_roi="-s stop-by-icount:500000000:1000000000 --roi-script"
+    # f_roi="-s stop-by-icount:3000000000:3000000000 --roi-script"
+    f_roi="-s stop-by-icount:$length --roi-script"
 fi
 
 # source run configuration to know how to run binaryh

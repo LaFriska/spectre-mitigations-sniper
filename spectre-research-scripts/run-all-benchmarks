@@ -20,7 +20,6 @@ usage()
     echo "          [--parsec]          (runs parsec benchmarks)"
     echo "          [--gap]             (runs gap benchmarks)"
     echo "          [--no-parallel]     (runs experiments sequentially)"
-    echo "          [--fixed-icount]    (3B instruction cache warmup + 1B detailed simulation. Only applicable to PARSEC.)"
     echo "          [--print]           (prints output)"
     echo "          [-s <graph size>]   (specify GAP graph sizes)"
     echo "          [-k <space-separated gapbs kernel list>]    (specify list of GAP kernels to run e.g. -k \"bc bfs cc\")"
@@ -28,6 +27,7 @@ usage()
     echo "          [-i <parsec input>]                         (specify parsec input e.g. -i simsmall)"
     echo "          [-m <space-separated mitigation list>]      (specify spectre mitigation list e.g. -m \"Baseline STT\")"
     echo "          [-c <cpu_id>]                               (specify start CPU id of CPU range to use in parallel setting)"
+    echo "	    [-f <# instructions detailed>:<# instructions cache warm up>]  (stops by instruction count, if this flag is omitted, run full benchmarks.)"
     echo "The default benchmark is GAP. If using parsec, please pass input through -i."
 }
 
@@ -44,8 +44,17 @@ parsec=false
 redirection="/dev/null"
 cpu=0
 fixed_icount=false
+icount=3000000000:3000000000
 
 export SAVE_STDOUT_LOG="true"
+
+expand_count() {
+    case "$1" in
+        *B) echo "${1%B}000000000" ;;
+        *M) echo "${1%M}000000" ;;
+        *)  echo "$1" ;;
+    esac
+}
 
 while [ "$#" -gt 0 ]; do
     case "$1" in
@@ -64,9 +73,16 @@ while [ "$#" -gt 0 ]; do
             shift
             ;;
 
-        --fixed-icount)
-            fixed_icount=true
-            shift
+        -f)
+            fixed_icount=true 
+            if [ "$#" -lt 2 ]; then
+                echo "error: -s requires an argument"
+                usage
+                exit 1
+	    fi 
+	    # Here i've decided it's helpful to support the notation "1B" for 1 billion or "1M" for 1 million etc.
+	    icount="$(expand_count "${2%%:*}"):$(expand_count "${2#*:}")"
+	    shift 2
             ;;
         
         --print)
@@ -160,6 +176,11 @@ if [ $parsec = false ] && [ $gap = false ]; then
     exit 1
 fi
 
+if [ $fixed_icount = true ] && [ $gap = true ]; then
+    echo "fixed instruction count (-f) flag is only supported for parsec experiments."
+    exit 1
+fi
+
 additionalFlags=""
 if [ "$prefetch" = true ]; then
     additionalFlags="-c prefetcher"
@@ -171,7 +192,7 @@ run_one_parsec(){
     cpu=$3
     f="full"
     if [ "$fixed_icount" = true ]; then
-        f="partial"
+        f=$icount
     fi
 
     taskset -c "$cpu" run-parsec $a $parsec_input $m $m $f $additionalFlags >$redirection 2>&1 &
@@ -247,5 +268,3 @@ done
 fi
 
 wait
-
-echo "done!"
