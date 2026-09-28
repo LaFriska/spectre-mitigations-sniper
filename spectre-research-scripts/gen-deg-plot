@@ -17,6 +17,9 @@ from pathlib import Path
 
 import matplotlib.pyplot as plt
 
+# bars taller than this are clipped to it and labelled with their true height
+YLIM = 100
+
 
 def usage_env():
     print("SNIPER_ROOT undefined: please run '. env.sh' in sniper root first", file=sys.stderr)
@@ -66,6 +69,21 @@ def plot_degradations(degradations, baseline, worse, title, benchmark_name):
     ax.bar(names, values, color=colours)
     ax.axhline(0, color="black", linewidth=0.8)
 
+    # bars are clipped at YLIM, so label any that overflows with its true height
+    overflows = [v > YLIM for v in values]
+    for i, v in enumerate(values):
+        if overflows[i]:
+            ax.annotate(
+                f"{v:.1f}%",
+                xy=(i, YLIM),
+                xytext=(0, 2),
+                textcoords="offset points",
+                ha="center",
+                va="bottom",
+                fontsize=7,
+                annotation_clip=False,
+            )
+
     avg = sum(values) / len(values)
     ax.axhline(avg, color="tab:blue", linestyle="--", linewidth=1, label=f"average = {avg:.2f}%")
     ax.legend()
@@ -75,10 +93,11 @@ def plot_degradations(degradations, baseline, worse, title, benchmark_name):
     default_title = f"Performance degradation"
     if benchmark_name:
         default_title += f" ({benchmark_name})"
-    ax.set_title(title or default_title)
+    # leave room above the axes for the overflow labels
+    ax.set_title(title or default_title, pad=14 if any(overflows) else None)
     ax.set_xticks(range(len(names)))
     ax.set_xticklabels(names, rotation=45, ha="right")
-    ax.set_ylim(0, 100)
+    ax.set_ylim(0, YLIM)
     fig.tight_layout()
 
     return fig
