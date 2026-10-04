@@ -35,7 +35,7 @@ length=$5
 result_dir_name="$SNIPER_ROOT/parsec_results"
 result_dir=$result_dir_name/$result_name/$app
 
-loc=$(mktemp)
+loc=$(mktemp)-sniper-$USER
 echo "copying and extracting relevant parsec app files to $loc"
 rm -r $loc
 mkdir -p $loc
