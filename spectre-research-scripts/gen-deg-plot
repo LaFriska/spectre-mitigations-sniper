@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 
 """
-Generates a matplotlib bar chart of the CPI performance degradation of one
-sniper experiment configuration relative to another (e.g. STT vs Baseline),
-over every benchmark name common to both. Uses the sibling 'deg' script to
-compute the degradation for each benchmark.
+Generates a matplotlib grouped bar chart of the CPI performance degradation of
+one or more sniper experiment configurations relative to a baseline (e.g. STT
+and STTHint vs Baseline), grouped by benchmark. Uses the sibling 'deg' script
+to compute the degradation for each benchmark.
 """
 
 import argparse
@@ -16,9 +16,18 @@ import sys
 from pathlib import Path
 
 import matplotlib.pyplot as plt
+import numpy as np
 
 # bars taller than this are clipped to it and labelled with their true height
 YLIM = 100
+
+# fixed colours for known mitigations, matching gen-cpi-plot
+KNOWN_COLOURS = {
+    "DelayExecute": "orange",
+    "STT": "red",
+    "STTHint": "green",
+}
+FALLBACK_COLOURS = ["tab:purple", "tab:brown", "tab:pink", "tab:olive", "tab:cyan", "tab:gray"]
 
 
 def usage_env():
@@ -27,21 +36,23 @@ def usage_env():
 
 def parse_args():
     parser = argparse.ArgumentParser(
-        description="Plot CPI performance degradation between two sniper experiment "
-                     "configurations as a bar chart, over every benchmark common to both."
+        description="Plot CPI performance degradation of one or more sniper experiment "
+                     "configurations relative to a baseline as a grouped bar chart, with one "
+                     "group per benchmark."
     )
     parser.add_argument("-d", "--dir", required=True, type=Path,
                          help="results directory containing one subdirectory per configuration, "
                               "e.g. <dir>/Baseline/<name> and <dir>/STT/<name>")
     parser.add_argument("-b", "--baseline", default="Baseline",
                          help="name of the baseline configuration directory (default: Baseline)")
-    parser.add_argument("-s", "--worse", default="STT",
-                         help="name of the configuration directory to compare against the "
-                              "baseline (default: STT)")
+    parser.add_argument("-s", "--worse", action="append", default=None,
+                         help="name of a configuration directory to compare against the "
+                              "baseline; may be given multiple times (default: every other "
+                              "configuration directory in -d)")
     parser.add_argument("-o", "--output", default=Path("degradation.png"), type=Path,
                          help="file to save the plot to (default: degradation.png)")
     parser.add_argument("--title", default=None,
-                         help="title for the plot (default: auto-generated from -b/-s)")
+                         help="title for the plot (default: auto-generated)")
     parser.add_argument("-t", "--benchmark-name", default=None,
                          help="name of the benchmark suite to include in the plot title, "
                               "e.g. -t \"GAP benchmarks\" or -t \"PARSEC benchmarks\"")
@@ -60,44 +71,80 @@ def get_degradations(dir_, baseline, worse):
     return json.loads(result.stdout)
 
 
-def plot_degradations(degradations, baseline, worse, title, benchmark_name):
-    names = sorted(degradations, key=lambda n: degradations[n])
-    values = [degradations[n] * 100 for n in names]
+def find_worse(dir_, baseline):
+    return sorted(p.name for p in dir_.iterdir() if p.is_dir() and p.name != baseline)
 
-    fig, ax = plt.subplots(figsize=(max(6, len(names) * 0.6), 5))
-    colours = ["tab:red" if v >= 0 else "tab:green" for v in values]
-    ax.bar(names, values, color=colours)
+
+def get_colours(worse):
+    colours = []
+    fallback = iter(FALLBACK_COLOURS)
+    for w in worse:
+        colours.append(KNOWN_COLOURS.get(w) or next(fallback, "black"))
+    return colours
+
+
+def plot_degradations(degradations, baseline, worse, title, benchmark_name):
+    """
+    degradations: {mitigation: {benchmark: degradation}} for each mitigation in worse.
+    Benchmarks missing for a mitigation are left without a bar.
+    """
+    names = sorted({n for w in worse for n in degradations[w]})
+
+    # values[w][i] is the degradation (%) of mitigation w on benchmark names[i]
+    values = {w: [degradations[w].get(n, np.nan) * 100 for n in names] for w in worse}
+    averages = {w: np.nanmean(values[w]) for w in worse}
+
+    # order benchmarks by their mean degradation over all mitigations
+    order = sorted(range(len(names)), key=lambda i: np.nanmean([values[w][i] for w in worse]))
+    names = [names[i] for i in order] + ["average"]
+    for w in worse:
+        values[w] = [values[w][i] for i in order] + [averages[w]]
+
+    colours = get_colours(worse)
+    x = np.arange(len(names))
+    bar_width = 0.8 / len(worse)
+
+    fig, ax = plt.subplots(figsize=(max(6, len(names) * (0.4 + 0.25 * len(worse))), 5))
     ax.axhline(0, color="black", linewidth=0.8)
 
-    # bars are clipped at YLIM, so label any that overflows with its true height
-    overflows = [v > YLIM for v in values]
-    for i, v in enumerate(values):
-        if overflows[i]:
-            ax.annotate(
-                f"{v:.1f}%",
-                xy=(i, YLIM),
-                xytext=(0, 2),
-                textcoords="offset points",
-                ha="center",
-                va="bottom",
-                fontsize=7,
-                annotation_clip=False,
-            )
+    any_overflow = False
+    for j, w in enumerate(worse):
+        # offset so that each group is centred around its x
+        offset = (j - (len(worse) - 1) / 2) * bar_width
+        ax.bar(x + offset, values[w], width=bar_width, color=colours[j],
+               label=f"{w} (average = {averages[w]:.2f}%)")
 
-    avg = sum(values) / len(values)
-    ax.axhline(avg, color="tab:blue", linestyle="--", linewidth=1, label=f"average = {avg:.2f}%")
+        # bars are clipped at YLIM, so label any that overflows with its true height
+        for i, v in enumerate(values[w]):
+            if v > YLIM:
+                any_overflow = True
+                ax.annotate(
+                    f"{v:.1f}%",
+                    xy=(x[i] + offset, YLIM),
+                    xytext=(0, 2),
+                    textcoords="offset points",
+                    ha="center",
+                    va="bottom",
+                    fontsize=6,
+                    rotation=90 if len(worse) > 1 else 0,
+                    annotation_clip=False,
+                )
+
+    # separate the average group from the per-benchmark groups
+    ax.axvline(len(names) - 1.5, color="grey", linestyle=":", linewidth=1)
     ax.legend()
 
     ax.set_xlabel("Benchmark")
-    ax.set_ylabel(f"CPI degradation of {worse} over {baseline} (%)")
-    default_title = f"Performance degradation"
+    ax.set_ylabel(f"CPI degradation over {baseline} (%)")
+    default_title = "Performance degradation"
     if benchmark_name:
         default_title += f" ({benchmark_name})"
     # leave room above the axes for the overflow labels
-    ax.set_title(title or default_title, pad=14 if any(overflows) else None)
-    ax.set_xticks(range(len(names)))
+    ax.set_title(title or default_title, pad=(30 if len(worse) > 1 else 14) if any_overflow else None)
+    ax.set_xticks(x)
     ax.set_xticklabels(names, rotation=45, ha="right")
-    ax.set_ylim(0, YLIM)
+    lowest = min(np.nanmin(values[w]) for w in worse)
+    ax.set_ylim(min(0, lowest * 1.1), YLIM)
     fig.tight_layout()
 
     return fig
@@ -119,9 +166,19 @@ def main():
         print(f"error: {args.dir} does not exist", file=sys.stderr)
         return 1
 
-    degradations = get_degradations(args.dir, args.baseline, args.worse)
+    if not (args.dir / args.baseline).is_dir():
+        print(f"error: baseline directory {args.dir / args.baseline} does not exist", file=sys.stderr)
+        return 1
 
-    fig = plot_degradations(degradations, args.baseline, args.worse, args.title, args.benchmark_name)
+    worse = args.worse or find_worse(args.dir, args.baseline)
+    if not worse:
+        print(f"error: no configurations other than {args.baseline} found in {args.dir}",
+              file=sys.stderr)
+        return 1
+
+    degradations = {w: get_degradations(args.dir, args.baseline, w) for w in worse}
+
+    fig = plot_degradations(degradations, args.baseline, worse, args.title, args.benchmark_name)
     fig.savefig(args.output)
     print(f"saved plot to {args.output}")
     return 0
