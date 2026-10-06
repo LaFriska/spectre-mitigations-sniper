@@ -29,6 +29,10 @@ KNOWN_COLOURS = {
 }
 FALLBACK_COLOURS = ["tab:purple", "tab:brown", "tab:pink", "tab:olive", "tab:cyan", "tab:gray"]
 
+# benchmark order on the x axis, matching gen-cpi-plot; any other benchmarks
+# (e.g. PARSEC) follow in alphabetical order
+KERNELS = ["bc", "bfs", "cc", "cc_sv", "pr", "pr_spmv", "sssp", "tc"]
+
 
 def usage_env():
     print("SNIPER_ROOT undefined: please run '. env.sh' in sniper root first", file=sys.stderr)
@@ -88,17 +92,16 @@ def plot_degradations(degradations, baseline, worse, title, benchmark_name):
     degradations: {mitigation: {benchmark: degradation}} for each mitigation in worse.
     Benchmarks missing for a mitigation are left without a bar.
     """
-    names = sorted({n for w in worse for n in degradations[w]})
+    names = sorted({n for w in worse for n in degradations[w]},
+                   key=lambda n: (KERNELS.index(n) if n in KERNELS else len(KERNELS), n))
 
     # values[w][i] is the degradation (%) of mitigation w on benchmark names[i]
     values = {w: [degradations[w].get(n, np.nan) * 100 for n in names] for w in worse}
     averages = {w: np.nanmean(values[w]) for w in worse}
 
-    # order benchmarks by their mean degradation over all mitigations
-    order = sorted(range(len(names)), key=lambda i: np.nanmean([values[w][i] for w in worse]))
-    names = [names[i] for i in order] + ["average"]
+    names = names + ["average"]
     for w in worse:
-        values[w] = [values[w][i] for i in order] + [averages[w]]
+        values[w] = values[w] + [averages[w]]
 
     colours = get_colours(worse)
     x = np.arange(len(names))

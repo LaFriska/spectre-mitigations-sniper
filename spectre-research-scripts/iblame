@@ -369,6 +369,7 @@ def usage(argv0):
     print("           [-d <dir>]         (simulation result directory)")
     print("           [-b <dir>]         (path to program source)")
     print("           [-s <dir>]         (path to save blame stack)")
+    print("           [-m <mitigation>]  (mitigation name, used in the plot title)")
     print("           [--partial-blame]  (also plot blame divided by total instructions executed)")
 
 
@@ -384,6 +385,7 @@ def main():
     parser.add_argument("-d")
     parser.add_argument("-b")
     parser.add_argument("-s")
+    parser.add_argument("-m")
     parser.add_argument("--partial-blame", action="store_true", dest="partial_blame")
     args = parser.parse_args()
 
@@ -416,7 +418,9 @@ def main():
     accessor_results = resolved_instruction_blame(accessor_entries, source)
     transmitter_results = resolved_instruction_blame(transmitter_entries, source)
 
-    title = f"Accessor/transmitter blame stack over {source_name}"
+    title = f"Accessor/transmitter blame stacks of {source_name}"
+    if args.m != None:
+        title += f" over {args.m}"
 
     if total_transmitter_blame <= 0 or total_accessor_blame <= 0:
         print("cannot plot instruction blame: total instruction blame is zero")
