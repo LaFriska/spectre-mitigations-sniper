@@ -13,9 +13,9 @@ int main(void){
         array[i] = rand() % N;
     int y = 0;
     SimRoiStart();
-    for(int i = 0; i < N; i++){
-        if(y % 10 == 0) y += 1;
-        y += array[array[i]];
+    for(int i = 0; i < N; i++){ // multiplicity
+        if(y % 10 == 0) y += 1; // critical branches
+        y += array[array[i]];   // access-transmit sequences
     }
     SimRoiEnd();
     printf("checksum: %d\n", y);

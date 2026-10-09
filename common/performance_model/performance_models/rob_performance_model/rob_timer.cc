@@ -848,6 +848,12 @@ void RobTimer:: issueInstruction(uint64_t idx, SubsecondTime &next_event)
             if((entry->isAccess && !isHintBufferHit) || (entry->delayDataForward && isHintBufferHit)){
                numCorrectHintPrediction++;
             }else{
+               // if(entry->isAccess){
+               //    std::cout << "mispredicted US, " << std::hex << PC(entry) << "\n";
+               // }else{
+               //    std::cout << "mispredicted S\, "  << std::hex << PC(entry) << "\n";
+               // }
+               
                numHintMisprediction++;
             }
          }
