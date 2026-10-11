@@ -715,6 +715,9 @@ russel(emd_state_t *state, double *S, double *D)
   shint(&PrevU, sizeof(PrevU));
   shint(&CurV, sizeof(CurV));
   shint(&PrevV, sizeof(PrevV));
+  shint(Vr, sizeof Vr);
+  shint(Ur, sizeof Ur);
+  shint(&vHead, sizeof vHead);
 
   /* INITIALIZE THE ROWS LIST (Ur), AND THE COLUMNS LIST (Vr) */
   uHead.Next = CurU = Ur;
@@ -862,6 +865,9 @@ russel(emd_state_t *state, double *S, double *D)
 	}
     } while (uHead.Next != NULL || vHead.Next != NULL);
     
+  sunhint(Vr);
+  sunhint(Ur);
+  sunhint(&vHead);
   sunhint(&state);
   sunhint(&S);
   sunhint(&D);
