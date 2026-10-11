@@ -1,0 +1,77 @@
+{'benchmarks_revision': ("/bin/sh: 1: cd: can't cd to "
+                         '/home/users/u7869833/spectre-research/sniper-benchmarks',),
+ 'benchmarks_root': ('/home/users/u7869833/spectre-research/sniper-benchmarks',),
+ 'cmdline': ['/home/users/u7869833/project/run-sniper',
+             '-n',
+             '1',
+             '--frontend=pin',
+             '--roi',
+             '-c',
+             'gainestown',
+             '-c',
+             'rob',
+             '-c',
+             'Baseline',
+             '-d',
+             '/home/users/u7869833/project/parsec_results/Baseline/freqmine',
+             '--',
+             'bin/freqmine',
+             'kosarak_500k.dat',
+             '410'],
+ 'git_revision': 'ddc5390ce2f5b0e86550e02b958177e121462a55',
+ 'host': 'finch1',
+ 'pin_version': 'unknown',
+ 'rusage': (19567.551565,
+            110.492714,
+            206080,
+            0,
+            0,
+            0,
+            398882,
+            0,
+            0,
+            0,
+            240,
+            0,
+            0,
+            0,
+            23812713,
+            28955669),
+ 'snipercmd': ['bash',
+               '-c',
+               '/home/users/u7869833/project/lib/sniper -c '
+               '/home/users/u7869833/project/config/base.cfg '
+               '--general/total_cores=1 '
+               '--general/output_dir=/home/users/u7869833/spectre-research/snipersim/parsec_results/Baseline/freqmine '
+               '--config=/home/users/u7869833/spectre-research/snipersim/config/nehalem.cfg '
+               '--config=/home/users/u7869833/spectre-research/snipersim/config/gainestown.cfg '
+               '--config=/home/users/u7869833/spectre-research/snipersim/config/rob.cfg '
+               '--config=/home/users/u7869833/spectre-research/snipersim/config/Baseline.cfg '
+               '-g --general/magic=true -g '
+               '--traceinput/stop_with_first_app=true -g '
+               '--traceinput/restart_apps=false -g '
+               '--traceinput/stop_with_first_app=false -g '
+               '--traceinput/enabled=true -g '
+               '--traceinput/emulate_syscalls=true -g --traceinput/num_apps=1 '
+               '-g --traceinput/trace_prefix=/tmp/tmpmxdmry4r/run_benchmarks'],
+ 't_elapsed': 20451.271321058273,
+ 't_start': 1788741622.9905505,
+ 'tracecmds': [['/home/users/u7869833/project/record-trace',
+                '-o',
+                '/tmp/tmpmxdmry4r/run_benchmarks',
+                '--frontend=pin',
+                '--roi',
+                '-e',
+                '1',
+                '-s',
+                '0',
+                '-r',
+                '1',
+                '--follow',
+                '--routine-tracing',
+                '--',
+                'bin/freqmine',
+                'kosarak_500k.dat',
+                '410']],
+ 'user': 'u7869833',
+ 'vmem': 605786112}

@@ -1,0 +1,17 @@
+[SNIPER] Start
+[SNIPER] --------------------------------------------------------------------------------
+[SNIPER] Sniper using SIFT/trace-driven frontend
+[SNIPER] Running full application in DETAILED mode
+[SNIPER] --------------------------------------------------------------------------------
+[SNIPER] Enabling performance models
+[SNIPER] Setting instrumentation mode to DETAILED
+[TRACE:0] -- DONE --
+[RECORD-TRACE] Using Pin frontend (frontend/pin-frontend)
+[SNIPER] Disabling performance models
+[SNIPER] Leaving ROI after 18446684160.00 seconds
+[SNIPER] Simulated 21692.6M instructions, 13646.1M cycles, 1.59 IPC
+[SNIPER] Simulation Time 5.130
+[SNIPER] Simulation speed 0.0 KIPS (0.0 KIPS / target core - 850367987.0ns/instr)
+[SNIPER] Setting instrumentation mode to FAST_FORWARD
+[SNIPER] End
+[SNIPER] Elapsed time: 69256.19 seconds

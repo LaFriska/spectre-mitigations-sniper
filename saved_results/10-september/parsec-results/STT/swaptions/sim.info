@@ -1,0 +1,85 @@
+{'benchmarks_revision': ("/bin/sh: 1: cd: can't cd to "
+                         '/home/users/u7869833/spectre-research/sniper-benchmarks',),
+ 'benchmarks_root': ('/home/users/u7869833/spectre-research/sniper-benchmarks',),
+ 'cmdline': ['/home/users/u7869833/project/run-sniper',
+             '-n',
+             '1',
+             '--frontend=pin',
+             '--roi',
+             '-c',
+             'gainestown',
+             '-c',
+             'rob',
+             '-c',
+             'STT',
+             '-d',
+             '/home/users/u7869833/project/parsec_results/STT/swaptions',
+             '--',
+             'bin/swaptions',
+             '-ns',
+             '32',
+             '-sm',
+             '20000',
+             '-nt',
+             '1'],
+ 'git_revision': 'ddc5390ce2f5b0e86550e02b958177e121462a55',
+ 'host': 'finch1',
+ 'pin_version': 'unknown',
+ 'rusage': (44216.214738,
+            53.763755,
+            154112,
+            0,
+            0,
+            0,
+            140101,
+            0,
+            0,
+            0,
+            272,
+            0,
+            0,
+            0,
+            170000,
+            10346349),
+ 'snipercmd': ['bash',
+               '-c',
+               '/home/users/u7869833/project/lib/sniper -c '
+               '/home/users/u7869833/project/config/base.cfg '
+               '--general/total_cores=1 '
+               '--general/output_dir=/home/users/u7869833/spectre-research/snipersim/parsec_results/STT/swaptions '
+               '--config=/home/users/u7869833/spectre-research/snipersim/config/nehalem.cfg '
+               '--config=/home/users/u7869833/spectre-research/snipersim/config/gainestown.cfg '
+               '--config=/home/users/u7869833/spectre-research/snipersim/config/rob.cfg '
+               '--config=/home/users/u7869833/spectre-research/snipersim/config/STT.cfg '
+               '-g --general/magic=true -g '
+               '--traceinput/stop_with_first_app=true -g '
+               '--traceinput/restart_apps=false -g '
+               '--traceinput/stop_with_first_app=false -g '
+               '--traceinput/enabled=true -g '
+               '--traceinput/emulate_syscalls=true -g --traceinput/num_apps=1 '
+               '-g --traceinput/trace_prefix=/tmp/tmp_21zzl1q/run_benchmarks'],
+ 't_elapsed': 45474.85610961914,
+ 't_start': 1788741622.839628,
+ 'tracecmds': [['/home/users/u7869833/project/record-trace',
+                '-o',
+                '/tmp/tmp_21zzl1q/run_benchmarks',
+                '--frontend=pin',
+                '--roi',
+                '-e',
+                '1',
+                '-s',
+                '0',
+                '-r',
+                '1',
+                '--follow',
+                '--routine-tracing',
+                '--',
+                'bin/swaptions',
+                '-ns',
+                '32',
+                '-sm',
+                '20000',
+                '-nt',
+                '1']],
+ 'user': 'u7869833',
+ 'vmem': 605786112}

@@ -1,0 +1,317 @@
+processed 0/193 entries
+processed 100/193 entries
+saved instruction blame stack to /home/harold/Dev/snipersim/saved_results/10-september/results/STT/tc/accessor_blame.png
+percentage blamed (%)transmitters stalled   address           location
+39.38%                  11108031   0x406cbf          /home/harold/project/gapbs/src/tc.cc:63
+29.25%                   8250773   0x406cc8          /home/harold/project/gapbs/src/tc.cc:63
+28.05%                   7912650   0x406cb8          /home/harold/project/gapbs/src/tc.cc:60
+3.20%                     901913   0x406ca0          /home/harold/project/gapbs/src/tc.cc:56
+0.05%                      14806   0x406c93          /home/harold/project/gapbs/src/graph.h:115
+                                                     /home/harold/project/gapbs/src/graph.h:111
+                                                     /home/harold/project/gapbs/src/graph.h:223
+                                                     /home/harold/project/gapbs/src/tc.cc:56
+0.03%                       8142   0x406cae          /home/harold/project/gapbs/src/graph.h:115
+                                                     /home/harold/project/gapbs/src/graph.h:111
+                                                     /home/harold/project/gapbs/src/graph.h:223
+                                                     /home/harold/project/gapbs/src/tc.cc:59
+0.01%                       1505   0x406070          /usr/include/c++/13/bits/predefined_ops.h:45
+                                                     /usr/include/c++/13/bits/stl_algo.h:1877
+                                                     /usr/include/c++/13/bits/stl_algo.h:1899
+                                                     /usr/include/c++/13/bits/stl_algo.h:1931
+0.00%                       1191   0x4060b3          /usr/include/c++/13/bits/predefined_ops.h:45
+                                                     /usr/include/c++/13/bits/stl_algo.h:1877
+                                                     /usr/include/c++/13/bits/stl_algo.h:1899
+                                                     /usr/include/c++/13/bits/stl_algo.h:1931
+0.00%                        998   0x4074e7          /usr/include/c++/13/bits/stl_algo.h:1805
+                                                     /usr/include/c++/13/bits/stl_algo.h:1827
+                                                     /usr/include/c++/13/bits/stl_algo.h:1864
+                                                     /usr/include/c++/13/bits/stl_algo.h:1950
+                                                     /usr/include/c++/13/bits/stl_algo.h:1942
+                                                     /usr/include/c++/13/bits/stl_algo.h:4861
+                                                     /home/harold/project/gapbs/src/tc.cc:87
+0.00%                        997   0x407238          /home/harold/project/gapbs/src/benchmark.h:56
+                                                     /home/harold/project/gapbs/src/tc.cc:84
+0.00%                        993   0x4072c8          /home/harold/project/gapbs/src/generator.h:50
+                                                     /home/harold/project/gapbs/src/benchmark.h:60
+                                                     /home/harold/project/gapbs/src/benchmark.h:55
+                                                     /home/harold/project/gapbs/src/tc.cc:84
+0.00%                        992   0x40730f          /usr/include/c++/13/bits/random.tcc:458
+                                                     /home/harold/project/gapbs/src/generator.h:49
+                                                     /home/harold/project/gapbs/src/benchmark.h:60
+                                                     /home/harold/project/gapbs/src/benchmark.h:55
+                                                     /home/harold/project/gapbs/src/tc.cc:84
+0.00%                        847   0x406090          /usr/include/c++/13/bits/predefined_ops.h:45
+                                                     /usr/include/c++/13/bits/stl_algo.h:1880
+                                                     /usr/include/c++/13/bits/stl_algo.h:1899
+                                                     /usr/include/c++/13/bits/stl_algo.h:1931
+0.00%                        502   0x407243          /home/harold/project/gapbs/src/generator.h:49
+                                                     /home/harold/project/gapbs/src/benchmark.h:60
+                                                     /home/harold/project/gapbs/src/benchmark.h:55
+                                                     /home/harold/project/gapbs/src/tc.cc:84
+0.00%                        324   0x40752f          /usr/include/c++/13/bits/predefined_ops.h:98
+                                                     /usr/include/c++/13/bits/stl_algo.h:1799
+                                                     /usr/include/c++/13/bits/stl_algo.h:1840
+                                                     /usr/include/c++/13/bits/stl_algo.h:1860
+                                                     /usr/include/c++/13/bits/stl_algo.h:1854
+                                                     /usr/include/c++/13/bits/stl_algo.h:1950
+                                                     /usr/include/c++/13/bits/stl_algo.h:1942
+                                                     /usr/include/c++/13/bits/stl_algo.h:4861
+                                                     /home/harold/project/gapbs/src/tc.cc:87
+0.00%                         55   0x407513          /usr/include/c++/13/bits/predefined_ops.h:98
+                                                     /usr/include/c++/13/bits/stl_algo.h:1799
+                                                     /usr/include/c++/13/bits/stl_algo.h:1840
+                                                     /usr/include/c++/13/bits/stl_algo.h:1860
+                                                     /usr/include/c++/13/bits/stl_algo.h:1854
+                                                     /usr/include/c++/13/bits/stl_algo.h:1950
+                                                     /usr/include/c++/13/bits/stl_algo.h:1942
+                                                     /usr/include/c++/13/bits/stl_algo.h:4861
+                                                     /home/harold/project/gapbs/src/tc.cc:87
+0.00%                         28   0x56ba92          printf_fp.o:?
+0.00%                         26   0x406115          /usr/include/c++/13/bits/predefined_ops.h:45
+                                                     /usr/include/c++/13/bits/stl_algo.h:1877
+                                                     /usr/include/c++/13/bits/stl_algo.h:1899
+                                                     /usr/include/c++/13/bits/stl_algo.h:1931
+0.00%                         14   0x4f5367          ??:?
+0.00%                         14   0x40760f          /usr/include/c++/13/bits/predefined_ops.h:98
+                                                     /usr/include/c++/13/bits/stl_algo.h:1799
+                                                     /usr/include/c++/13/bits/stl_algo.h:1827
+                                                     /usr/include/c++/13/bits/stl_algo.h:1859
+                                                     /usr/include/c++/13/bits/stl_algo.h:1854
+                                                     /usr/include/c++/13/bits/stl_algo.h:1950
+                                                     /usr/include/c++/13/bits/stl_algo.h:1942
+                                                     /usr/include/c++/13/bits/stl_algo.h:4861
+                                                     /home/harold/project/gapbs/src/tc.cc:87
+0.00%                         12   0x4f770d          ??:?
+0.00%                         11   0x56ba78          printf_fp.o:?
+0.00%                         10   0x56c04e          printf_fp.o:?
+0.00%                         10   0x4072ce          /home/harold/project/gapbs/src/generator.h:52
+                                                     /home/harold/project/gapbs/src/benchmark.h:60
+                                                     /home/harold/project/gapbs/src/benchmark.h:55
+                                                     /home/harold/project/gapbs/src/tc.cc:84
+0.00%                         10   0x4f7721          ??:?
+0.00%                         10   0x4876de          ??:?
+0.00%                         10   0x4075f4          /usr/include/c++/13/bits/predefined_ops.h:98
+                                                     /usr/include/c++/13/bits/stl_algo.h:1799
+                                                     /usr/include/c++/13/bits/stl_algo.h:1827
+                                                     /usr/include/c++/13/bits/stl_algo.h:1859
+                                                     /usr/include/c++/13/bits/stl_algo.h:1854
+                                                     /usr/include/c++/13/bits/stl_algo.h:1950
+                                                     /usr/include/c++/13/bits/stl_algo.h:1942
+                                                     /usr/include/c++/13/bits/stl_algo.h:4861
+                                                     /home/harold/project/gapbs/src/tc.cc:87
+0.00%                          9   0x56c3f0          printf_fp.o:?
+0.00%                          8   0x4fcc43          ??:?
+0.00%                          8   0x582b30          ??:?
+0.00%                          7   0x4f76c2          ??:?
+0.00%                          7   0x56b924          ??:?
+0.00%                          7   0x56b978          ??:?
+0.00%                          6   0x56c6c8          printf_fp.o:?
+0.00%                          6   0x4f77a5          ??:?
+0.00%                          6   0x4f77ac          ??:?
+0.00%                          5   0x48830a          ??:?
+0.00%                          5   0x4881eb          ??:?
+0.00%                          5   0x407510          /usr/include/c++/13/bits/stl_algo.h:1796
+                                                     /usr/include/c++/13/bits/stl_algo.h:1840
+                                                     /usr/include/c++/13/bits/stl_algo.h:1860
+                                                     /usr/include/c++/13/bits/stl_algo.h:1854
+                                                     /usr/include/c++/13/bits/stl_algo.h:1950
+                                                     /usr/include/c++/13/bits/stl_algo.h:1942
+                                                     /usr/include/c++/13/bits/stl_algo.h:4861
+                                                     /home/harold/project/gapbs/src/tc.cc:87
+0.00%                          4   0x406119          /usr/include/c++/13/bits/predefined_ops.h:45
+                                                     /usr/include/c++/13/bits/stl_algo.h:1880
+                                                     /usr/include/c++/13/bits/stl_algo.h:1899
+                                                     /usr/include/c++/13/bits/stl_algo.h:1931
+0.00%                          4   0x56c001          printf_fp.o:?
+0.00%                          4   0x7ffcaa1ecaf3    ??:0
+0.00%                          4   0x56b9ea          printf_fp.o:?
+0.00%                          4   0x4060d2          /usr/include/c++/13/bits/stl_algobase.h:187
+                                                     /usr/include/c++/13/bits/stl_algo.h:100
+                                                     /usr/include/c++/13/bits/stl_algo.h:1897
+                                                     /usr/include/c++/13/bits/stl_algo.h:1931
+0.00%                          4   0x488318          ??:?
+0.00%                          4   0x4060a9          /usr/include/c++/13/bits/predefined_ops.h:45
+                                                     /usr/include/c++/13/bits/stl_algo.h:1880
+                                                     /usr/include/c++/13/bits/stl_algo.h:1899
+                                                     /usr/include/c++/13/bits/stl_algo.h:1931
+0.00%                          3   0x56c749          printf_fp.o:?
+0.00%                          3   0x56c3cf          printf_fp.o:?
+0.00%                          3   0x56cb18          printf_fp.o:?
+0.00%                          3   0x41f651          ??:?
+0.00%                          3   0x4889a2          ??:?
+0.00%                          3   0x56cd71          printf_fp.o:?
+0.00%                          3   0x7ffcaa1ecb11    ??:0
+0.00%                          3   0x4fcc3a          ??:?
+0.00%                          3   0x4888df          ??:?
+0.00%                          3   0x4888fa          ??:?
+0.00%                          3   0x4882f4          ??:?
+0.00%                          3   0x40605a          /usr/include/c++/13/bits/predefined_ops.h:45
+                                                     /usr/include/c++/13/bits/stl_algo.h:1880
+                                                     /usr/include/c++/13/bits/stl_algo.h:1899
+                                                     /usr/include/c++/13/bits/stl_algo.h:1931
+0.00%                          3   0x47a2f0          ??:?
+0.00%                          3   0x40601d          /usr/include/c++/13/bits/predefined_ops.h:45
+                                                     /usr/include/c++/13/bits/stl_algo.h:90
+                                                     /usr/include/c++/13/bits/stl_algo.h:1897
+                                                     /usr/include/c++/13/bits/stl_algo.h:1931
+0.00%                          3   0x504bc0          malloc.o:?
+0.00%                          3   0x504a05          malloc.o:?
+0.00%                          3   0x48769b          ??:?
+0.00%                          3   0x4074dd          /usr/include/c++/13/bits/stl_algo.h:1805
+                                                     /usr/include/c++/13/bits/stl_algo.h:1827
+                                                     /usr/include/c++/13/bits/stl_algo.h:1864
+                                                     /usr/include/c++/13/bits/stl_algo.h:1950
+                                                     /usr/include/c++/13/bits/stl_algo.h:1942
+                                                     /usr/include/c++/13/bits/stl_algo.h:4861
+                                                     /home/harold/project/gapbs/src/tc.cc:87
+0.00%                          3   0x56c180          printf_fp.o:?
+0.00%                          2   0x56c8ad          printf_fp.o:?
+0.00%                          2   0x56c3fb          printf_fp.o:?
+0.00%                          2   0x4f5368          ??:?
+0.00%                          2   0x56d576          printf_fp.o:?
+0.00%                          2   0x56c115          printf_fp.o:?
+0.00%                          2   0x56c06b          printf_fp.o:?
+0.00%                          2   0x56cb04          printf_fp.o:?
+0.00%                          2   0x56df00          ??:?
+0.00%                          2   0x540fec          ??:?
+0.00%                          2   0x55163c          ??:?
+0.00%                          2   0x56c35b          printf_fp.o:?
+0.00%                          2   0x56b9d7          printf_fp.o:?
+0.00%                          2   0x4f76b9          ??:?
+0.00%                          2   0x551328          ??:?
+0.00%                          2   0x4f76c9          ??:?
+0.00%                          2   0x505c4b          malloc.o:?
+0.00%                          2   0x5513e7          ??:?
+0.00%                          2   0x50408e          malloc.o:?
+0.00%                          2   0x56c3f4          printf_fp.o:?
+0.00%                          2   0x56bff0          printf_fp.o:?
+0.00%                          2   0x4fcc70          ??:?
+0.00%                          2   0x475c30          locale-inst.o:?
+0.00%                          2   0x56de99          ??:?
+0.00%                          2   0x50409d          malloc.o:?
+0.00%                          2   0x56cb00          printf_fp.o:?
+0.00%                          2   0x475c1d          locale-inst.o:?
+0.00%                          2   0x5517ee          ??:?
+0.00%                          2   0x47a2bb          ??:?
+0.00%                          2   0x551357          ??:?
+0.00%                          2   0x504089          malloc.o:?
+0.00%                          2   0x56bcff          printf_fp.o:?
+0.00%                          2   0x48891a          ??:?
+0.00%                          2   0x4075e4          /usr/include/c++/13/bits/predefined_ops.h:45
+                                                     /usr/include/c++/13/bits/stl_algo.h:1819
+                                                     /usr/include/c++/13/bits/stl_algo.h:1859
+                                                     /usr/include/c++/13/bits/stl_algo.h:1854
+                                                     /usr/include/c++/13/bits/stl_algo.h:1950
+                                                     /usr/include/c++/13/bits/stl_algo.h:1942
+                                                     /usr/include/c++/13/bits/stl_algo.h:4861
+                                                     /home/harold/project/gapbs/src/tc.cc:87
+0.00%                          2   0x56c8f4          printf_fp.o:?
+0.00%                          2   0x551349          ??:?
+0.00%                          2   0x5517ad          ??:?
+0.00%                          2   0x56ddcb          ??:?
+0.00%                          2   0x56c719          printf_fp.o:?
+0.00%                          1   0x56ca78          printf_fp.o:?
+0.00%                          1   0x56c972          printf_fp.o:?
+0.00%                          1   0x56c919          printf_fp.o:?
+0.00%                          1   0x56cdf5          printf_fp.o:?
+0.00%                          1   0x56c8e5          printf_fp.o:?
+0.00%                          1   0x56c880          printf_fp.o:?
+0.00%                          1   0x56c879          printf_fp.o:?
+0.00%                          1   0x56cc29          printf_fp.o:?
+0.00%                          1   0x56cc15          printf_fp.o:?
+0.00%                          1   0x56cc1d          printf_fp.o:?
+0.00%                          1   0x56ba43          printf_fp.o:?
+0.00%                          1   0x56c48f          printf_fp.o:?
+0.00%                          1   0x56c62c          printf_fp.o:?
+0.00%                          1   0x56c417          printf_fp.o:?
+0.00%                          1   0x56c383          printf_fp.o:?
+0.00%                          1   0x56c6d4          printf_fp.o:?
+0.00%                          1   0x4f5258          ??:?
+0.00%                          1   0x557134          ??:?
+0.00%                          1   0x56d53f          printf_fp.o:?
+0.00%                          1   0x4f4e12          ??:?
+0.00%                          1   0x56c0c9          printf_fp.o:?
+0.00%                          1   0x56b3e5          ??:?
+0.00%                          1   0x56ddbe          ??:?
+0.00%                          1   0x56b394          ??:?
+0.00%                          1   0x5517e0          ??:?
+0.00%                          1   0x5536cd          ??:?
+0.00%                          1   0x40650e          /usr/include/c++/13/bits/basic_string.h:399 (discriminator 2)
+                                                     /usr/include/c++/13/bits/basic_string.h:1458 (discriminator 2)
+                                                     /usr/include/c++/13/bits/basic_string.h:3539 (discriminator 2)
+                                                     /usr/include/c++/13/bits/basic_string.h:3614 (discriminator 2)
+                                                     /home/harold/project/gapbs/src/util.h:31
+0.00%                          1   0x40656a          /home/harold/project/gapbs/src/util.h:32
+0.00%                          1   0x56cbdd          printf_fp.o:?
+0.00%                          1   0x55374a          ??:?
+0.00%                          1   0x5513a0          ??:?
+0.00%                          1   0x5040d2          malloc.o:?
+0.00%                          1   0x5040c8          malloc.o:?
+0.00%                          1   0x506180          malloc.o:?
+0.00%                          1   0x5040c2          malloc.o:?
+0.00%                          1   0x504a2f          malloc.o:?
+0.00%                          1   0x505c62          malloc.o:?
+0.00%                          1   0x48756e          ??:?
+0.00%                          1   0x40770b          /home/harold/project/gapbs/src/tc.cc:99
+0.00%                          1   0x551332          ??:?
+0.00%                          1   0x56b7f3          ??:?
+0.00%                          1   0x56cd63          printf_fp.o:?
+0.00%                          1   0x4fc25f          ??:?
+0.00%                          1   0x4fa1a1          ??:?
+0.00%                          1   0x507b90          ??:?
+0.00%                          1   0x505f74          malloc.o:?
+0.00%                          1   0x49afa5          ??:?
+0.00%                          1   0x487963          ??:?
+0.00%                          1   0x504a22          malloc.o:?
+0.00%                          1   0x56c25f          printf_fp.o:?
+0.00%                          1   0x504cf0          malloc.o:?
+0.00%                          1   0x56c957          printf_fp.o:?
+0.00%                          1   0x499d05          ??:?
+0.00%                          1   0x4060ce          /usr/include/c++/13/bits/predefined_ops.h:45
+                                                     /usr/include/c++/13/bits/stl_algo.h:1877
+                                                     /usr/include/c++/13/bits/stl_algo.h:1899
+                                                     /usr/include/c++/13/bits/stl_algo.h:1931
+0.00%                          1   0x48898c          ??:?
+0.00%                          1   0x510e6a          ??:?
+0.00%                          1   0x43035f          ??:?
+0.00%                          1   0x504a3d          malloc.o:?
+0.00%                          1   0x7ffcaa1ecb75    ??:0
+0.00%                          1   0x487558          ??:?
+0.00%                          1   0x48768e          ??:?
+0.00%                          1   0x48790b          ??:?
+0.00%                          1   0x505c72          malloc.o:?
+0.00%                          1   0x487526          ??:?
+0.00%                          1   0x505be8          malloc.o:?
+0.00%                          1   0x4073e3          /home/harold/project/gapbs/src/tc.cc:83
+0.00%                          1   0x56cbfe          printf_fp.o:?
+0.00%                          1   0x4072e1          /home/harold/project/gapbs/src/generator.h:56
+                                                     /home/harold/project/gapbs/src/benchmark.h:60
+                                                     /home/harold/project/gapbs/src/benchmark.h:55
+                                                     /home/harold/project/gapbs/src/tc.cc:84
+0.00%                          1   0x4f4e25          ??:?
+0.00%                          1   0x5040b9          malloc.o:?
+0.00%                          1   0x56c068          printf_fp.o:?
+0.00%                          1   0x504bfa          malloc.o:?
+0.00%                          1   0x430242          ??:?
+0.00%                          1   0x56cb89          printf_fp.o:?
+0.00%                          1   0x504c10          malloc.o:?
+0.00%                          1   0x4f702c          ??:?
+0.00%                          1   0x504a65          malloc.o:?
+0.00%                          1   0x56bcec          printf_fp.o:?
+0.00%                          1   0x504a80          malloc.o:?
+0.00%                          1   0x5040e2          malloc.o:?
+0.00%                          1   0x504ace          malloc.o:?
+0.00%                          1   0x56b7ce          ??:?
+0.00%                          1   0x504360          malloc.o:?
+0.00%                          1   0x56cc40          printf_fp.o:?
+0.00%                          1   0x56c135          printf_fp.o:?
+0.00%                          1   0x5045c0          malloc.o:?
+0.00%                          1   0x499d0f          ??:?
+0.00%                          1   0x56b9ee          printf_fp.o:?
+0.00%                          1   0x4f700b          ??:?
+0.00%                          1   0x551a84          ??:?
+0.00%                          0   unknown           unknown
+----
+total number of transmitters stalled due to spectre mitigation: 28205204
+total number of cycles in experiment: 250711483
+total percentage blamed due to spectre mitigation 100.00%

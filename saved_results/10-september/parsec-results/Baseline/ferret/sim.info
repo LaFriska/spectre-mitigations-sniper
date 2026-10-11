@@ -1,0 +1,87 @@
+{'benchmarks_revision': ("/bin/sh: 1: cd: can't cd to "
+                         '/home/users/u7869833/spectre-research/sniper-benchmarks',),
+ 'benchmarks_root': ('/home/users/u7869833/spectre-research/sniper-benchmarks',),
+ 'cmdline': ['/home/users/u7869833/project/run-sniper',
+             '-n',
+             '1',
+             '--frontend=pin',
+             '--roi',
+             '-c',
+             'gainestown',
+             '-c',
+             'rob',
+             '-c',
+             'Baseline',
+             '-d',
+             '/home/users/u7869833/project/parsec_results/Baseline/ferret',
+             '--',
+             'bin/ferret',
+             'corel',
+             'lsh',
+             'queries',
+             '10',
+             '20',
+             '1',
+             'output.txt'],
+ 'git_revision': 'ddc5390ce2f5b0e86550e02b958177e121462a55',
+ 'host': 'finch1',
+ 'pin_version': 'unknown',
+ 'rusage': (43624.521821,
+            141.859706,
+            221312,
+            0,
+            0,
+            0,
+            1218866,
+            0,
+            0,
+            0,
+            280,
+            0,
+            0,
+            0,
+            24708543,
+            36874528),
+ 'snipercmd': ['bash',
+               '-c',
+               '/home/users/u7869833/project/lib/sniper -c '
+               '/home/users/u7869833/project/config/base.cfg '
+               '--general/total_cores=1 '
+               '--general/output_dir=/home/users/u7869833/spectre-research/snipersim/parsec_results/Baseline/ferret '
+               '--config=/home/users/u7869833/spectre-research/snipersim/config/nehalem.cfg '
+               '--config=/home/users/u7869833/spectre-research/snipersim/config/gainestown.cfg '
+               '--config=/home/users/u7869833/spectre-research/snipersim/config/rob.cfg '
+               '--config=/home/users/u7869833/spectre-research/snipersim/config/Baseline.cfg '
+               '-g --general/magic=true -g '
+               '--traceinput/stop_with_first_app=true -g '
+               '--traceinput/restart_apps=false -g '
+               '--traceinput/stop_with_first_app=false -g '
+               '--traceinput/enabled=true -g '
+               '--traceinput/emulate_syscalls=true -g --traceinput/num_apps=1 '
+               '-g --traceinput/trace_prefix=/tmp/tmporojruz3/run_benchmarks'],
+ 't_elapsed': 45092.80427336693,
+ 't_start': 1788741623.0072737,
+ 'tracecmds': [['/home/users/u7869833/project/record-trace',
+                '-o',
+                '/tmp/tmporojruz3/run_benchmarks',
+                '--frontend=pin',
+                '--roi',
+                '-e',
+                '1',
+                '-s',
+                '0',
+                '-r',
+                '1',
+                '--follow',
+                '--routine-tracing',
+                '--',
+                'bin/ferret',
+                'corel',
+                'lsh',
+                'queries',
+                '10',
+                '20',
+                '1',
+                'output.txt']],
+ 'user': 'u7869833',
+ 'vmem': 606126080}

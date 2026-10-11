@@ -5,3 +5,5 @@ run-all-benchmarks --parsec -a ferret -m Baseline\ STT\ STTHint -f 1B:3B
 run-all-benchmarks --parsec -a ferret -m Baseline\ STT\ STTHint -f 500M:500M
 run-all-benchmarks --parsec -a ferret -m Baseline\ STT\ STTHint -f 500M:500M
 run-all-benchmarks --parsec -a ferret -m Baseline\ STT\ STTHint -f 100M:500M
+run-all-benchmarks -h
+run-all-benchmarks --parsec -a ferret -i simlarge -m Baseline\ STT\ STTHint -f 100M:500M
