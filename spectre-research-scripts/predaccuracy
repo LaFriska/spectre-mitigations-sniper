@@ -1,0 +1,48 @@
+#!/bin/sh
+
+if [ -z "$SNIPER_ROOT" ]; then
+    echo "SNIPER_ROOT undefined: please run '. env.sh' in sniper root first" >&2
+    exit 1
+fi
+
+usage() {
+    echo "usage: $0 -d <path>" >&2
+    exit 1
+}
+
+DIR=
+while getopts "d:" opt; do
+    case "$opt" in
+        d) DIR="$OPTARG" ;;
+        *) usage ;;
+    esac
+done
+shift $((OPTIND - 1))
+
+# -d is required, and nothing else may follow it
+if [ -z "$DIR" ] || [ "$#" -ne 0 ]; then
+    usage
+fi
+
+if [ ! -d "$DIR/STTHint" ]; then
+    echo "error: $DIR/STTHint does not exist" >&2
+    exit 1
+fi
+
+printf "%-12s %12s %12s %10s\n" mitigation correct mispredict missrate
+for mitdir in "$DIR"/STTHint/*/; do
+    [ -d "$mitdir" ] || continue
+    mitigation=$(basename "$mitdir")
+
+    correct=$($SNIPER_ROOT/tools/get_stat.py "$mitdir" rob_timer.numCorrectHintPrediction)
+    mispredict=$($SNIPER_ROOT/tools/get_stat.py "$mitdir" rob_timer.numHintMisprediction)
+
+    if [ -z "$correct" ] || [ -z "$mispredict" ]; then
+        echo "warning: missing stats for $mitigation, skipping" >&2
+        continue
+    fi
+
+    missrate=$(awk -v c="$correct" -v m="$mispredict" \
+        'BEGIN { t = c + m; if (t == 0) print "n/a"; else printf "%.4f%%", 100 * m / t }')
+    printf "%-12s %12s %12s %10s\n" "$mitigation" "$correct" "$mispredict" "$missrate"
+done

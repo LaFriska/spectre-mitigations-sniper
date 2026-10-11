@@ -1,0 +1,5 @@
+Created as of 11 October 2026, contains log of run-all-benchmark commands.
+run-all-benchmarks --gap --no-parallel -s 8 -k bfs -m Baseline
+run-all-benchmarks -h
+run-all-benchmarks --parsec -a ferret -m Baseline\ STT\ STTHint -f 1B:3B
+run-all-benchmarks --parsec -a ferret -m Baseline\ STT\ STTHint -f 500M:500M
