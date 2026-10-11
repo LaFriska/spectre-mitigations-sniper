@@ -1,7 +1,14 @@
-#!/bin/sh
+#!/bin/bash
 
 # This is a wrapper around run-benchmark to run several benchmarks
 # at once, collecting a suite of experimental results.
+
+# append to our experiment log
+logPath=$SNIPER_ROOT/experiment-log.txt
+log_cmd="run-all-benchmarks $(printf '%q ' "$@")"
+log_tmp=$(mktemp)
+cat $logPath <(echo $log_cmd) > $log_tmp
+mv $log_tmp $logPath
 
 if [ -z "$SNIPER_ROOT" ]; then
     echo "SNIPER_ROOT undefined: please run '. env.sh' in sniper root first" >&2
@@ -205,6 +212,7 @@ run_one_gap(){
     # taskset -c "$cpu" run-benchmark "$k" "$size" "$m" 1 "$m" --roi >$redirection 2>&1
     taskset -c "$cpu" run-benchmark "$k" "$size" "$m" 1 "$m" --roi
 }
+
 
 if [ "$parallel" = false ]; then 
     echo "Running experiments with a single core, this might be slow, use -p or --parallel to run with multiple cores."\
