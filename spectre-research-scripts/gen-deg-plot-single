@@ -1,0 +1,131 @@
+#!/usr/bin/env python3
+
+"""
+Generates a matplotlib bar chart of the CPI performance degradation of one
+sniper experiment configuration relative to another (e.g. STT vs Baseline),
+over every benchmark name common to both. Uses the sibling 'deg' script to
+compute the degradation for each benchmark.
+"""
+
+import argparse
+import json
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+
+# bars taller than this are clipped to it and labelled with their true height
+YLIM = 100
+
+
+def usage_env():
+    print("SNIPER_ROOT undefined: please run '. env.sh' in sniper root first", file=sys.stderr)
+
+
+def parse_args():
+    parser = argparse.ArgumentParser(
+        description="Plot CPI performance degradation between two sniper experiment "
+                     "configurations as a bar chart, over every benchmark common to both."
+    )
+    parser.add_argument("-d", "--dir", required=True, type=Path,
+                         help="results directory containing one subdirectory per configuration, "
+                              "e.g. <dir>/Baseline/<name> and <dir>/STT/<name>")
+    parser.add_argument("-b", "--baseline", default="Baseline",
+                         help="name of the baseline configuration directory (default: Baseline)")
+    parser.add_argument("-s", "--worse", default="STT",
+                         help="name of the configuration directory to compare against the "
+                              "baseline (default: STT)")
+    parser.add_argument("-o", "--output", default=Path("degradation.png"), type=Path,
+                         help="file to save the plot to (default: degradation.png)")
+    parser.add_argument("--title", default=None,
+                         help="title for the plot (default: auto-generated from -b/-s)")
+    parser.add_argument("-t", "--benchmark-name", default=None,
+                         help="name of the benchmark suite to include in the plot title, "
+                              "e.g. -t \"GAP benchmarks\" or -t \"PARSEC benchmarks\"")
+    return parser.parse_args()
+
+
+def get_degradations(dir_, baseline, worse):
+    result = subprocess.run(
+        ["deg", "-d", str(dir_), "-b", baseline, "-s", worse, "--json"],
+        capture_output=True,
+        text=True,
+    )
+    if result.returncode != 0:
+        print(result.stderr, file=sys.stderr, end="")
+        sys.exit(result.returncode)
+    return json.loads(result.stdout)
+
+
+def plot_degradations(degradations, baseline, worse, title, benchmark_name):
+    names = sorted(degradations, key=lambda n: degradations[n])
+    values = [degradations[n] * 100 for n in names]
+
+    fig, ax = plt.subplots(figsize=(max(6, len(names) * 0.6), 5))
+    colours = ["tab:red" if v >= 0 else "tab:green" for v in values]
+    ax.bar(names, values, color=colours)
+    ax.axhline(0, color="black", linewidth=0.8)
+
+    # bars are clipped at YLIM, so label any that overflows with its true height
+    overflows = [v > YLIM for v in values]
+    for i, v in enumerate(values):
+        if overflows[i]:
+            ax.annotate(
+                f"{v:.1f}%",
+                xy=(i, YLIM),
+                xytext=(0, 2),
+                textcoords="offset points",
+                ha="center",
+                va="bottom",
+                fontsize=7,
+                annotation_clip=False,
+            )
+
+    avg = sum(values) / len(values)
+    ax.axhline(avg, color="tab:blue", linestyle="--", linewidth=1, label=f"average = {avg:.2f}%")
+    ax.legend()
+
+    ax.set_xlabel("Benchmark")
+    ax.set_ylabel(f"CPI degradation of {worse} over {baseline} (%)")
+    default_title = f"Performance degradation"
+    if benchmark_name:
+        default_title += f" ({benchmark_name})"
+    # leave room above the axes for the overflow labels
+    ax.set_title(title or default_title, pad=14 if any(overflows) else None)
+    ax.set_xticks(range(len(names)))
+    ax.set_xticklabels(names, rotation=45, ha="right")
+    ax.set_ylim(0, YLIM)
+    fig.tight_layout()
+
+    return fig
+
+
+def main():
+    sniper_root = os.environ.get("SNIPER_ROOT")
+    if sniper_root is None:
+        usage_env()
+        return 1
+
+    if shutil.which("deg") is None:
+        print("deg undefined: please run '. env.sh' in sniper root first", file=sys.stderr)
+        return 1
+
+    args = parse_args()
+
+    if not args.dir.is_dir():
+        print(f"error: {args.dir} does not exist", file=sys.stderr)
+        return 1
+
+    degradations = get_degradations(args.dir, args.baseline, args.worse)
+
+    fig = plot_degradations(degradations, args.baseline, args.worse, args.title, args.benchmark_name)
+    fig.savefig(args.output)
+    print(f"saved plot to {args.output}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
