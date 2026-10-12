@@ -1,0 +1,24 @@
+[SNIPER] Start
+[STOPBYICOUNT] Starting after 3000000000 instructions
+[STOPBYICOUNT] Then stopping after simulating 3000000000 instructions in detail
+[SNIPER] --------------------------------------------------------------------------------
+[SNIPER] Sniper using SIFT/trace-driven frontend
+[SNIPER] Running in script-driven instrumenation mode (--roi-script)
+[SNIPER] Using CACHE_ONLY mode for warmup
+[SNIPER] Using DETAILED mode for detailed
+[SNIPER] --------------------------------------------------------------------------------
+PARSEC Benchmark Suite Version 3.0-beta-20150206
+[HOOKS] PARSEC Hooks Version 1.2
+[HOOKS] Entering ROI
+[SNIPER] Enabling performance models
+[SNIPER] Setting instrumentation mode to DETAILED
+[SNIPER] Disabling performance models
+[SNIPER] Leaving ROI after 7317.89 seconds
+[SNIPER] Simulated 3000.0M instructions, 10002.7M cycles, 0.30 IPC
+[SNIPER] Simulation Time 3.760
+[SNIPER] Simulation speed 410.0 KIPS (410.0 KIPS / target core - 2439.3ns/instr)
+[SNIPER] Sampling: executed 13.22% of simulated time in detailed mode
+[SNIPER] Setting instrumentation mode to FAST_FORWARD
+[RECORD-TRACE] Using Pin frontend (frontend/pin-frontend)
+[SNIPER] End
+[SNIPER] Elapsed time: 8941.72 seconds

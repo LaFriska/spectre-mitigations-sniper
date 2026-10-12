@@ -1,0 +1,80 @@
+{'benchmarks_revision': ("/bin/sh: 1: cd: can't cd to "
+                         '/home/users/u7869833/spectre-research/sniper-benchmarks',),
+ 'benchmarks_root': ('/home/users/u7869833/spectre-research/sniper-benchmarks',),
+ 'cmdline': ['/home/users/u7869833/project/run-sniper',
+             '-n',
+             '1',
+             '--frontend=pin',
+             '-s',
+             'stop-by-icount:3000000000:3000000000',
+             '--roi-script',
+             '-c',
+             'gainestown',
+             '-c',
+             'rob',
+             '-c',
+             'Baseline',
+             '-d',
+             '/home/users/u7869833/project/parsec_results/Baseline/freqmine',
+             '--',
+             'bin/freqmine',
+             'kosarak_500k.dat',
+             '410'],
+ 'git_revision': 'eb13104d03332ddd2f764354771fd85f03aaf62f',
+ 'host': 'finch1',
+ 'pin_version': 'unknown',
+ 'rusage': (8368.386331,
+            70.917433,
+            209664,
+            0,
+            0,
+            0,
+            283885,
+            0,
+            0,
+            0,
+            280,
+            0,
+            0,
+            0,
+            17090739,
+            18612451),
+ 'snipercmd': ['bash',
+               '-c',
+               '/home/users/u7869833/project/lib/sniper -c '
+               '/home/users/u7869833/project/config/base.cfg '
+               '--general/total_cores=1 '
+               '--general/output_dir=/home/users/u7869833/spectre-research/snipersim/parsec_results/Baseline/freqmine '
+               '--config=/home/users/u7869833/spectre-research/snipersim/config/nehalem.cfg '
+               '--config=/home/users/u7869833/spectre-research/snipersim/config/gainestown.cfg '
+               '--config=/home/users/u7869833/spectre-research/snipersim/config/rob.cfg '
+               '--config=/home/users/u7869833/spectre-research/snipersim/config/Baseline.cfg '
+               '-g --general/roi_script=true -g '
+               '--traceinput/stop_with_first_app=true -g '
+               '--traceinput/restart_apps=false -g --hooks/numscripts=1 -g '
+               '--hooks/script0name=/home/users/u7869833/spectre-research/snipersim/parsec_results/Baseline/freqmine/sim.scripts.py '
+               '-g --hooks/script0args= -g '
+               '--traceinput/stop_with_first_app=false -g '
+               '--traceinput/enabled=true -g '
+               '--traceinput/emulate_syscalls=true -g --traceinput/num_apps=1 '
+               '-g --traceinput/trace_prefix=/tmp/tmprm1gys0h/run_benchmarks'],
+ 't_elapsed': 8941.715698480606,
+ 't_start': 1791728483.3463025,
+ 'tracecmds': [['/home/users/u7869833/project/record-trace',
+                '-o',
+                '/tmp/tmprm1gys0h/run_benchmarks',
+                '--frontend=pin',
+                '-e',
+                '1',
+                '-s',
+                '0',
+                '-r',
+                '1',
+                '--follow',
+                '--routine-tracing',
+                '--',
+                'bin/freqmine',
+                'kosarak_500k.dat',
+                '410']],
+ 'user': 'u7869833',
+ 'vmem': 609333248}

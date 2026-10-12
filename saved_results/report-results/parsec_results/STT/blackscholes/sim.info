@@ -1,0 +1,79 @@
+{'benchmarks_revision': ("/bin/sh: 1: cd: can't cd to "
+                         '/home/users/u7869833/spectre-research/sniper-benchmarks',),
+ 'benchmarks_root': ('/home/users/u7869833/spectre-research/sniper-benchmarks',),
+ 'cmdline': ['/home/users/u7869833/project/run-sniper',
+             '-n',
+             '1',
+             '--frontend=pin',
+             '--roi',
+             '-c',
+             'gainestown',
+             '-c',
+             'rob',
+             '-c',
+             'STT',
+             '-d',
+             '/home/users/u7869833/project/parsec_results/STT/blackscholes',
+             '--',
+             'bin/blackscholes',
+             '1',
+             'in_16K.txt',
+             'prices.txt'],
+ 'git_revision': 'eb13104d03332ddd2f764354771fd85f03aaf62f',
+ 'host': 'finch1',
+ 'pin_version': 'unknown',
+ 'rusage': (4594.344063,
+            6.334502,
+            153216,
+            0,
+            0,
+            0,
+            79487,
+            0,
+            0,
+            0,
+            288,
+            0,
+            0,
+            0,
+            160231,
+            937904),
+ 'snipercmd': ['bash',
+               '-c',
+               '/home/users/u7869833/project/lib/sniper -c '
+               '/home/users/u7869833/project/config/base.cfg '
+               '--general/total_cores=1 '
+               '--general/output_dir=/home/users/u7869833/spectre-research/snipersim/parsec_results/STT/blackscholes '
+               '--config=/home/users/u7869833/spectre-research/snipersim/config/nehalem.cfg '
+               '--config=/home/users/u7869833/spectre-research/snipersim/config/gainestown.cfg '
+               '--config=/home/users/u7869833/spectre-research/snipersim/config/rob.cfg '
+               '--config=/home/users/u7869833/spectre-research/snipersim/config/STT.cfg '
+               '-g --general/magic=true -g '
+               '--traceinput/stop_with_first_app=true -g '
+               '--traceinput/restart_apps=false -g '
+               '--traceinput/stop_with_first_app=false -g '
+               '--traceinput/enabled=true -g '
+               '--traceinput/emulate_syscalls=true -g --traceinput/num_apps=1 '
+               '-g --traceinput/trace_prefix=/tmp/tmpg7aga57e/run_benchmarks'],
+ 't_elapsed': 4713.352881669998,
+ 't_start': 1791728507.4109952,
+ 'tracecmds': [['/home/users/u7869833/project/record-trace',
+                '-o',
+                '/tmp/tmpg7aga57e/run_benchmarks',
+                '--frontend=pin',
+                '--roi',
+                '-e',
+                '1',
+                '-s',
+                '0',
+                '-r',
+                '1',
+                '--follow',
+                '--routine-tracing',
+                '--',
+                'bin/blackscholes',
+                '1',
+                'in_16K.txt',
+                'prices.txt']],
+ 'user': 'u7869833',
+ 'vmem': 605155328}

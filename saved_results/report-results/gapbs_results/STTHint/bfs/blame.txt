@@ -1,0 +1,613 @@
+processed 0/239 entries
+processed 100/239 entries
+processed 200/239 entries
+processed 0/301 entries
+processed 100/301 entries
+processed 200/301 entries
+processed 300/301 entries
+saved instruction blame stack to gapbs_results//STTHint/bfs/blame_stack.png
+---- Accessor blame ----
+percentage blamed (%)instructions stalled   address           location
+94.05%                    892856   0x407373          /home/users/u7869833/project/gapbs/src/bitmap.h:62 (discriminator 2)
+                                                     /home/users/u7869833/project/gapbs/src/bfs.cc:56
+3.44%                      32629   0x407356          /home/users/u7869833/project/gapbs/src/bitmap.h:62
+                                                     /home/users/u7869833/project/gapbs/src/bfs.cc:56
+1.29%                      12287   0x40739a          /home/users/u7869833/project/gapbs/src/bitmap.h:50 (discriminator 2)
+                                                     /home/users/u7869833/project/gapbs/src/bfs.cc:59
+0.73%                       6976   0x407430          /home/users/u7869833/project/gapbs/src/bfs.cc:77
+0.37%                       3476   0x407498          /home/users/u7869833/project/gapbs/src/sliding_queue.h:81
+                                                     /home/users/u7869833/project/gapbs/src/bfs.cc:76
+0.00%                         28   0x7ffe06bc1b11    ??:0
+0.00%                         28   0x56b0d2          printf_fp.o:?
+0.00%                         27   0x503729          malloc.o:?
+0.00%                         24   0x407b10          /home/users/u7869833/project/gapbs/src/bfs.cc:97
+                                                     /home/users/u7869833/project/gapbs/src/bfs.cc:156
+0.00%                         24   0x503751          malloc.o:?
+0.00%                         24   0x41ecc1          ??:?
+0.00%                         23   0x7ffe06bc1af3    ??:0
+0.00%                         22   0x5036f9          malloc.o:?
+0.00%                         19   0x50526f          malloc.o:?
+0.00%                         17   0x504075          malloc.o:?
+0.00%                         16   0x56ba30          printf_fp.o:?
+0.00%                         16   0x5036e1          malloc.o:?
+0.00%                         16   0x7ffe06bc1b75    ??:0
+0.00%                         15   0x50370d          malloc.o:?
+0.00%                         14   0x486d4e          ??:?
+0.00%                         13   0x4f49d7          ??:?
+0.00%                         13   0x5036fe          malloc.o:?
+0.00%                         13   0x4f6d7d          ??:?
+0.00%                         13   0x504230          malloc.o:?
+0.00%                         12   0x4f6d91          ??:?
+0.00%                         11   0x582120          ??:?
+0.00%                         11   0x5057f0          malloc.o:?
+0.00%                         11   0x5057c2          malloc.o:?
+0.00%                         10   0x48797a          ??:?
+0.00%                         10   0x50734b          ??:?
+0.00%                          9   0x56ba57          printf_fp.o:?
+0.00%                          9   0x503738          malloc.o:?
+0.00%                          9   0x5052f0          malloc.o:?
+0.00%                          9   0x5052aa          malloc.o:?
+0.00%                          9   0x50406b          malloc.o:?
+0.00%                          9   0x5040ad          malloc.o:?
+0.00%                          9   0x50409f          malloc.o:?
+0.00%                          9   0x56b0b8          printf_fp.o:?
+0.00%                          9   0x5039a9          malloc.o:?
+0.00%                          9   0x5039ad          malloc.o:?
+0.00%                          9   0x5055e4          malloc.o:?
+0.00%                          9   0x505258          malloc.o:?
+0.00%                          8   0x56b02a          printf_fp.o:?
+0.00%                          8   0x56af88          ??:?
+0.00%                          8   0x5052e2          malloc.o:?
+0.00%                          8   0x56afb8          ??:?
+0.00%                          8   0x5052d2          malloc.o:?
+0.00%                          8   0x504055          malloc.o:?
+0.00%                          8   0x7ffe06bc1b3d    ??:0
+0.00%                          8   0x7ffe06bc1ae6    ??:0
+0.00%                          7   0x56b660          printf_fp.o:?
+0.00%                          7   0x56b68e          printf_fp.o:?
+0.00%                          7   0x56ba0f          printf_fp.o:?
+0.00%                          7   0x5071f3          ??:?
+0.00%                          7   0x7ffe06bc1b30    ??:0
+0.00%                          7   0x4f6d32          ??:?
+0.00%                          7   0x4f6d29          ??:?
+0.00%                          7   0x503752          malloc.o:?
+0.00%                          7   0x503742          malloc.o:?
+0.00%                          7   0x7ffe06bc1b45    ??:0
+0.00%                          7   0x56b688          printf_fp.o:?
+0.00%                          7   0x505c98          malloc.o:?
+0.00%                          7   0x50437f          malloc.o:?
+0.00%                          7   0x7ffe06bc1b18    ??:0
+0.00%                          7   0x4fc2b3          ??:?
+0.00%                          6   0x56bd08          printf_fp.o:?
+0.00%                          6   0x504092          malloc.o:?
+0.00%                          6   0x4f6e1c          ??:?
+0.00%                          6   0x4f6e15          ??:?
+0.00%                          6   0x5056bd          malloc.o:?
+0.00%                          6   0x56bacf          printf_fp.o:?
+0.00%                          6   0x5042b6          malloc.o:?
+0.00%                          6   0x507200          ??:?
+0.00%                          5   0x56b641          printf_fp.o:?
+0.00%                          5   0x4fc2a3          ??:?
+0.00%                          5   0x5078a1          ??:?
+0.00%                          5   0x54062c          ??:?
+0.00%                          5   0x505781          malloc.o:?
+0.00%                          5   0x505d13          malloc.o:?
+0.00%                          5   0x56b677          printf_fp.o:?
+0.00%                          5   0x51355b          ??:?
+0.00%                          5   0x48785b          ??:?
+0.00%                          5   0x5039c0          malloc.o:?
+0.00%                          5   0x4fc2aa          ??:?
+0.00%                          5   0x56af64          ??:?
+0.00%                          5   0x505820          malloc.o:?
+0.00%                          5   0x505752          malloc.o:?
+0.00%                          5   0x5055ca          malloc.o:?
+0.00%                          5   0x5055ce          malloc.o:?
+0.00%                          5   0x504366          malloc.o:?
+0.00%                          5   0x50426a          malloc.o:?
+0.00%                          4   0x56b755          printf_fp.o:?
+0.00%                          4   0x56b664          printf_fp.o:?
+0.00%                          4   0x56b02e          printf_fp.o:?
+0.00%                          4   0x487988          ??:?
+0.00%                          4   0x4f6d39          ??:?
+0.00%                          4   0x407425          /home/users/u7869833/project/gapbs/src/bfs.cc:76
+0.00%                          4   0x407345          /home/users/u7869833/project/gapbs/src/graph.h:220
+                                                     /home/users/u7869833/project/gapbs/src/bfs.cc:55
+0.00%                          4   0x56b083          printf_fp.o:?
+0.00%                          4   0x5040df          malloc.o:?
+0.00%                          4   0x504360          malloc.o:?
+0.00%                          4   0x5050aa          malloc.o:?
+0.00%                          4   0x50413e          malloc.o:?
+0.00%                          4   0x504280          malloc.o:?
+0.00%                          4   0x5040d5          malloc.o:?
+0.00%                          4   0x5039d0          malloc.o:?
+0.00%                          4   0x503c30          malloc.o:?
+0.00%                          4   0x5040f0          malloc.o:?
+0.00%                          3   0x54e5d7          ??:?
+0.00%                          3   0x54e5cb          ??:?
+0.00%                          3   0x4f49d8          ??:?
+0.00%                          3   0x56b017          printf_fp.o:?
+0.00%                          3   0x56c158          printf_fp.o:?
+0.00%                          3   0x56c140          printf_fp.o:?
+0.00%                          3   0x487960          ??:?
+0.00%                          3   0x56c144          printf_fp.o:?
+0.00%                          3   0x47992b          ??:?
+0.00%                          3   0x56b7c0          printf_fp.o:?
+0.00%                          3   0x488012          ??:?
+0.00%                          3   0x479960          ??:?
+0.00%                          3   0x487f6a          ??:?
+0.00%                          3   0x487964          ??:?
+0.00%                          3   0x487f4f          ??:?
+0.00%                          3   0x5071e1          ??:?
+0.00%                          3   0x54e5cf          ??:?
+0.00%                          3   0x53a9e4          ??:?
+0.00%                          3   0x56c3b1          printf_fp.o:?
+0.00%                          2   0x56b705          printf_fp.o:?
+0.00%                          2   0x56b6f0          printf_fp.o:?
+0.00%                          2   0x56b650          printf_fp.o:?
+0.00%                          2   0x56d540          ??:?
+0.00%                          2   0x552d8a          ??:?
+0.00%                          2   0x56ae33          ??:?
+0.00%                          2   0x550a27          ??:?
+0.00%                          2   0x56bf34          printf_fp.o:?
+0.00%                          2   0x56b99b          printf_fp.o:?
+0.00%                          2   0x56b032          printf_fp.o:?
+0.00%                          2   0x56ba34          printf_fp.o:?
+0.00%                          2   0x56b630          printf_fp.o:?
+0.00%                          2   0x56d3fe          ??:?
+0.00%                          2   0x550e2e          ??:?
+0.00%                          2   0x550ded          ??:?
+0.00%                          2   0x56b33f          printf_fp.o:?
+0.00%                          2   0x550997          ??:?
+0.00%                          2   0x550989          ??:?
+0.00%                          2   0x550968          ??:?
+0.00%                          2   0x407466          /home/users/u7869833/project/gapbs/src/bfs.cc:79
+0.00%                          2   0x505ee0          malloc.o:?
+0.00%                          2   0x505ea6          malloc.o:?
+0.00%                          2   0x4752a0          locale-inst.o:?
+0.00%                          2   0x56c081          printf_fp.o:?
+0.00%                          2   0x56b775          printf_fp.o:?
+0.00%                          2   0x487f8a          ??:?
+0.00%                          2   0x47528d          locale-inst.o:?
+0.00%                          2   0x4fc2e0          ??:?
+0.00%                          2   0x407c8c          /home/users/u7869833/project/gapbs/src/sliding_queue.h:43
+                                                     /home/users/u7869833/project/gapbs/src/bfs.cc:193
+0.00%                          2   0x406bda          /home/users/u7869833/project/gapbs/src/util.h:32
+0.00%                          2   0x56b6ab          printf_fp.o:?
+0.00%                          2   0x56beed          printf_fp.o:?
+0.00%                          2   0x56b6bb          printf_fp.o:?
+0.00%                          2   0x56d4d9          ??:?
+0.00%                          2   0x407a95          /home/users/u7869833/project/gapbs/src/graph.h:206
+                                                     /home/users/u7869833/project/gapbs/src/bfs.cc:152
+0.00%                          2   0x56c1c9          printf_fp.o:?
+0.00%                          2   0x56d40b          ??:?
+0.00%                          1   0x406bc6          /home/users/u7869833/project/gapbs/src/util.h:32
+0.00%                          1   0x56c0b8          printf_fp.o:?
+0.00%                          1   0x56c435          printf_fp.o:?
+0.00%                          1   0x56bec0          printf_fp.o:?
+0.00%                          1   0x56c255          printf_fp.o:?
+0.00%                          1   0x56c23e          printf_fp.o:?
+0.00%                          1   0x56bd14          printf_fp.o:?
+0.00%                          1   0x56ba3b          printf_fp.o:?
+0.00%                          1   0x56b9c3          printf_fp.o:?
+0.00%                          1   0x56b930          printf_fp.o:?
+0.00%                          1   0x56b89f          printf_fp.o:?
+0.00%                          1   0x556774          ??:?
+0.00%                          1   0x56c3a3          printf_fp.o:?
+0.00%                          1   0x4f4482          ??:?
+0.00%                          1   0x4f447e          ??:?
+0.00%                          1   0x56cbbd          printf_fp.o:?
+0.00%                          1   0x56b6a8          printf_fp.o:?
+0.00%                          1   0x56bd0f          printf_fp.o:?
+0.00%                          1   0x56b709          printf_fp.o:?
+0.00%                          1   0x56bf59          printf_fp.o:?
+0.00%                          1   0x56a9f4          ??:?
+0.00%                          1   0x552d0d          ??:?
+0.00%                          1   0x49a615          ??:?
+0.00%                          1   0x405721          /home/users/u7869833/project/gapbs/src/benchmark.h:130 (discriminator 1)
+                                                     /home/users/u7869833/project/gapbs/src/bfs.cc:279
+0.00%                          1   0x56c21d          printf_fp.o:?
+0.00%                          1   0x56b328          printf_fp.o:?
+0.00%                          1   0x4f48c8          ??:?
+0.00%                          1   0x4056ef          /home/users/u7869833/project/gapbs/src/pvector.h:86
+                                                     /home/users/u7869833/project/gapbs/src/pvector.h:94
+                                                     /home/users/u7869833/project/gapbs/src/benchmark.h:114
+                                                     /home/users/u7869833/project/gapbs/src/bfs.cc:279
+0.00%                          1   0x406bcb          /home/users/u7869833/project/gapbs/src/util.h:32
+0.00%                          1   0x4f4495          ??:?
+0.00%                          1   0x56bf97          printf_fp.o:?
+0.00%                          1   0x56a9d4          ??:?
+0.00%                          1   0x56beb9          printf_fp.o:?
+0.00%                          1   0x56c24f          printf_fp.o:?
+0.00%                          1   0x407c1f          /home/users/u7869833/project/gapbs/src/pvector.h:81
+                                                     /home/users/u7869833/project/gapbs/src/bfs.cc:190
+0.00%                          1   0x486fd3          ??:?
+0.00%                          1   0x550972          ??:?
+0.00%                          1   0x47990f          ??:?
+0.00%                          1   0x56aa25          ??:?
+0.00%                          1   0x4798c2          ??:?
+0.00%                          1   0x4fb8cf          ??:?
+0.00%                          1   0x510d22          ??:?
+0.00%                          1   0x56bc6c          printf_fp.o:?
+0.00%                          1   0x56c25d          printf_fp.o:?
+0.00%                          1   0x510ce6          ??:?
+0.00%                          1   0x56bee3          printf_fp.o:?
+0.00%                          1   0x56bfb2          printf_fp.o:?
+0.00%                          1   0x56c269          printf_fp.o:?
+0.00%                          1   0x5509e0          ??:?
+0.00%                          1   0x56c280          printf_fp.o:?
+0.00%                          1   0x405705          /home/users/u7869833/project/gapbs/src/benchmark.h:114 (discriminator 2)
+                                                     /home/users/u7869833/project/gapbs/src/bfs.cc:279
+0.00%                          1   0x486cfe          ??:?
+0.00%                          1   0x487ff8          ??:?
+0.00%                          1   0x515900          ??:?
+0.00%                          1   0x510cdf          ??:?
+0.00%                          1   0x407cc3          /home/users/u7869833/project/gapbs/src/bfs.cc:193
+0.00%                          1   0x42f8b2          ??:?
+0.00%                          1   0x54e5c4          ??:?
+0.00%                          1   0x42f9cf          ??:?
+0.00%                          1   0x56bf25          printf_fp.o:?
+0.00%                          1   0x513300          ??:?
+0.00%                          1   0x510d29          ??:?
+0.00%                          1   0x56b32c          printf_fp.o:?
+0.00%                          1   0x56ae0e          ??:?
+0.00%                          1   0x550c7c          ??:?
+0.00%                          1   0x487ffc          ??:?
+0.00%                          1   0x4f669c          ??:?
+0.00%                          1   0x486bde          ??:?
+0.00%                          1   0x4f667b          ??:?
+0.00%                          1   0x550e20          ??:?
+0.00%                          1   0x486b96          ??:?
+0.00%                          1   0x505240          malloc.o:?
+0.00%                          1   0x4068b6          /usr/include/c++/13/bits/basic_string.h:650
+0.00%                          1   0x40745c          /home/users/u7869833/project/gapbs/src/pvector.h:137
+                                                     /home/users/u7869833/project/gapbs/src/bfs.cc:79
+0.00%                          1   0x407d1b          /home/users/u7869833/project/gapbs/src/bfs.cc:177
+0.00%                          0   unknown           unknown
+----
+total number of accessor instructions stalled due to spectre mitigation: 949343
+total number of cycles in experiment: 49761190
+total percentage blamed due to spectre mitigation 100.00%
+
+---- Transmitter blame ----
+percentage blamed (%)instructions stalled   address           location
+94.06%                    892856   0x40737b          /home/users/u7869833/project/gapbs/src/bfs.cc:56
+3.44%                      32629   0x407373          /home/users/u7869833/project/gapbs/src/bitmap.h:62 (discriminator 2)
+                                                     /home/users/u7869833/project/gapbs/src/bfs.cc:56
+1.29%                      12287   0x40739a          /home/users/u7869833/project/gapbs/src/bitmap.h:50 (discriminator 2)
+                                                     /home/users/u7869833/project/gapbs/src/bfs.cc:59
+0.37%                       3488   0x407442          /home/users/u7869833/project/gapbs/src/graph.h:115
+                                                     /home/users/u7869833/project/gapbs/src/graph.h:111
+                                                     /home/users/u7869833/project/gapbs/src/graph.h:215
+                                                     /home/users/u7869833/project/gapbs/src/bfs.cc:78
+0.37%                       3488   0x40743e          /home/users/u7869833/project/gapbs/src/graph.h:116
+                                                     /home/users/u7869833/project/gapbs/src/graph.h:111
+                                                     /home/users/u7869833/project/gapbs/src/graph.h:215
+                                                     /home/users/u7869833/project/gapbs/src/bfs.cc:78
+0.37%                       3476   0x4074af          /home/users/u7869833/project/gapbs/src/bfs.cc:76
+0.00%                         24   0x407b24          /home/users/u7869833/project/gapbs/src/bitmap.h:57 (discriminator 1)
+                                                     /home/users/u7869833/project/gapbs/src/bfs.cc:98 (discriminator 1)
+                                                     /home/users/u7869833/project/gapbs/src/bfs.cc:156
+0.00%                         23   0x7ffe06bc1afa    ??:0
+0.00%                         21   0x7ffe06bc1b34    ??:0
+0.00%                         18   0x503730          malloc.o:?
+0.00%                         16   0x7ffe06bc1b78    ??:0
+0.00%                         15   0x503707          malloc.o:?
+0.00%                         15   0x503711          malloc.o:?
+0.00%                         13   0x41ecc2          ??:?
+0.00%                         13   0x50370d          malloc.o:?
+0.00%                         13   0x5820f0          ??:?
+0.00%                         11   0x5036ef          malloc.o:?
+0.00%                         11   0x58212c          ??:?
+0.00%                          9   0x5040b1          malloc.o:?
+0.00%                          9   0x503732          malloc.o:?
+0.00%                          9   0x50406f          malloc.o:?
+0.00%                          9   0x5039b6          malloc.o:?
+0.00%                          9   0x505262          malloc.o:?
+0.00%                          9   0x50373c          malloc.o:?
+0.00%                          9   0x5052b5          malloc.o:?
+0.00%                          9   0x5040a7          malloc.o:?
+0.00%                          9   0x5052f4          malloc.o:?
+0.00%                          9   0x56ba45          printf_fp.o:?
+0.00%                          9   0x5055e5          malloc.o:?
+0.00%                          8   0x5052dc          malloc.o:?
+0.00%                          8   0x5052e6          malloc.o:?
+0.00%                          8   0x581de9          ??:?
+0.00%                          7   0x7ffe06bc1b4b    ??:0
+0.00%                          7   0x505caf          malloc.o:?
+0.00%                          7   0x505294          malloc.o:?
+0.00%                          7   0x4f6d85          ??:?
+0.00%                          7   0x503747          malloc.o:?
+0.00%                          7   0x503742          malloc.o:?
+0.00%                          7   0x4f6d44          ??:?
+0.00%                          7   0x4f6eb0          ??:?
+0.00%                          7   0x4fc2ba          ??:?
+0.00%                          7   0x505284          malloc.o:?
+0.00%                          7   0x486d4f          ??:?
+0.00%                          7   0x504380          malloc.o:?
+0.00%                          7   0x4f48e3          ??:?
+0.00%                          7   0x56b69d          printf_fp.o:?
+0.00%                          7   0x4f48de          ??:?
+0.00%                          7   0x4f48e5          ??:?
+0.00%                          7   0x4f48ea          ??:?
+0.00%                          7   0x56ba21          printf_fp.o:?
+0.00%                          7   0x5071fa          ??:?
+0.00%                          7   0x5057ee          malloc.o:?
+0.00%                          6   0x5056c7          malloc.o:?
+0.00%                          6   0x5042c0          malloc.o:?
+0.00%                          6   0x507207          ??:?
+0.00%                          6   0x4f6e23          ??:?
+0.00%                          6   0x4f6dac          ??:?
+0.00%                          6   0x4f6dfb          ??:?
+0.00%                          6   0x4f6e26          ??:?
+0.00%                          6   0x504099          malloc.o:?
+0.00%                          6   0x4f48c8          ??:?
+0.00%                          6   0x56ba34          printf_fp.o:?
+0.00%                          6   0x4f6db2          ??:?
+0.00%                          5   0x50735b          ??:?
+0.00%                          5   0x5055d7          malloc.o:?
+0.00%                          5   0x505d1f          malloc.o:?
+0.00%                          5   0x505c8a          malloc.o:?
+0.00%                          5   0x513562          ??:?
+0.00%                          5   0x505c86          malloc.o:?
+0.00%                          5   0x50436d          malloc.o:?
+0.00%                          5   0x507352          ??:?
+0.00%                          5   0x5039c1          malloc.o:?
+0.00%                          5   0x4fc2b1          ??:?
+0.00%                          5   0x504258          malloc.o:?
+0.00%                          5   0x504276          malloc.o:?
+0.00%                          5   0x50578b          malloc.o:?
+0.00%                          5   0x48785e          ??:?
+0.00%                          5   0x48797b          ??:?
+0.00%                          5   0x504261          malloc.o:?
+0.00%                          5   0x505824          malloc.o:?
+0.00%                          5   0x503727          malloc.o:?
+0.00%                          5   0x5078ab          ??:?
+0.00%                          5   0x56af69          ??:?
+0.00%                          5   0x50575a          malloc.o:?
+0.00%                          4   0x407433          /home/users/u7869833/project/gapbs/src/graph.h:215
+                                                     /home/users/u7869833/project/gapbs/src/bfs.cc:78
+0.00%                          4   0x5050b4          malloc.o:?
+0.00%                          4   0x5040d9          malloc.o:?
+0.00%                          4   0x505c55          malloc.o:?
+0.00%                          4   0x50408c          malloc.o:?
+0.00%                          4   0x48785b          ??:?
+0.00%                          4   0x56b039          printf_fp.o:?
+0.00%                          4   0x4f6d48          ??:?
+0.00%                          4   0x5040e5          malloc.o:?
+0.00%                          4   0x50413e          malloc.o:?
+0.00%                          4   0x504287          malloc.o:?
+0.00%                          4   0x504364          malloc.o:?
+0.00%                          4   0x7ffe06bc1b56    ??:0
+0.00%                          4   0x50405c          malloc.o:?
+0.00%                          4   0x5041b0          malloc.o:?
+0.00%                          4   0x50407b          malloc.o:?
+0.00%                          4   0x5040df          malloc.o:?
+0.00%                          4   0x5039d8          malloc.o:?
+0.00%                          4   0x50413f          malloc.o:?
+0.00%                          4   0x56b060          printf_fp.o:?
+0.00%                          4   0x53a9f8          ??:?
+0.00%                          4   0x513283          ??:?
+0.00%                          4   0x5057d5          malloc.o:?
+0.00%                          4   0x51324b          ??:?
+0.00%                          4   0x56b05c          printf_fp.o:?
+0.00%                          4   0x503c34          malloc.o:?
+0.00%                          4   0x56b0ca          printf_fp.o:?
+0.00%                          4   0x504106          malloc.o:?
+0.00%                          4   0x7ffe06bc1aed    ??:0
+0.00%                          3   0x5055ca          malloc.o:?
+0.00%                          3   0x56b01e          printf_fp.o:?
+0.00%                          3   0x5071ed          ??:?
+0.00%                          3   0x48796d          ??:?
+0.00%                          3   0x487f73          ??:?
+0.00%                          3   0x5052e2          malloc.o:?
+0.00%                          3   0x56afbf          ??:?
+0.00%                          3   0x479961          ??:?
+0.00%                          3   0x488013          ??:?
+0.00%                          3   0x5055e4          malloc.o:?
+0.00%                          3   0x479935          ??:?
+0.00%                          3   0x5820f3          ??:?
+0.00%                          3   0x487f52          ??:?
+0.00%                          3   0x56b073          printf_fp.o:?
+0.00%                          3   0x4f42fa          ??:?
+0.00%                          3   0x53a9ee          ??:?
+0.00%                          3   0x4f42f6          ??:?
+0.00%                          2   0x54062d          ??:?
+0.00%                          2   0x487f9e          ??:?
+0.00%                          2   0x5132a6          ??:?
+0.00%                          2   0x5057f7          malloc.o:?
+0.00%                          2   0x505ed2          malloc.o:?
+0.00%                          2   0x56b042          printf_fp.o:?
+0.00%                          2   0x505eaa          malloc.o:?
+0.00%                          2   0x40746b          /home/users/u7869833/project/gapbs/src/bfs.cc:80
+0.00%                          2   0x45a80f          ??:?
+0.00%                          2   0x56b637          printf_fp.o:?
+0.00%                          2   0x550991          ??:?
+0.00%                          2   0x56ae34          ??:?
+0.00%                          2   0x487996          ??:?
+0.00%                          2   0x407d20          /home/users/u7869833/project/gapbs/src/bfs.cc:178
+0.00%                          2   0x56b340          printf_fp.o:?
+0.00%                          2   0x56d413          ??:?
+0.00%                          2   0x407d14          /home/users/u7869833/project/gapbs/src/bfs.cc:181
+0.00%                          2   0x407d1b          /home/users/u7869833/project/gapbs/src/bfs.cc:177
+0.00%                          2   0x4fc2eb          ??:?
+0.00%                          2   0x56b9a5          printf_fp.o:?
+0.00%                          2   0x550a28          ??:?
+0.00%                          2   0x504244          malloc.o:?
+0.00%                          2   0x406bb8          /usr/include/c++/13/bits/basic_string.h:223
+                                                     /usr/include/c++/13/bits/basic_string.h:264
+                                                     /usr/include/c++/13/bits/basic_string.h:282
+                                                     /usr/include/c++/13/bits/basic_string.h:804
+                                                     /home/users/u7869833/project/gapbs/src/util.h:31
+0.00%                          2   0x56b9fb          printf_fp.o:?
+0.00%                          2   0x505ece          malloc.o:?
+0.00%                          2   0x5052f0          malloc.o:?
+0.00%                          2   0x55099f          ??:?
+0.00%                          2   0x550df4          ??:?
+0.00%                          2   0x550e36          ??:?
+0.00%                          2   0x56d410          ??:?
+0.00%                          2   0x552d8b          ??:?
+0.00%                          2   0x505ef7          malloc.o:?
+0.00%                          2   0x55096c          ??:?
+0.00%                          2   0x56b66b          printf_fp.o:?
+0.00%                          2   0x56b671          printf_fp.o:?
+0.00%                          2   0x40734d          /home/users/u7869833/project/gapbs/src/graph.h:115
+                                                     /home/users/u7869833/project/gapbs/src/graph.h:111
+                                                     /home/users/u7869833/project/gapbs/src/graph.h:220
+                                                     /home/users/u7869833/project/gapbs/src/bfs.cc:55
+0.00%                          2   0x56bf3c          printf_fp.o:?
+0.00%                          2   0x56d4da          ??:?
+0.00%                          2   0x406bdb          /home/users/u7869833/project/gapbs/src/util.h:32
+0.00%                          2   0x5132aa          ??:?
+0.00%                          2   0x407349          /home/users/u7869833/project/gapbs/src/graph.h:116
+                                                     /home/users/u7869833/project/gapbs/src/graph.h:111
+                                                     /home/users/u7869833/project/gapbs/src/graph.h:220
+                                                     /home/users/u7869833/project/gapbs/src/bfs.cc:55
+0.00%                          2   0x4f5769          ??:?
+0.00%                          2   0x475290          locale-inst.o:?
+0.00%                          1   0x406bc6          /home/users/u7869833/project/gapbs/src/util.h:32
+0.00%                          1   0x54e5db          ??:?
+0.00%                          1   0x54e5c9          ??:?
+0.00%                          1   0x56ae12          ??:?
+0.00%                          1   0x56b335          printf_fp.o:?
+0.00%                          1   0x5132c0          ??:?
+0.00%                          1   0x56bfba          printf_fp.o:?
+0.00%                          1   0x56bf9e          printf_fp.o:?
+0.00%                          1   0x56bf60          printf_fp.o:?
+0.00%                          1   0x56bf53          printf_fp.o:?
+0.00%                          1   0x56bf2c          printf_fp.o:?
+0.00%                          1   0x56bec7          printf_fp.o:?
+0.00%                          1   0x56be23          printf_fp.o:?
+0.00%                          1   0x56c263          printf_fp.o:?
+0.00%                          1   0x56c1e1          printf_fp.o:?
+0.00%                          1   0x56b08a          printf_fp.o:?
+0.00%                          1   0x56befd          printf_fp.o:?
+0.00%                          1   0x56b032          printf_fp.o:?
+0.00%                          1   0x56b02a          printf_fp.o:?
+0.00%                          1   0x56bc76          printf_fp.o:?
+0.00%                          1   0x56b9f6          printf_fp.o:?
+0.00%                          1   0x56c28a          printf_fp.o:?
+0.00%                          1   0x56b945          printf_fp.o:?
+0.00%                          1   0x56b8ca          printf_fp.o:?
+0.00%                          1   0x556790          ??:?
+0.00%                          1   0x515907          ??:?
+0.00%                          1   0x488005          ??:?
+0.00%                          1   0x407aa1          /home/users/u7869833/project/gapbs/src/graph.h:206
+                                                     /home/users/u7869833/project/gapbs/src/bfs.cc:152
+0.00%                          1   0x56b892          printf_fp.o:?
+0.00%                          1   0x5036f9          malloc.o:?
+0.00%                          1   0x503713          malloc.o:?
+0.00%                          1   0x4f57bc          ??:?
+0.00%                          1   0x5036fe          malloc.o:?
+0.00%                          1   0x56b017          printf_fp.o:?
+0.00%                          1   0x56c3c8          printf_fp.o:?
+0.00%                          1   0x56becd          printf_fp.o:?
+0.00%                          1   0x486d0b          ??:?
+0.00%                          1   0x513288          ??:?
+0.00%                          1   0x56afb6          ??:?
+0.00%                          1   0x56c272          printf_fp.o:?
+0.00%                          1   0x56b70d          printf_fp.o:?
+0.00%                          1   0x56c244          printf_fp.o:?
+0.00%                          1   0x56b02e          printf_fp.o:?
+0.00%                          1   0x56c3ab          printf_fp.o:?
+0.00%                          1   0x40a169          /home/users/u7869833/project/gapbs/src/graph.h:226
+0.00%                          1   0x40a186          /home/users/u7869833/project/gapbs/src/graph.h:229
+0.00%                          1   0x54e5e0          ??:?
+0.00%                          1   0x486f7b          ??:?
+0.00%                          1   0x479834          ??:?
+0.00%                          1   0x56ba4e          printf_fp.o:?
+0.00%                          1   0x56bf34          printf_fp.o:?
+0.00%                          1   0x4f4477          ??:?
+0.00%                          1   0x40a126          /usr/include/c++/13/ostream:169
+                                                     /home/users/u7869833/project/gapbs/src/graph.h:224
+0.00%                          1   0x56d544          ??:?
+0.00%                          1   0x4752a1          locale-inst.o:?
+0.00%                          1   0x40a18f          /home/users/u7869833/project/gapbs/src/graph.h:229
+0.00%                          1   0x56c225          printf_fp.o:?
+0.00%                          1   0x487f4f          ??:?
+0.00%                          1   0x5036e1          malloc.o:?
+0.00%                          1   0x405711          /home/users/u7869833/project/gapbs/src/benchmark.h:114 (discriminator 2)
+                                                     /home/users/u7869833/project/gapbs/src/bfs.cc:279
+0.00%                          1   0x42f9d0          ??:?
+0.00%                          1   0x4fb8d7          ??:?
+0.00%                          1   0x4798fb          ??:?
+0.00%                          1   0x4f57bf          ??:?
+0.00%                          1   0x479919          ??:?
+0.00%                          1   0x56cb7f          printf_fp.o:?
+0.00%                          1   0x4f42e8          ??:?
+0.00%                          1   0x407ac0          /home/users/u7869833/project/gapbs/src/bfs.cc:154
+0.00%                          1   0x56a9d9          ??:?
+0.00%                          1   0x40a149          /usr/include/c++/13/ostream:169
+                                                     /home/users/u7869833/project/gapbs/src/graph.h:225
+0.00%                          1   0x503729          malloc.o:?
+0.00%                          1   0x486bdf          ??:?
+0.00%                          1   0x407a9c          /home/users/u7869833/project/gapbs/src/graph.h:206
+                                                     /home/users/u7869833/project/gapbs/src/bfs.cc:152
+0.00%                          1   0x486b96          ??:?
+0.00%                          1   0x510d37          ??:?
+0.00%                          1   0x550e28          ??:?
+0.00%                          1   0x56b083          printf_fp.o:?
+0.00%                          1   0x56aa2c          ??:?
+0.00%                          1   0x407ac7          /home/users/u7869833/project/gapbs/src/bfs.cc:154
+0.00%                          1   0x42f8b9          ??:?
+0.00%                          1   0x56b7a1          printf_fp.o:?
+0.00%                          1   0x56c0c0          printf_fp.o:?
+0.00%                          1   0x407ada          /home/users/u7869833/project/gapbs/src/sliding_queue.h:77
+                                                     /home/users/u7869833/project/gapbs/src/bfs.cc:96
+                                                     /home/users/u7869833/project/gapbs/src/bfs.cc:156
+0.00%                          1   0x407adf          /home/users/u7869833/project/gapbs/src/bitmap.h:56
+                                                     /home/users/u7869833/project/gapbs/src/bfs.cc:98
+                                                     /home/users/u7869833/project/gapbs/src/bfs.cc:156
+0.00%                          1   0x407b32          /home/users/u7869833/project/gapbs/src/bfs.cc:157
+0.00%                          1   0x407bf6          /home/users/u7869833/project/gapbs/src/bfs.cc:172
+0.00%                          1   0x407466          /home/users/u7869833/project/gapbs/src/bfs.cc:79
+0.00%                          1   0x407c38          /home/users/u7869833/project/gapbs/src/bfs.cc:187
+0.00%                          1   0x407c9b          /home/users/u7869833/project/gapbs/src/sliding_queue.h:44
+                                                     /home/users/u7869833/project/gapbs/src/bfs.cc:193
+0.00%                          1   0x507877          ??:?
+0.00%                          1   0x4f448b          ??:?
+0.00%                          1   0x4f5790          ??:?
+0.00%                          1   0x4f669d          ??:?
+0.00%                          1   0x5132c5          ??:?
+0.00%                          1   0x56bd1b          printf_fp.o:?
+0.00%                          1   0x4f4496          ??:?
+0.00%                          1   0x513307          ??:?
+0.00%                          1   0x56b7d1          printf_fp.o:?
+0.00%                          1   0x56b89f          printf_fp.o:?
+0.00%                          1   0x550983          ??:?
+0.00%                          1   0x54e5f2          ??:?
+0.00%                          1   0x406bd4          /home/users/u7869833/project/gapbs/src/util.h:32
+0.00%                          1   0x486b99          ??:?
+0.00%                          1   0x56d54f          ??:?
+0.00%                          1   0x56b05a          printf_fp.o:?
+0.00%                          1   0x505247          malloc.o:?
+0.00%                          1   0x4056f7          /home/users/u7869833/project/gapbs/src/pvector.h:86
+                                                     /home/users/u7869833/project/gapbs/src/pvector.h:94
+                                                     /home/users/u7869833/project/gapbs/src/benchmark.h:114
+                                                     /home/users/u7869833/project/gapbs/src/bfs.cc:279
+0.00%                          1   0x405735          /home/users/u7869833/project/gapbs/src/benchmark.h:130 (discriminator 1)
+                                                     /home/users/u7869833/project/gapbs/src/bfs.cc:279
+0.00%                          1   0x4068b7          /usr/include/c++/13/bits/basic_string.h:650
+0.00%                          1   0x49a623          ??:?
+0.00%                          1   0x552d12          ??:?
+0.00%                          1   0x5509eb          ??:?
+0.00%                          1   0x550c80          ??:?
+0.00%                          1   0x56b6a6          printf_fp.o:?
+0.00%                          1   0x510cf4          ??:?
+0.00%                          1   0x4f447c          ??:?
+0.00%                          1   0x4f44a0          ??:?
+0.00%                          1   0x4f4953          ??:?
+0.00%                          1   0x56b753          printf_fp.o:?
+0.00%                          1   0x56b759          printf_fp.o:?
+0.00%                          1   0x56b75e          printf_fp.o:?
+0.00%                          1   0x4f6685          ??:?
+0.00%                          1   0x4f57ba          ??:?
+0.00%                          1   0x486fd4          ??:?
+0.00%                          1   0x50411b          malloc.o:?
+0.00%                          1   0x56b7ce          printf_fp.o:?
+0.00%                          1   0x407cc4          /home/users/u7869833/project/gapbs/src/bfs.cc:193
+0.00%                          1   0x56b7d5          printf_fp.o:?
+0.00%                          0   unknown           unknown
+----
+total number of transmitter instructions stalled due to spectre mitigation: 949232
+total number of cycles in experiment: 49761190
+total percentage blamed due to spectre mitigation 100.00%

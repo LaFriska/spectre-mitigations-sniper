@@ -1,0 +1,90 @@
+{'benchmarks_revision': ("/bin/sh: 1: cd: can't cd to "
+                         '/home/users/u7869833/spectre-research/sniper-benchmarks',),
+ 'benchmarks_root': ('/home/users/u7869833/spectre-research/sniper-benchmarks',),
+ 'cmdline': ['/home/users/u7869833/project/run-sniper',
+             '-n',
+             '1',
+             '--frontend=pin',
+             '-s',
+             'stop-by-icount:3000000000:3000000000',
+             '--roi-script',
+             '-c',
+             'gainestown',
+             '-c',
+             'rob',
+             '-c',
+             'STTHint',
+             '-d',
+             '/home/users/u7869833/project/parsec_results/STTHint/ferret',
+             '--',
+             'bin/ferret',
+             'corel',
+             'lsh',
+             'queries',
+             '10',
+             '20',
+             '1',
+             'output.txt'],
+ 'git_revision': 'eb13104d03332ddd2f764354771fd85f03aaf62f',
+ 'host': 'finch1',
+ 'pin_version': 'unknown',
+ 'rusage': (12912.965771,
+            59.342778,
+            227584,
+            0,
+            0,
+            0,
+            519910,
+            0,
+            0,
+            0,
+            400,
+            0,
+            0,
+            0,
+            12192743,
+            16396590),
+ 'snipercmd': ['bash',
+               '-c',
+               '/home/users/u7869833/project/lib/sniper -c '
+               '/home/users/u7869833/project/config/base.cfg '
+               '--general/total_cores=1 '
+               '--general/output_dir=/home/users/u7869833/spectre-research/snipersim/parsec_results/STTHint/ferret '
+               '--config=/home/users/u7869833/spectre-research/snipersim/config/nehalem.cfg '
+               '--config=/home/users/u7869833/spectre-research/snipersim/config/gainestown.cfg '
+               '--config=/home/users/u7869833/spectre-research/snipersim/config/rob.cfg '
+               '--config=/home/users/u7869833/spectre-research/snipersim/config/STTHint.cfg '
+               '-g --general/roi_script=true -g '
+               '--traceinput/stop_with_first_app=true -g '
+               '--traceinput/restart_apps=false -g --hooks/numscripts=1 -g '
+               '--hooks/script0name=/home/users/u7869833/spectre-research/snipersim/parsec_results/STTHint/ferret/sim.scripts.py '
+               '-g --hooks/script0args= -g '
+               '--traceinput/stop_with_first_app=false -g '
+               '--traceinput/enabled=true -g '
+               '--traceinput/emulate_syscalls=true -g --traceinput/num_apps=1 '
+               '-g --traceinput/trace_prefix=/tmp/tmpu4h7a_9c/run_benchmarks'],
+ 't_elapsed': 13480.808627843857,
+ 't_start': 1791728532.2561157,
+ 'tracecmds': [['/home/users/u7869833/project/record-trace',
+                '-o',
+                '/tmp/tmpu4h7a_9c/run_benchmarks',
+                '--frontend=pin',
+                '-e',
+                '1',
+                '-s',
+                '0',
+                '-r',
+                '1',
+                '--follow',
+                '--routine-tracing',
+                '--',
+                'bin/ferret',
+                'corel',
+                'lsh',
+                'queries',
+                '10',
+                '20',
+                '1',
+                'output.txt']],
+ 'user': 'u7869833',
+ 'vmem': 609734656}

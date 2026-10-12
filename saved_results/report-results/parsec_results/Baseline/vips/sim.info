@@ -1,0 +1,82 @@
+{'benchmarks_revision': ("/bin/sh: 1: cd: can't cd to "
+                         '/home/users/u7869833/spectre-research/sniper-benchmarks',),
+ 'benchmarks_root': ('/home/users/u7869833/spectre-research/sniper-benchmarks',),
+ 'cmdline': ['/home/users/u7869833/project/run-sniper',
+             '-n',
+             '1',
+             '--frontend=pin',
+             '-s',
+             'stop-by-icount:3000000000:3000000000',
+             '--roi-script',
+             '-c',
+             'gainestown',
+             '-c',
+             'rob',
+             '-c',
+             'Baseline',
+             '-d',
+             '/home/users/u7869833/project/parsec_results/Baseline/vips',
+             '--',
+             'bin/vips',
+             'im_benchmark',
+             'vulture_2336x2336.v',
+             'output.v'],
+ 'git_revision': 'eb13104d03332ddd2f764354771fd85f03aaf62f',
+ 'host': 'finch1',
+ 'pin_version': 'unknown',
+ 'rusage': (9869.364316,
+            24.977351,
+            232960,
+            0,
+            0,
+            0,
+            348340,
+            0,
+            0,
+            0,
+            280,
+            0,
+            0,
+            0,
+            1421646,
+            5418172),
+ 'snipercmd': ['bash',
+               '-c',
+               '/home/users/u7869833/project/lib/sniper -c '
+               '/home/users/u7869833/project/config/base.cfg '
+               '--general/total_cores=1 '
+               '--general/output_dir=/home/users/u7869833/spectre-research/snipersim/parsec_results/Baseline/vips '
+               '--config=/home/users/u7869833/spectre-research/snipersim/config/nehalem.cfg '
+               '--config=/home/users/u7869833/spectre-research/snipersim/config/gainestown.cfg '
+               '--config=/home/users/u7869833/spectre-research/snipersim/config/rob.cfg '
+               '--config=/home/users/u7869833/spectre-research/snipersim/config/Baseline.cfg '
+               '-g --general/roi_script=true -g '
+               '--traceinput/stop_with_first_app=true -g '
+               '--traceinput/restart_apps=false -g --hooks/numscripts=1 -g '
+               '--hooks/script0name=/home/users/u7869833/spectre-research/snipersim/parsec_results/Baseline/vips/sim.scripts.py '
+               '-g --hooks/script0args= -g '
+               '--traceinput/stop_with_first_app=false -g '
+               '--traceinput/enabled=true -g '
+               '--traceinput/emulate_syscalls=true -g --traceinput/num_apps=1 '
+               '-g --traceinput/trace_prefix=/tmp/tmpdgkmgdb3/run_benchmarks'],
+ 't_elapsed': 10379.9290766716,
+ 't_start': 1791728483.4347267,
+ 'tracecmds': [['/home/users/u7869833/project/record-trace',
+                '-o',
+                '/tmp/tmpdgkmgdb3/run_benchmarks',
+                '--frontend=pin',
+                '-e',
+                '1',
+                '-s',
+                '0',
+                '-r',
+                '1',
+                '--follow',
+                '--routine-tracing',
+                '--',
+                'bin/vips',
+                'im_benchmark',
+                'vulture_2336x2336.v',
+                'output.v']],
+ 'user': 'u7869833',
+ 'vmem': 610078720}

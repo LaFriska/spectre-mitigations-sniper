@@ -1,0 +1,27 @@
+[SNIPER] Start
+[STOPBYICOUNT] Starting after 3000000000 instructions
+[STOPBYICOUNT] Then stopping after simulating 3000000000 instructions in detail
+[SNIPER] --------------------------------------------------------------------------------
+[SNIPER] Sniper using SIFT/trace-driven frontend
+[SNIPER] Running in script-driven instrumenation mode (--roi-script)
+[SNIPER] Using CACHE_ONLY mode for warmup
+[SNIPER] Using DETAILED mode for detailed
+[SNIPER] --------------------------------------------------------------------------------
+PARSEC Benchmark Suite Version 3.0-beta-20150206
+[HOOKS] PARSEC Hooks Version 1.2
+Loading file "in_100K.fluid"...
+Number of cells: 46080
+Number of particles: 102850
+[HOOKS] Entering ROI
+[SNIPER] Enabling performance models
+[SNIPER] Setting instrumentation mode to DETAILED
+[SNIPER] Disabling performance models
+[SNIPER] Leaving ROI after 10266.72 seconds
+[SNIPER] Simulated 3000.0M instructions, 11201.4M cycles, 0.27 IPC
+[SNIPER] Simulation Time 4.211
+[SNIPER] Simulation speed 292.2 KIPS (292.2 KIPS / target core - 3422.2ns/instr)
+[SNIPER] Sampling: executed 14.20% of simulated time in detailed mode
+[SNIPER] Setting instrumentation mode to FAST_FORWARD
+[RECORD-TRACE] Using Pin frontend (frontend/pin-frontend)
+[SNIPER] End
+[SNIPER] Elapsed time: 11742.92 seconds

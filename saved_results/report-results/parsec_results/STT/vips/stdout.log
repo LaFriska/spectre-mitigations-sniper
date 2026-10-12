@@ -1,0 +1,21 @@
+[SNIPER] Start
+[STOPBYICOUNT] Starting after 3000000000 instructions
+[STOPBYICOUNT] Then stopping after simulating 3000000000 instructions in detail
+[SNIPER] --------------------------------------------------------------------------------
+[SNIPER] Sniper using SIFT/trace-driven frontend
+[SNIPER] Running in script-driven instrumenation mode (--roi-script)
+[SNIPER] Using CACHE_ONLY mode for warmup
+[SNIPER] Using DETAILED mode for detailed
+[SNIPER] --------------------------------------------------------------------------------
+[SNIPER] Enabling performance models
+[SNIPER] Setting instrumentation mode to DETAILED
+[SNIPER] Disabling performance models
+[SNIPER] Leaving ROI after 10913.14 seconds
+[SNIPER] Simulated 3000.0M instructions, 12995.2M cycles, 0.23 IPC
+[SNIPER] Simulation Time 4.885
+[SNIPER] Simulation speed 274.9 KIPS (274.9 KIPS / target core - 3637.7ns/instr)
+[SNIPER] Sampling: executed 14.52% of simulated time in detailed mode
+[SNIPER] Setting instrumentation mode to FAST_FORWARD
+[RECORD-TRACE] Using Pin frontend (frontend/pin-frontend)
+[SNIPER] End
+[SNIPER] Elapsed time: 12580.08 seconds

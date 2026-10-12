@@ -1,0 +1,28 @@
+[SNIPER] Start
+[STOPBYICOUNT] Starting after 3000000000 instructions
+[STOPBYICOUNT] Then stopping after simulating 3000000000 instructions in detail
+[SNIPER] --------------------------------------------------------------------------------
+[SNIPER] Sniper using SIFT/trace-driven frontend
+[SNIPER] Running in script-driven instrumenation mode (--roi-script)
+[SNIPER] Using CACHE_ONLY mode for warmup
+[SNIPER] Using DETAILED mode for detailed
+[SNIPER] --------------------------------------------------------------------------------
+PARSEC Benchmark Suite Version 3.0-beta-20150206
+[HOOKS] PARSEC Hooks Version 1.2
+Simulation                                        Reading simulation model : ./Face_Data/Eftychis_840k/Front_370k/face_simulation_1.tet
+Total particles = 80598
+Total tetrahedra = 372126
+muscles = 32
+attachments = 3
+[SNIPER] Enabling performance models
+[SNIPER] Setting instrumentation mode to DETAILED
+[SNIPER] Disabling performance models
+[SNIPER] Leaving ROI after 12057.27 seconds
+[SNIPER] Simulated 3000.0M instructions, 13800.4M cycles, 0.22 IPC
+[SNIPER] Simulation Time 5.188
+[SNIPER] Simulation speed 248.8 KIPS (248.8 KIPS / target core - 4019.1ns/instr)
+[SNIPER] Sampling: executed 16.82% of simulated time in detailed mode
+[SNIPER] Setting instrumentation mode to FAST_FORWARD
+[RECORD-TRACE] Using Pin frontend (frontend/pin-frontend)
+[SNIPER] End
+[SNIPER] Elapsed time: 13841.88 seconds

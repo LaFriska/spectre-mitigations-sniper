@@ -1,0 +1,94 @@
+{'benchmarks_revision': ("/bin/sh: 1: cd: can't cd to "
+                         '/home/users/u7869833/spectre-research/sniper-benchmarks',),
+ 'benchmarks_root': ('/home/users/u7869833/spectre-research/sniper-benchmarks',),
+ 'cmdline': ['/home/users/u7869833/project/run-sniper',
+             '-n',
+             '1',
+             '--frontend=pin',
+             '-s',
+             'stop-by-icount:3000000000:3000000000',
+             '--roi-script',
+             '-c',
+             'gainestown',
+             '-c',
+             'rob',
+             '-c',
+             'STT',
+             '-d',
+             '/home/users/u7869833/project/parsec_results/STT/raytrace',
+             '--',
+             'bin/rtview',
+             'happy_buddha.obj',
+             '-automove',
+             '-nthreads',
+             '1',
+             '-frames',
+             '3',
+             '-res',
+             '960',
+             '540'],
+ 'git_revision': 'eb13104d03332ddd2f764354771fd85f03aaf62f',
+ 'host': 'finch1',
+ 'pin_version': 'unknown',
+ 'rusage': (12964.76006,
+            47.510943,
+            221312,
+            0,
+            0,
+            0,
+            310065,
+            0,
+            0,
+            0,
+            336,
+            0,
+            0,
+            0,
+            4471590,
+            8481092),
+ 'snipercmd': ['bash',
+               '-c',
+               '/home/users/u7869833/project/lib/sniper -c '
+               '/home/users/u7869833/project/config/base.cfg '
+               '--general/total_cores=1 '
+               '--general/output_dir=/home/users/u7869833/spectre-research/snipersim/parsec_results/STT/raytrace '
+               '--config=/home/users/u7869833/spectre-research/snipersim/config/nehalem.cfg '
+               '--config=/home/users/u7869833/spectre-research/snipersim/config/gainestown.cfg '
+               '--config=/home/users/u7869833/spectre-research/snipersim/config/rob.cfg '
+               '--config=/home/users/u7869833/spectre-research/snipersim/config/STT.cfg '
+               '-g --general/roi_script=true -g '
+               '--traceinput/stop_with_first_app=true -g '
+               '--traceinput/restart_apps=false -g --hooks/numscripts=1 -g '
+               '--hooks/script0name=/home/users/u7869833/spectre-research/snipersim/parsec_results/STT/raytrace/sim.scripts.py '
+               '-g --hooks/script0args= -g '
+               '--traceinput/stop_with_first_app=false -g '
+               '--traceinput/enabled=true -g '
+               '--traceinput/emulate_syscalls=true -g --traceinput/num_apps=1 '
+               '-g --traceinput/trace_prefix=/tmp/tmpa6egp9wi/run_benchmarks'],
+ 't_elapsed': 13620.29294538498,
+ 't_start': 1791728483.4068449,
+ 'tracecmds': [['/home/users/u7869833/project/record-trace',
+                '-o',
+                '/tmp/tmpa6egp9wi/run_benchmarks',
+                '--frontend=pin',
+                '-e',
+                '1',
+                '-s',
+                '0',
+                '-r',
+                '1',
+                '--follow',
+                '--routine-tracing',
+                '--',
+                'bin/rtview',
+                'happy_buddha.obj',
+                '-automove',
+                '-nthreads',
+                '1',
+                '-frames',
+                '3',
+                '-res',
+                '960',
+                '540']],
+ 'user': 'u7869833',
+ 'vmem': 609390592}
