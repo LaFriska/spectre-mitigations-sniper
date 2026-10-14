@@ -102,25 +102,26 @@ def gen_cpi_plot(src, dst):
             performance_degradation = (new_cpi - baseline_cpi) / baseline_cpi
             print(f"The average performance degradation of {mitigations[i]} is {performance_degradation:.2%}")
     
-    GRAPH_SIZE = os.environ.get("GRAPH_SIZE")
-    if GRAPH_SIZE == None:
-        title="CPI comparison of each spectre mitigation\ngrouped by benchmarks"
-    else:
-        title=f"CPI comparison of each spectre mitigation\ngrouped by benchmarks: log of graph size = {GRAPH_SIZE}"
+    # GRAPH_SIZE = os.environ.get("GRAPH_SIZE")
+    # if GRAPH_SIZE == None:
+    #     title="CPI comparison of each spectre mitigation\ngrouped by benchmarks"
+    # else:
+    #     title=f"CPI comparison of each spectre mitigation\ngrouped by benchmarks: log of graph size = {GRAPH_SIZE}"
+    title="CPI comparison of an insecure baseline CPU, STT and STTHint\ngrouped by GAP benchmarks"
             
     
     fig = grouphisto.plot(
         categories=kernels, 
         bars=mitigations,
         data=data,
-        x_label="Mitigations grouped by benchmarks",
+        x_label="Benchmark",
         y_label="Cycles per instruction (CPI)",
         title=title,
         colours=colours,
         ylim=4
     )
 
-    fig.savefig(f"{dst}/cpi-plot")
+    fig.savefig(f"{dst}/cpi-plot", transparent=True)
         
                  
 
