@@ -809,7 +809,7 @@ void RobTimer:: issueInstruction(uint64_t idx, SubsecondTime &next_event)
    RobEntry *entry = &rob[idx];
    DynamicMicroOp &uop = *entry->uop;
 
-   // std::cout << entry->uop->getSequenceNumber() << "\n";
+   s_baseline_blame[PC(entry)]++; // every instruction that gets issued increments baseline blame.
 
    if ((uop.getMicroOp()->isLoad() || uop.getMicroOp()->isStore())
       && uop.getDCacheHitWhere() == HitWhere::UNKNOWN)

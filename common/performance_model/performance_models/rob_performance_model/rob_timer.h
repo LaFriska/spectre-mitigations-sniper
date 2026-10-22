@@ -231,6 +231,10 @@ public:
    // Maps static addresses to number of blamed stalls
    std::unordered_map<IntPtr, UInt64> s_accessor_blame;
    std::unordered_map<IntPtr, UInt64> s_transmitter_blame;
+   // Baseline blame: simple, every instruction is accounted. 
+   // I want to find which instructions are the most "popular", which
+   // should be a good way to compare against accessor/transmitter blames.
+   std::unordered_map<IntPtr, UInt64> s_baseline_blame;
    UInt64 s_num_transmitters_stalled;
    UInt64 s_num_accessors_responsible;
 

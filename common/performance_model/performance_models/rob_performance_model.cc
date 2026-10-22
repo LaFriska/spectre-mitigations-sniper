@@ -37,3 +37,7 @@ std::unordered_map<IntPtr, UInt64>& RobPerformanceModel::getTransmitterBlame(){
 std::unordered_map<IntPtr, UInt64>& RobPerformanceModel::getAccessorBlame(){
    return rob_timer.s_accessor_blame;
 }
+
+std::unordered_map<IntPtr, UInt64>& RobPerformanceModel::getBaselineBlame(){
+   return rob_timer.s_baseline_blame;
+}

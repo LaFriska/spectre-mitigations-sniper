@@ -219,6 +219,7 @@ void Simulator::collectAdditionalData(){
       // instruction blames
       std::unordered_map<IntPtr, UInt64>& s_transmitter_blame = robpm.getTransmitterBlame();
       std::unordered_map<IntPtr, UInt64>& s_accessor_blame = robpm.getAccessorBlame();
+      std::unordered_map<IntPtr, UInt64>& s_baseline_blame = robpm.getBaselineBlame();
 
       if (!s_transmitter_blame.empty()) {
          String fn = Sim()->getConfig()->formatOutputFileName("transmitter_blame.csv");
@@ -252,8 +253,24 @@ void Simulator::collectAdditionalData(){
          }
       }
 
+      if (!s_baseline_blame.empty()) {
+         String fn = Sim()->getConfig()->formatOutputFileName("baseline_blame.csv");
+         std::ofstream out(fn.c_str());
+         if (out.is_open()) {
+            for (const auto& entry : s_baseline_blame) {
+                  out << "0x"
+                     << std::hex << entry.first
+                     << ","
+                     << std::dec << entry.second
+                     << "\n";
+            }
+
+            out.close();
+         }
+      }
+
    }catch (const std::bad_cast&) {
-      //who cares if any other performance models
+      //don't care
    }
 }
 

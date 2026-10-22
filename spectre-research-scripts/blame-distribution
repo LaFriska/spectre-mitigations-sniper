@@ -32,30 +32,46 @@ def read_distribution(path):
 
 def bin_distribution(rows, bin_size):
     """
-    Aggregate consecutive chunks of bin_size instructions into a single
-    bar, summing their blame percentages.
+    Aggregate the distribution into chunks of bin_size adjacent byte
+    addresses, starting from the lowest address, summing the blame
+    percentages of every address that falls in each chunk. Addresses
+    missing from the distribution count as zero blame, so only chunks
+    with some blame are returned, as (chunk start address, percent).
     """
 
-    bins = []
+    lowest = rows[0][0]
+    bins = {}
 
-    for i in range(0, len(rows), bin_size):
-        chunk = rows[i:i + bin_size]
-        bins.append(sum(percent for _, percent in chunk))
+    for address, percent in rows:
+        start = lowest + (address - lowest) // bin_size * bin_size
+        bins[start] = bins.get(start, 0.0) + percent
 
-    return bins
+    return sorted(bins.items())
 
 
-def plot_distribution(rows, bins, save_directory, filename):
+def plot_distribution(rows, bins, bin_size, save_directory, filename, title=None):
 
     fig, ax = plt.subplots(figsize=(12, 6))
 
-    xs = list(range(len(bins)))
-    ax.bar(xs, bins, width=1.0, align="edge", color="#2a6fdb")
+    # The x axis is in real byte addresses, so the gap between two bars is
+    # proportional to the distance between their addresses. Chunks with no
+    # blame are zero height, so they don't need to be drawn. The edge line
+    # keeps a bar visible even when its width is under a pixel.
+    xs = [start for start, _ in bins]
+    heights = [percent for _, percent in bins]
+    ax.bar(xs, heights, width=bin_size, align="edge", color="#2a6fdb",
+           edgecolor="#2a6fdb", linewidth=0.5)
+
+    lowest = rows[0][0]
+    highest = rows[-1][0]
 
     # Only label the lowest and highest address.
-    ax.set_xlim(0, len(bins))
-    ax.set_xticks([0, len(bins)])
-    ax.set_xticklabels([hex(rows[0][0]), hex(rows[-1][0])])
+    ax.set_xlim(lowest, bins[-1][0] + bin_size)
+    ax.set_xticks([lowest, highest])
+    ax.set_xticklabels([hex(lowest), hex(highest)])
+
+    if title != None:
+        ax.set_title(title)
 
     ax.set_xlabel("Instruction address in program binary")
     ax.set_ylabel("Percentage of instructions blamed")
@@ -85,7 +101,8 @@ def usage(argv0):
     print("           [-h|--help]        (prints usage)")
     print("           [-d <path>]        (blame distribution csv written by iblame)")
     print("           [-o <dir>]         (directory to save the plot in)")
-    print("           [--bin <n>]        (number of instructions aggregated per bar, default 1)")
+    print("           [--bin <n>]        (number of adjacent byte addresses aggregated per bar, default 1)")
+    print("           [--title <title>]  (plot title)")
 
 
 def main():
@@ -94,6 +111,7 @@ def main():
     parser.add_argument("-d")
     parser.add_argument("-o")
     parser.add_argument("--bin", type=int, default=1)
+    parser.add_argument("--title")
     args = parser.parse_args()
 
     if args.help:
@@ -119,7 +137,7 @@ def main():
     bins = bin_distribution(rows, args.bin)
 
     name = os.path.splitext(os.path.basename(args.d))[0]
-    plot_distribution(rows, bins, args.o, f"{name}.png")
+    plot_distribution(rows, bins, args.bin, args.o, f"{name}.png", title=args.title)
 
 
 if __name__=="__main__":
