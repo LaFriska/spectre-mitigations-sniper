@@ -70,6 +70,85 @@ def resolved_instruction_blame(entries, source):
     return results
 
 
+def get_executable_ranges(source):
+    """
+    Return a list of (start, end) virtual address ranges covered by the
+    executable LOAD segments of the program binary, so that addresses
+    from dynamically linked libraries (or anywhere else outside the
+    binary) can be filtered out.
+    """
+
+    proc = subprocess.run(
+        ["readelf", "-lW", source],
+        capture_output=True,
+        text=True
+    )
+
+    ranges = []
+
+    for line in proc.stdout.splitlines():
+        fields = line.split()
+
+        # Type Offset VirtAddr PhysAddr FileSiz MemSiz Flg... Align
+        if len(fields) < 8 or fields[0] != "LOAD":
+            continue
+
+        flags = "".join(fields[6:-1])
+
+        if "E" not in flags:
+            continue
+
+        start = int(fields[2], 16)
+        size = int(fields[5], 16)
+        ranges.append((start, start + size))
+
+    return ranges
+
+
+def write_blame_distribution(results, total_blame, ranges, path):
+    """
+    Write a csv of (address, blame percentage) for every static
+    instruction in results, sorted from lowest to highest address.
+    Addresses outside the program binary's executable segments, and
+    addresses addr2line cannot resolve, are left out. The percentage is
+    each instruction's stalls divided by total_blame, written at full
+    precision.
+    """
+
+    if total_blame <= 0:
+        print(f"cannot write {path}: total instruction blame is zero")
+        return
+
+    rows = []
+
+    for (address, location), stalls in results:
+        if address == "unknown":
+            continue
+
+        try:
+            addr = int(address, 16)
+        except ValueError:
+            continue
+
+        if not any(start <= addr < end for start, end in ranges):
+            continue
+
+        # addr2line prints "??:0" or "??:?" when it can't resolve a location.
+        lines = location.splitlines()
+        if len(lines) == 0 or lines[0].strip().startswith("??"):
+            continue
+
+        rows.append((addr, stalls / total_blame * 100))
+
+    rows.sort(key=lambda x: x[0])
+
+    with open(path, "w") as f:
+        for addr, percent in rows:
+            f.write(f"{hex(addr)},{percent!r}\n")
+
+    print(f"saved blame distribution to {path}")
+
+
 def usage_env():
     print("SNIPER_ROOT undefined: please run '. env.sh' in sniper root first")
 
@@ -417,6 +496,13 @@ def main():
 
     accessor_results = resolved_instruction_blame(accessor_entries, source)
     transmitter_results = resolved_instruction_blame(transmitter_entries, source)
+
+    executable_ranges = get_executable_ranges(source)
+    os.makedirs(stack_save, exist_ok=True)
+    write_blame_distribution(accessor_results, total_accessor_blame, executable_ranges,
+                             os.path.join(stack_save, "accessor_blame_distribution.txt"))
+    write_blame_distribution(transmitter_results, total_transmitter_blame, executable_ranges,
+                             os.path.join(stack_save, "transmitter_blame_distribution.txt"))
 
     title = f"Accessor/transmitter blame stacks of {source_name}"
     if args.m != None:

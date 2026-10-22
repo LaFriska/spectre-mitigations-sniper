@@ -1,0 +1,126 @@
+#!/usr/bin/env python3
+
+from sys import argv
+import os
+import argparse
+import matplotlib.pyplot as plt
+
+
+def read_distribution(path):
+    """
+    Read an (address, blame percentage) csv written by iblame, sorted
+    from lowest to highest address.
+    """
+
+    rows = []
+
+    with open(path, "r") as f:
+        for line in f:
+            line = line.strip()
+
+            if not line:
+                continue
+
+            address, percent = line.split(",")
+
+            rows.append((int(address, 16), float(percent)))
+
+    rows.sort(key=lambda x: x[0])
+
+    return rows
+
+
+def bin_distribution(rows, bin_size):
+    """
+    Aggregate consecutive chunks of bin_size instructions into a single
+    bar, summing their blame percentages.
+    """
+
+    bins = []
+
+    for i in range(0, len(rows), bin_size):
+        chunk = rows[i:i + bin_size]
+        bins.append(sum(percent for _, percent in chunk))
+
+    return bins
+
+
+def plot_distribution(rows, bins, save_directory, filename):
+
+    fig, ax = plt.subplots(figsize=(12, 6))
+
+    xs = list(range(len(bins)))
+    ax.bar(xs, bins, width=1.0, align="edge", color="#2a6fdb")
+
+    # Only label the lowest and highest address.
+    ax.set_xlim(0, len(bins))
+    ax.set_xticks([0, len(bins)])
+    ax.set_xticklabels([hex(rows[0][0]), hex(rows[-1][0])])
+
+    ax.set_xlabel("Instruction address in program binary")
+    ax.set_ylabel("Percentage of instructions blamed")
+
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
+
+    ax.grid(axis="y", alpha=0.3)
+
+    os.makedirs(save_directory, exist_ok=True)
+
+    save_path = os.path.join(save_directory, filename)
+
+    fig.savefig(
+        save_path,
+        dpi=200,
+        bbox_inches="tight"
+    )
+
+    plt.close(fig)
+
+    print(f"saved blame distribution to {save_path}")
+
+
+def usage(argv0):
+    print(f"usage: {argv0}")
+    print("           [-h|--help]        (prints usage)")
+    print("           [-d <path>]        (blame distribution csv written by iblame)")
+    print("           [-o <dir>]         (directory to save the plot in)")
+    print("           [--bin <n>]        (number of instructions aggregated per bar, default 1)")
+
+
+def main():
+    parser = argparse.ArgumentParser(add_help=False)
+    parser.add_argument("-h", "--help", action="store_true")
+    parser.add_argument("-d")
+    parser.add_argument("-o")
+    parser.add_argument("--bin", type=int, default=1)
+    args = parser.parse_args()
+
+    if args.help:
+        usage(argv[0])
+        return 0
+
+    if args.d == None:
+        print("you need to specify a distribution csv, run blame-distribution -h for help.")
+        return
+    if args.o == None:
+        print("you need to specify an output directory, run blame-distribution -h for help.")
+        return
+    if args.bin < 1:
+        print("--bin must be at least 1")
+        return
+
+    rows = read_distribution(args.d)
+
+    if not rows:
+        print(f"cannot plot blame distribution: {args.d} is empty")
+        return
+
+    bins = bin_distribution(rows, args.bin)
+
+    name = os.path.splitext(os.path.basename(args.d))[0]
+    plot_distribution(rows, bins, args.o, f"{name}.png")
+
+
+if __name__=="__main__":
+    main()
