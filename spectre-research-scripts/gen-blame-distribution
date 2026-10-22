@@ -15,10 +15,12 @@ usage() {
     cat <<USAGE
 Usage: gen-blame-distribution [options]
 
-Generates accessor and transmitter blame distribution histograms (and a
-combined PDF) for GAPBS kernels or PARSEC apps from the
-accessor_blame_distribution.txt and transmitter_blame_distribution.txt
-files written by iblame (run gen-blame-stacks first).
+Generates accessor, transmitter and baseline blame distribution
+histograms (and a combined PDF) for GAPBS kernels or PARSEC apps from the
+accessor_blame_distribution.txt, transmitter_blame_distribution.txt and
+baseline_blame_distribution.txt files written by iblame (run
+gen-blame-stacks first). The baseline distribution is optional and is
+skipped if it was not generated.
 
 Options:
   --gap             Target GAPBS kernels (default)
@@ -131,6 +133,14 @@ for k in $benchList; do
 
     blame-distribution -d $accessorDist -o $dir --bin $binSize --title "Accessor blame distribution of $k over $mitigation"
     blame-distribution -d $transmitterDist -o $dir --bin $binSize --title "Transmitter blame distribution of $k over $mitigation"
+
+    baselineDist=$dir/baseline_blame_distribution.txt
+
+    if [ -f $baselineDist ]; then
+        blame-distribution -d $baselineDist -o $dir --bin $binSize --title "Baseline blame distribution of $k over $mitigation"
+    else
+        echo "baseline blame distribution for $k not found. Skipping baseline."
+    fi
 done
 
 echo "generating combined blame distribution file"
@@ -138,7 +148,7 @@ echo "generating combined blame distribution file"
 images=""
 
 for k in $benchList; do
-    for role in accessor transmitter; do
+    for role in accessor transmitter baseline; do
         distImg="$resultsDir/$mitigation/$k/${role}_blame_distribution.png"
 
         if [ -f "$distImg" ]; then

@@ -494,8 +494,20 @@ def main():
     accessor_entries = read_instruction_blame(dir, "accessor_blame.csv")
     transmitter_entries = read_instruction_blame(dir, "transmitter_blame.csv")
 
+    # There is no stat for total baseline blame, but every issued
+    # instruction is counted once in baseline_blame.csv, so its total is the
+    # sum of every entry. Older results won't have the file at all.
+    has_baseline = os.path.exists(os.path.join(dir, "baseline_blame.csv"))
+    if has_baseline:
+        baseline_entries = read_instruction_blame(dir, "baseline_blame.csv")
+        total_baseline_blame = sum(stalls for _, stalls in baseline_entries)
+    else:
+        print(f"baseline_blame.csv not found in {dir}, skipping baseline blame")
+
     accessor_results = resolved_instruction_blame(accessor_entries, source)
     transmitter_results = resolved_instruction_blame(transmitter_entries, source)
+    if has_baseline:
+        baseline_results = resolved_instruction_blame(baseline_entries, source)
 
     executable_ranges = get_executable_ranges(source)
     os.makedirs(stack_save, exist_ok=True)
@@ -503,6 +515,9 @@ def main():
                              os.path.join(stack_save, "accessor_blame_distribution.txt"))
     write_blame_distribution(transmitter_results, total_transmitter_blame, executable_ranges,
                              os.path.join(stack_save, "transmitter_blame_distribution.txt"))
+    if has_baseline:
+        write_blame_distribution(baseline_results, total_baseline_blame, executable_ranges,
+                                 os.path.join(stack_save, "baseline_blame_distribution.txt"))
 
     title = f"Accessor/transmitter blame stacks of {source_name}"
     if args.m != None:
@@ -540,6 +555,9 @@ def main():
     print_blame_report("Accessor", accessor_results, total_accessor_blame, cycles)
     print()
     print_blame_report("Transmitter", transmitter_results, total_transmitter_blame, cycles)
+    if has_baseline:
+        print()
+        print_blame_report("Baseline", baseline_results, total_baseline_blame, cycles)
 
 
 if __name__=="__main__":
