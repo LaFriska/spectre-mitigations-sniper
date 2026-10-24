@@ -34,6 +34,7 @@ usage()
     echo "          [-i <parsec input>]                         (specify parsec input e.g. -i simsmall)"
     echo "          [-m <space-separated mitigation list>]      (specify spectre mitigation list e.g. -m \"Baseline STT\")"
     echo "          [-c <cpu_id>]                               (specify start CPU id of CPU range to use in parallel setting)"
+    echo "          [-g <section/key=value>]                    (sniper config override passed to run-sniper, repeatable e.g. -g perf_model/l2_cache/cache_size=1024)"
     echo "	    [-f <# instructions detailed>:<# instructions cache warm up>]  (stops by instruction count, if this flag is omitted, run full benchmarks.)"
     echo "The default benchmark is GAP. If using parsec, please pass input through -i."
 }
@@ -52,6 +53,7 @@ redirection="/dev/null"
 cpu=0
 fixed_icount=false
 icount=3000000000:3000000000
+sniperConfigFlags=()
 
 export SAVE_STDOUT_LOG="true"
 
@@ -140,6 +142,16 @@ while [ "$#" -gt 0 ]; do
             shift 2
             ;;
 
+        -g)
+            if [ "$#" -lt 2 ]; then
+                echo "error: -g requires an argument"
+                usage
+                exit 1
+            fi
+            sniperConfigFlags+=("-g" "$2")
+            shift 2
+            ;;
+
         --parsec)
             parsec=true
             shift
@@ -202,7 +214,7 @@ run_one_parsec(){
         f=$icount
     fi
 
-    taskset -c "$cpu" run-parsec $a $parsec_input $m $m $f $additionalFlags >$redirection 2>&1 &
+    taskset -c "$cpu" run-parsec $a $parsec_input $m $m $f $additionalFlags "${sniperConfigFlags[@]}" >$redirection 2>&1 &
 }
 
 run_one_gap(){
@@ -210,7 +222,7 @@ run_one_gap(){
     m=$2
     cpu=$3
     # taskset -c "$cpu" run-benchmark "$k" "$size" "$m" 1 "$m" --roi >$redirection 2>&1
-    taskset -c "$cpu" run-benchmark "$k" "$size" "$m" 1 "$m" --roi
+    taskset -c "$cpu" run-benchmark "$k" "$size" "$m" 1 "$m" --roi "${sniperConfigFlags[@]}"
 }
 
 
