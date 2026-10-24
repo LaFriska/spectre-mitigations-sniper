@@ -10,6 +10,7 @@ resultsDir=""
 mitigation="STT"
 kernelsFilter=""
 partialBlame=0
+blamePercent=80
 
 usage() {
     cat <<EOF
@@ -27,6 +28,9 @@ Options:
                     If omitted, all kernels (or apps, with --parsec) are used.
   --partial-blame   Also plot blame divided by total instructions executed
                     (passed through to iblame). Omitted by default.
+  -p PERCENT        Report the minimum number of instructions making up
+                    PERCENT% of each blame stack (passed through to
+                    iblame, default: 80)
   -h                Show this help message and exit
 
 Examples:
@@ -67,6 +71,14 @@ while [ $# -gt 0 ]; do
                 exit 1
             fi
             kernelsFilter="$2"
+            shift 2
+            ;;
+        -p)
+            if [ -z "$2" ]; then
+                echo "-p requires a percentage argument"
+                exit 1
+            fi
+            blamePercent="$2"
             shift 2
             ;;
         --partial-blame)
@@ -125,9 +137,9 @@ for k in $benchList; do
         fi
     fi
     if [ "$partialBlame" = "1" ]; then
-        iblame -d $resultsDir/$mitigation/$k -b $bl --partial-blame | tee $resultsDir/$mitigation/$k/blame.txt
+        iblame -d $resultsDir/$mitigation/$k -b $bl -p $blamePercent --partial-blame | tee $resultsDir/$mitigation/$k/blame.txt
     else
-        iblame -d $resultsDir/$mitigation/$k -b $bl | tee $resultsDir/$mitigation/$k/blame.txt
+        iblame -d $resultsDir/$mitigation/$k -b $bl -p $blamePercent | tee $resultsDir/$mitigation/$k/blame.txt
     fi
 done
 
