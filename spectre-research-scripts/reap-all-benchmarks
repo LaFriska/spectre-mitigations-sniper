@@ -1,5 +1,7 @@
 #!/bin/sh
 
+# Acknowledgement: Writing this code was assisted using AI.
+
 # This script reaps all processes with the name "sniper" or processes with 
 # names identical to that of a GAPBS kernel. NOTE: running this while experiments
 # are running will (obviously) kill the experiment

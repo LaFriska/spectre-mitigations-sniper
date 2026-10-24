@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 
 """
+Acknowledgement: Writing this code was assisted using AI.
+"""
+
+"""
 Computes the CPI performance degradation of one sniper experiment
 configuration relative to another (e.g. STT vs Baseline), for one or
 all benchmarks found in a results directory.

@@ -3,6 +3,7 @@
 import numpy as np
 import matplotlib.pyplot as plt
 
+# Acknowledgement: Writing this code was assisted using AI.
 
 """
 This is my script which generalises histograms with grouped
