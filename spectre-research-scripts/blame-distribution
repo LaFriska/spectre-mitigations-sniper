@@ -53,7 +53,7 @@ def bin_distribution(rows, bin_size):
     return sorted(bins.items())
 
 
-def plot_distribution(rows, bins, bin_size, save_directory, filename, title=None):
+def plot_distribution(rows, bins, bin_size, save_directory, filename, title=None, ymax=None):
 
     fig, ax = plt.subplots(figsize=(12, 6))
 
@@ -73,6 +73,10 @@ def plot_distribution(rows, bins, bin_size, save_directory, filename, title=None
     ax.set_xlim(lowest, bins[-1][0] + bin_size)
     ax.set_xticks([lowest, highest])
     ax.set_xticklabels([hex(lowest), hex(highest)])
+
+    # A fixed y-max lets plots from different runs be compared by eye.
+    if ymax != None:
+        ax.set_ylim(0, ymax)
 
     if title != None:
         ax.set_title(title)
@@ -107,6 +111,7 @@ def usage(argv0):
     print("           [-o <dir>]         (directory to save the plot in)")
     print("           [--bin <n>]        (number of adjacent byte addresses aggregated per bar, default 1)")
     print("           [--title <title>]  (plot title)")
+    print("           [--ymax <percent>] (fix the y axis maximum, default: fit to data)")
 
 
 def main():
@@ -116,6 +121,7 @@ def main():
     parser.add_argument("-o")
     parser.add_argument("--bin", type=int, default=1)
     parser.add_argument("--title")
+    parser.add_argument("--ymax", type=float)
     args = parser.parse_args()
 
     if args.help:
@@ -131,6 +137,9 @@ def main():
     if args.bin < 1:
         print("--bin must be at least 1")
         return
+    if args.ymax != None and args.ymax <= 0:
+        print("--ymax must be greater than 0")
+        return
 
     rows = read_distribution(args.d)
 
@@ -141,7 +150,7 @@ def main():
     bins = bin_distribution(rows, args.bin)
 
     name = os.path.splitext(os.path.basename(args.d))[0]
-    plot_distribution(rows, bins, args.bin, args.o, f"{name}.png", title=args.title)
+    plot_distribution(rows, bins, args.bin, args.o, f"{name}.png", title=args.title, ymax=args.ymax)
 
 
 if __name__=="__main__":

@@ -12,6 +12,7 @@ resultsDir=""
 mitigation="STT"
 kernelsFilter=""
 binSize=1
+ymax=""
 
 usage() {
     cat <<USAGE
@@ -33,6 +34,9 @@ Options:
                     If omitted, all kernels (or apps, with --parsec) are used.
   --bin N           Number of adjacent byte addresses aggregated per bar
                     (passed through to blame-distribution, default: 1)
+  --ymax PERCENT    Fix the y axis maximum of every plot, so plots from
+                    different mitigations can be compared (passed through
+                    to blame-distribution, default: fit to data)
   -h                Show this help message and exit
 
 Examples:
@@ -83,6 +87,14 @@ while [ $# -gt 0 ]; do
             binSize="$2"
             shift 2
             ;;
+        --ymax)
+            if [ -z "$2" ]; then
+                echo "--ymax requires a percentage argument"
+                exit 1
+            fi
+            ymax="$2"
+            shift 2
+            ;;
         -h)
             usage
             exit 0
@@ -125,6 +137,11 @@ for k in $benchList; do
         continue
     fi
 
+    distArgs="--bin $binSize"
+    if [ -n "$ymax" ]; then
+        distArgs="$distArgs --ymax $ymax"
+    fi
+
     accessorDist=$dir/accessor_blame_distribution.txt
     transmitterDist=$dir/transmitter_blame_distribution.txt
 
@@ -133,13 +150,13 @@ for k in $benchList; do
         continue
     fi
 
-    blame-distribution -d $accessorDist -o $dir --bin $binSize --title "Accessor blame distribution of $k over $mitigation"
-    blame-distribution -d $transmitterDist -o $dir --bin $binSize --title "Transmitter blame distribution of $k over $mitigation"
+    blame-distribution -d $accessorDist -o $dir $distArgs --title "Accessor blame distribution of $k over $mitigation"
+    blame-distribution -d $transmitterDist -o $dir $distArgs --title "Transmitter blame distribution of $k over $mitigation"
 
     baselineDist=$dir/baseline_blame_distribution.txt
 
     if [ -f $baselineDist ]; then
-        blame-distribution -d $baselineDist -o $dir --bin $binSize --title "Baseline blame distribution of $k over $mitigation"
+        blame-distribution -d $baselineDist -o $dir $distArgs --title "Baseline blame distribution of $k over $mitigation"
     else
         echo "baseline blame distribution for $k not found. Skipping baseline."
     fi
