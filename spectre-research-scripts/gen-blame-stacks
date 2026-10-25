@@ -11,6 +11,7 @@ mitigation="STT"
 kernelsFilter=""
 partialBlame=0
 blamePercent=80
+blameDenom=""
 
 usage() {
     cat <<EOF
@@ -31,6 +32,8 @@ Options:
   -p PERCENT        Report the minimum number of instructions making up
                     PERCENT% of each blame stack (passed through to
                     iblame, default: 80)
+  -w DENOMINATOR    Custom denominator for the blame distribution files
+                    only, not the blame stacks (passed through to iblame)
   -h                Show this help message and exit
 
 Examples:
@@ -79,6 +82,14 @@ while [ $# -gt 0 ]; do
                 exit 1
             fi
             blamePercent="$2"
+            shift 2
+            ;;
+        -w)
+            if [ -z "$2" ]; then
+                echo "-w requires a denominator argument"
+                exit 1
+            fi
+            blameDenom="$2"
             shift 2
             ;;
         --partial-blame)
@@ -136,11 +147,14 @@ for k in $benchList; do
             bl=$PARSEC_ROOT/pkgs/apps/$k/inst/amd64-linux.gcc-serial-hooks/bin/$k
         fi
     fi
+    iblameArgs="-p $blamePercent"
     if [ "$partialBlame" = "1" ]; then
-        iblame -d $resultsDir/$mitigation/$k -b $bl -p $blamePercent --partial-blame | tee $resultsDir/$mitigation/$k/blame.txt
-    else
-        iblame -d $resultsDir/$mitigation/$k -b $bl -p $blamePercent | tee $resultsDir/$mitigation/$k/blame.txt
+        iblameArgs="$iblameArgs --partial-blame"
     fi
+    if [ -n "$blameDenom" ]; then
+        iblameArgs="$iblameArgs -w $blameDenom"
+    fi
+    iblame -d $resultsDir/$mitigation/$k -b $bl $iblameArgs | tee $resultsDir/$mitigation/$k/blame.txt
 done
 
 echo "generating combined blame stack file"
