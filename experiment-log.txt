@@ -7,3 +7,22 @@ run-all-benchmarks --parsec -a ferret -m Baseline\ STT\ STTHint -f 500M:500M
 run-all-benchmarks --parsec -a ferret -m Baseline\ STT\ STTHint -f 100M:500M
 run-all-benchmarks -h
 run-all-benchmarks --parsec -a ferret -i simlarge -m Baseline\ STT\ STTHint -f 100M:500M
+run-all-benchmarks --parsec -a bodytrack\ \ facesim\ \ ferret\ \ fluidanimate\ \ freqmine\ \ raytrace\ \ swaptions\ \ vips\ \ x264 -m Baseline\ STT -f 3B:3B
+run-all-benchmarks --parsec -a blackscholes
+run-all-benchmarks --parsec -a bodytrack\ \ facesim\ \ ferret\ \ fluidanimate\ \ freqmine\ \ raytrace\ \ swaptions\ \ vips\ \ x264 -m Baseline\ STT -f 3B:3B
+run-all-benchmarks --parsec -a blackscholes -m Baseline\ STT -c 50
+run-all-benchmarks --parsec -a ferret -m STTHint -c 55 -f 3B:3B
+run-all-benchmarks --parsec -a bodytrack\ \ facesim\ \ ferret\ \ fluidanimate\ \ freqmine\ \ raytrace\ \ swaptions\ \ vips\ \ x264 -m Baseline\ STT -f 3B:3B
+run-all-benchmarks --parsec -a blackscholes -m Baseline\ STT -c 50
+run-all-benchmarks --parsec -a ferret -m STTHint -c 55 -f 3B:3B
+run-all-benchmarks -h
+run-all-benchmarks -h
+run-all-benchmarks --gap --no-parallel --print -s 14 -k bfs -c 25
+run-all-benchmarks --gap --print -s 15 -c 25
+run-all-benchmarks --parsec -a bodytrack\ \ facesim\ \ ferret\ \ fluidanimate\ \ freqmine\ \ raytrace\ \ swaptions\ \ vips\ \ x264 -m Baseline\ STT -f 3B:3B
+run-all-benchmarks -h
+run-all-benchmarks --gap -s 18 -m Baseline\ STT\ STTHint -c 10 -g perf_model/l1_dcache/cache_size=64 -g perf_model/l2_dcache/cache_size=512
+run-all-benchmarks --gap -s 18 -m Baseline\ STT\ STTHint -c 10 -g perf_model/l1_dcache/cache_size=64 -g perf_model/l2_dcache/cache_size=512
+run-all-benchmarks --gap -s 18 -m Baseline\ STT\ STTHint -c 10 -g perf_model/l1_dcache/cache_size=64 -g perf_model/l2_dcache/cache_size=512
+run-all-benchmarks --gap -s 18 -m Baseline\ STT\ STTHint -c 10 -g perf_model/l1_dcache/cache_size=128 -g perf_model/l2_dcache/cache_size=1024
+run-all-benchmarks -h
