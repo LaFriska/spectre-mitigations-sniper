@@ -1,32 +1,136 @@
-# COMP3770 Research Project 2026 Artefact
+# STTHint Artefact
 
-*Note*: The original Sniper README has been renamed to `README-sniper.md`
+> Student: Harold Gao, u7869833 \
+> Supervisor: Shoaib Akram \
+> Institution: The Australian National University
 
-## Table of Contents
+This repository extends [The Sniper Multi-Core Simulator](https://github.com/snipersim/snipersim) which provides hardware simulation for STTHint, my novel mechanism to accelerate Speculative Taint Tracking (Yu et al., 2019). This README describes instructions to reproduce my experiments. 
 
-1. Introduction
-2. Usage & Instructions
-3. Acknowledgements
+*Note*: The original Sniper README can be found [here](README-sniper.md).
 
-## Introduction
+## Requirements
 
-## Usage & Instructions
+This repository has been tested on the following operating systems:
+
+- Linux Mint 22.1
+- Ubuntu 24.04.4
+
+It is expected that this project will also run smoothly on neighbouring Ubuntu/Mint versions, however it is unlikely that it will work outside of Linux. 
+
+It is recommended to run experiments on a native processor with at least 24 cores, with at least 16 GB of RAM.
+
+## Repository Structure
+
+This repository is a direct fork from Sniper at commit `9ccff91`. It also wraps two benchmark sets:
+- `./gapbs` holds a copy of the [GAP Benchmark Suite](https://github.com/sbeamer/gapbs). 
+- `./parsec` holds a copy of the [PARSEC Benchmark](https://github.com/cirosantilli/parsec-benchmark).
+
+The benchmark source code and configuration files have been modified to accomodate STTHint. This includes inserting `shint` and `sunhint` instructions (see `include/stthint.h`).
+
+Most scripts used to run experiments are held in `./spectre-research-scripts`. Meanwhile, `./assets` contains some miscellaneous files, unneeded to reproduce experiments.
+
+All of Sniper's backend performance model code is implemented in `common`. Most changes are in the ROB timer: `./common/performance_model/performance_models/rob_performance_model/rob_timer.cc`.
+
+## Instructions
+
+> **Warning**: all of the following operations, unless otherwise specified, should be executed in the repository root directory (directory holding this README). Running these operations elsewhere results in undefined behaviour. 
+
+### 1. Setting up the Environment
+
+First, source the `env.sh` file by running `. env.sh`. This defines important environment variables to run the experiments safely, and adds `spectre-research-scripts` to the environment path, so that scripts can be run directly. Then, we must resolve dependencies.
+
+- First, install all Sniper dependencies. See [this page](https://snipersim.org/w/Getting_Started) for instructions. After this is done, run `make` to compile Sniper. This compilation is slow, parallelise across `n` core using the `-j n` flag.
+- To run PARSEC benchmarks, all dependencies needed to run PARSEC apps need to be installed. There are many, so I have provided a script to do it all at once. Run `configure-parsec`, this may take a while. 
+- Configuring GAP benchmarks is easier, `cd` into `./gapbs`, and simply run `make`. Again, it is recommended to parallelise compilation using `-j`.
+- For plotting, please install [matplotlib](https://matplotlib.org/). 
+
+### 2. Running Experiments
+
+Usually, I run multiple Sniper experiments (around 20 processes) all at once, parallelised across multiple CPU cores. To do so, you may use the `run-all-benchmarks` script. Running `run-all-benchmarks -h` displays a set of flags to configure your experiment. 
+
+Here is a quick command to test that Sniper and PARSEC is compiled correctly:
+
+```
+$ run-all-benchmarks --parsec --print --no-parallel -a 'ferret' -m 'STT' -i simmedium -f 1M:1M
+```
+
+The experiment should terminate with the following lines if successful.
+
+```
+[SNIPER] Setting instrumentation mode to FAST_FORWARD
+[SNIPER] End
+[SNIPER] Elapsed time: 9.49 seconds
+```
+
+Likewise, the following command tests that Sniper experiments work well over a GAP benchmark.
+
+```
+run-all-benchmarks --gap --print --no-parallel -k 'bfs' -m 'STTHint' -s 4
+```
+
+Depending on the configuration, experiments may take hours to complete. It is recommended to use `nohup` for long-running experiments. See `man nohup`.
+
+To reproduce our experiments of STT over PARSEC:
+
+**Note**: depending on how many cores you own, you may have to adjust the `-c` flag, which ensures two processes do not run on the same core to maximise performance.
+
+```
+$ run-all-benchmarks --parsec -a "bodytrack facesim ferret fluidanimate freqmine raytrace swaptions vips x264" -m "Baseline STT" -f 3B:3B
+$ run-all-benchmarks --parsec -a blackscholes -m "Baseline STT" -c 50
+```
+
+Here, we run blackscholes separately because it is not long enough for our 3 billion instruction warmup and 3 billion instruction detailed simulation setting.
+
+To reproduce our experiments of STT and STTHint over GAP workloads, run the following command.
+
+```
+$ run-all-benchmarks --gap -s 18 -m "Baseline STT STTHint"
+```
+
+We also provide a way to manage currently running benchmarks. Running `track-benchmarks` displays (and updates in real time) how many Sniper workloads are currently running on your computer. Note that this also counts Sniper experiments run by other users. `reap-all-benchmarks` attempts to kill any process named `sniper` or any process with the name identical to a GAP workload, or PARSEC app. 
+
+### 3. Analysing Results
+
+PARSEC and GAP results are saved in the `./parsec_results` directory and `./gapbs_results` directory respectively. Within these folders, the results for a single Sniper experiment is stored in the `m/w/` subdirectory, where `m` is the mitigation: either baseline (none), STT, or STTHint, and `w` is the workload name. For example, `./gapbs_results/STT/bfs/` contains results of running `bfs` over a simulated STT processor. Each individual experiment directory contains various files representing different aspects of the experiment.
+- `sim.out` summarises the experiment.
+- `sim.sqlite` is a database of all metrics such as cache hits, CPI for specific instructions, etc. 
+- `accessor_blame.csv` and `transmitter_blame.csv` maps runtime instruction PC to blame portions.
+- `stdout.log` contains the output printed to stdout. This file is only defined if you didn't pass `--print` into `run-all-benchmarks`. 
+
+We provide many scripts to analyse the results. All of these scripts accept the `-h` flag to display its usage instruction.
+- `deg` prints the performance degradation of either STT or STTHint compared to baseline. 
+  - Example: `deg -d gapbs_results/ -s STTHint`.
+- `gen-blame-stacks` generates all the blame stacks, and stores more detailed results in additional text files.
+- `gen-cpi-plot` creates a plot comparing the CPI of each mitigation and workload.
+- `gen-deg-plot` creates a histogram showing CPI overhead of either STT or STTHint compared to baseline.
+
+You may also wish to refer to `saved_results/report-results` which contains results of our Sniper experiments used in our report.
 
 ## Acknowledgements
+
+This project uses various open-source software, tools, and our ideas extend Spectre mitigations in academic literature.
+
+### Generative AI
+
+Although generative AI has been used throughout this project, I have been using it *responsibly*, which means AI generated outputs are manually checked, and verified to be correct. Note that most work presented here, including the entirity of Sniper backend changes are **not** AI-generated. AI has largely been used in tasks such as writing python scripts to plot data.
+
+The following LLM tools have been used. Any LLM-assisted code has been appropriately cited.
+- [Claude](https://claude.ai/)
+- [Claude Code](https://claude.com/product/claude-code)
+- [ChatGPT](https://chatgpt.com/)
+- [GPT Codex](https://chatgpt.com/codex/)
 
 ### Open-Source Software
 
 This project incorporates and modifies the following open-source software. We acknowledge and thank the authors of the following
 works.
 
-- [The Sniper Multi-Core Simulator](https://github.com/snipersim/snipersim), by Trevor E. Carlson, Wim Heirman, and Lieven Eeckhout, along with subsequent contributors.
+- [The Sniper Multi-Core Simulator](https://github.com/snipersim/snipersim), by Trevor E. Carlsen, Wim Heirman. Lieven Eeckhout, Ibrahim Hur, and subsequent contributors.  
 - [img2pdf](https://github.com/myollie/img2pdf/blob/master/src/img2pdf.py), by Johannes 'josch' Schauer.
 - [GAP Benchmark Suite](https://github.com/sbeamer/gapbs), by Scott Beamer, Krste Asanović, David Patterson along with subsequent contributors.
 - [PARSEC Benchmark](https://github.com/cirosantilli/parsec-benchmark), by Princeton University and subsequent contributors.
+- [matplotlib](https://matplotlib.org/), by John Hunter (1968–2012) and subsequent contributors.
 
-### Academic Literature
+### References
 
-This project incorporates ideas developed in the literature cited below. We acknowledge and thank the authors for making this 
-project possible.
-
-TODO
+- Yu, J., Yan, M., Khyzha, A., Morrison, A., Torrellas, J. and Fletcher, C.W., 2019, October. Speculative taint tracking (stt) a comprehensive protection for speculatively accessed data. In Proceedings of the 52nd Annual IEEE/ACM International Symposium on Microarchitecture (pp. 954-968).

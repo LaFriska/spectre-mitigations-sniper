@@ -1,6 +1,12 @@
 /**
 * This headerfile contains wrappers for shint and sunhint instructions, which are
-* ISA-extended STT hinting instructions.
+* ISA-extended STT hinting instructions. For the sole purpose of running Sniper simulations,
+* shint and sunhint are implemented as `nopl` instructions, so that benchmarks can run natively
+* (shint/sunhint are nops so they just get ignored) as well as in sniper (where the magic number 
+* 0xacce tells sniper that it's a hint instruction). 
+* 
+* Of course, in real hardware, these instructions will need to be encoded in new unused
+* binary encodings. 
 */
 
 #ifndef H_STTHINT 

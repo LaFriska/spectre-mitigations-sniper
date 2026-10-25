@@ -1,5 +1,7 @@
 #!/bin/bash
 
+# Acknowledgement: Writing this code was assisted using AI.
+
 # This is a wrapper around run-benchmark to run several benchmarks
 # at once, collecting a suite of experimental results.
 

@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
 
+"""
+Acknowledgement: Writing this code was assisted using AI.
+"""
+
 from sys import argv
 import os
 import argparse
