@@ -26,3 +26,4 @@ run-all-benchmarks --gap -s 18 -m Baseline\ STT\ STTHint -c 10 -g perf_model/l1_
 run-all-benchmarks --gap -s 18 -m Baseline\ STT\ STTHint -c 10 -g perf_model/l1_dcache/cache_size=64 -g perf_model/l2_dcache/cache_size=512
 run-all-benchmarks --gap -s 18 -m Baseline\ STT\ STTHint -c 10 -g perf_model/l1_dcache/cache_size=128 -g perf_model/l2_dcache/cache_size=1024
 run-all-benchmarks -h
+run-all-benchmarks --gap -s 18 -m Baseline\ STT\ STTHint -c 10 -g perf_model/l1_dcache/cache_size=16 -g perf_model/l2_dcache/cache_size=128

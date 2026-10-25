@@ -1,0 +1,87 @@
+{'benchmarks_revision': ("/bin/sh: 1: cd: can't cd to "
+                         '/home/users/u7869833/spectre-research/sniper-benchmarks',),
+ 'benchmarks_root': ('/home/users/u7869833/spectre-research/sniper-benchmarks',),
+ 'cmdline': ['/home/users/u7869833/project/run-sniper',
+             '-n',
+             '1',
+             '--frontend=pin',
+             '-c',
+             'gainestown',
+             '-c',
+             'rob',
+             '--roi',
+             '-c',
+             'STT',
+             '-d',
+             '/home/users/u7869833/project/gapbs_results/STT/cc_sv/',
+             '--roi',
+             '-g',
+             'perf_model/l1_dcache/cache_size=16',
+             '-g',
+             'perf_model/l2_dcache/cache_size=128',
+             '--',
+             './gapbs/cc_sv',
+             '-u',
+             '18',
+             '-n',
+             '1'],
+ 'git_revision': 'ebf594f7195c6afe4ef4b6bce72d60bd92b798c8',
+ 'host': 'finch1',
+ 'pin_version': 'unknown',
+ 'rusage': (2804.339136,
+            171.884707,
+            200704,
+            0,
+            0,
+            0,
+            278256,
+            0,
+            0,
+            0,
+            376,
+            0,
+            0,
+            0,
+            60464225,
+            46156875),
+ 'snipercmd': ['bash',
+               '-c',
+               '/home/users/u7869833/project/lib/sniper -c '
+               '/home/users/u7869833/project/config/base.cfg '
+               '--general/total_cores=1 '
+               '--general/output_dir=/home/users/u7869833/spectre-research/snipersim/gapbs_results/STT/cc_sv '
+               '--config=/home/users/u7869833/spectre-research/snipersim/config/nehalem.cfg '
+               '--config=/home/users/u7869833/spectre-research/snipersim/config/gainestown.cfg '
+               '--config=/home/users/u7869833/spectre-research/snipersim/config/rob.cfg '
+               '--config=/home/users/u7869833/spectre-research/snipersim/config/STT.cfg '
+               '--perf_model/l1_dcache/cache_size=16 '
+               '--perf_model/l2_dcache/cache_size=128 -g --general/magic=true '
+               '-g --traceinput/stop_with_first_app=true -g '
+               '--traceinput/restart_apps=false -g '
+               '--traceinput/stop_with_first_app=false -g '
+               '--traceinput/enabled=true -g '
+               '--traceinput/emulate_syscalls=true -g --traceinput/num_apps=1 '
+               '-g --traceinput/trace_prefix=/tmp/tmp__cud9oh/run_benchmarks'],
+ 't_elapsed': 3070.559130191803,
+ 't_start': 1792896873.7808979,
+ 'tracecmds': [['/home/users/u7869833/project/record-trace',
+                '-o',
+                '/tmp/tmp__cud9oh/run_benchmarks',
+                '--frontend=pin',
+                '--roi',
+                '-e',
+                '1',
+                '-s',
+                '0',
+                '-r',
+                '1',
+                '--follow',
+                '--routine-tracing',
+                '--',
+                './gapbs/cc_sv',
+                '-u',
+                '18',
+                '-n',
+                '1']],
+ 'user': 'u7869833',
+ 'vmem': 605122560}
