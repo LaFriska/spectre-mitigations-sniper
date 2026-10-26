@@ -34,6 +34,21 @@ def read_distribution(path):
     return rows
 
 
+def truncate_distribution(rows, threshold):
+    """
+    Drop trailing addresses until the highest remaining address has a
+    blame percentage of at least threshold. Returns an empty list if no
+    address reaches the threshold.
+    """
+
+    end = len(rows)
+
+    while end > 0 and rows[end - 1][1] < threshold:
+        end -= 1
+
+    return rows[:end]
+
+
 def bin_distribution(rows, bin_size):
     """
     Aggregate the distribution into chunks of bin_size adjacent byte
@@ -112,6 +127,7 @@ def usage(argv0):
     print("           [--bin <n>]        (number of adjacent byte addresses aggregated per bar, default 1)")
     print("           [--title <title>]  (plot title)")
     print("           [--ymax <percent>] (fix the y axis maximum, default: fit to data)")
+    print("           [--truncate <percent>] (drop trailing addresses with blame below this percentage)")
 
 
 def main():
@@ -122,6 +138,7 @@ def main():
     parser.add_argument("--bin", type=int, default=1)
     parser.add_argument("--title")
     parser.add_argument("--ymax", type=float)
+    parser.add_argument("--truncate", type=float)
     args = parser.parse_args()
 
     if args.help:
@@ -146,6 +163,13 @@ def main():
     if not rows:
         print(f"cannot plot blame distribution: {args.d} is empty")
         return
+
+    if args.truncate != None:
+        rows = truncate_distribution(rows, args.truncate)
+
+        if not rows:
+            print(f"cannot plot blame distribution: no address in {args.d} has blame of at least {args.truncate}%")
+            return
 
     bins = bin_distribution(rows, args.bin)
 

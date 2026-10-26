@@ -13,6 +13,7 @@ mitigation="STT"
 kernelsFilter=""
 binSize=1
 ymax=""
+truncate=""
 
 usage() {
     cat <<USAGE
@@ -37,6 +38,10 @@ Options:
   --ymax PERCENT    Fix the y axis maximum of every plot, so plots from
                     different mitigations can be compared (passed through
                     to blame-distribution, default: fit to data)
+  --truncate PERCENT
+                    Drop trailing addresses whose blame is below PERCENT,
+                    so the plot ends at the last address with at least
+                    that much blame (passed through to blame-distribution)
   -h                Show this help message and exit
 
 Examples:
@@ -95,6 +100,14 @@ while [ $# -gt 0 ]; do
             ymax="$2"
             shift 2
             ;;
+        --truncate)
+            if [ -z "$2" ]; then
+                echo "--truncate requires a percentage argument"
+                exit 1
+            fi
+            truncate="$2"
+            shift 2
+            ;;
         -h)
             usage
             exit 0
@@ -140,6 +153,9 @@ for k in $benchList; do
     distArgs="--bin $binSize"
     if [ -n "$ymax" ]; then
         distArgs="$distArgs --ymax $ymax"
+    fi
+    if [ -n "$truncate" ]; then
+        distArgs="$distArgs --truncate $truncate"
     fi
 
     accessorDist=$dir/accessor_blame_distribution.txt
