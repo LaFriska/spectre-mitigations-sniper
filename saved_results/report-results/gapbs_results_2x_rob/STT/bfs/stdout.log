@@ -1,0 +1,25 @@
+[SNIPER] Start
+[SNIPER] --------------------------------------------------------------------------------
+[SNIPER] Sniper using SIFT/trace-driven frontend
+[SNIPER] Running pre-ROI region in  CACHE_ONLY mode
+[SNIPER] Running application ROI in DETAILED mode
+[SNIPER] Running post-ROI region in FAST_FORWARD mode
+[SNIPER] --------------------------------------------------------------------------------
+[SNIPER] Enabling performance models
+[SNIPER] Setting instrumentation mode to DETAILED
+Generate Time:       152.87656
+Build Time:          311.49771
+Graph has 262144 nodes and 4194020 undirected edges for degree: 15
+[SNIPER] Disabling performance models
+[SNIPER] Leaving ROI after 241.44 seconds
+[SNIPER] Simulated 29.6M instructions, 4018.4M cycles, 0.01 IPC
+[SNIPER] Simulation Time 1.511
+[SNIPER] Simulation speed 122.7 KIPS (122.7 KIPS / target core - 8150.3ns/instr)
+[SNIPER] Sampling: executed 1.87% of simulated time in detailed mode
+[SNIPER] Setting instrumentation mode to FAST_FORWARD
+[TRACE:0] -- DONE --
+Trial Time:          240.55316
+Average Time:        240.55316
+[RECORD-TRACE] Using Pin frontend (frontend/pin-frontend)
+[SNIPER] End
+[SNIPER] Elapsed time: 995.81 seconds

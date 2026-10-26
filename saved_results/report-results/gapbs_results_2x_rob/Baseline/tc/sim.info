@@ -1,0 +1,90 @@
+{'benchmarks_revision': ("/bin/sh: 1: cd: can't cd to "
+                         '/home/users/u7869833/spectre-research/sniper-benchmarks',),
+ 'benchmarks_root': ('/home/users/u7869833/spectre-research/sniper-benchmarks',),
+ 'cmdline': ['/home/users/u7869833/project/run-sniper',
+             '-n',
+             '1',
+             '--frontend=pin',
+             '-c',
+             'gainestown',
+             '-c',
+             'rob',
+             '--roi',
+             '-c',
+             'Baseline',
+             '-d',
+             '/home/users/u7869833/project/gapbs_results/Baseline/tc/',
+             '--roi',
+             '-g',
+             'perf_model/core/interval_timer/window_size=256',
+             '-g',
+             'perf_model/core/interval_timer/dispatch_width=6',
+             '-g',
+             'perf_model/core/rob_timer/issue_contention=false',
+             '--',
+             './gapbs/tc',
+             '-u',
+             '18',
+             '-n',
+             '1'],
+ 'git_revision': 'ebf594f7195c6afe4ef4b6bce72d60bd92b798c8',
+ 'host': 'finch1',
+ 'pin_version': 'unknown',
+ 'rusage': (3042.665113,
+            258.361996,
+            201600,
+            0,
+            0,
+            0,
+            238574,
+            0,
+            0,
+            0,
+            320,
+            0,
+            0,
+            0,
+            90573971,
+            75762628),
+ 'snipercmd': ['bash',
+               '-c',
+               '/home/users/u7869833/project/lib/sniper -c '
+               '/home/users/u7869833/project/config/base.cfg '
+               '--general/total_cores=1 '
+               '--general/output_dir=/home/users/u7869833/spectre-research/snipersim/gapbs_results/Baseline/tc '
+               '--config=/home/users/u7869833/spectre-research/snipersim/config/nehalem.cfg '
+               '--config=/home/users/u7869833/spectre-research/snipersim/config/gainestown.cfg '
+               '--config=/home/users/u7869833/spectre-research/snipersim/config/rob.cfg '
+               '--config=/home/users/u7869833/spectre-research/snipersim/config/Baseline.cfg '
+               '--perf_model/core/interval_timer/window_size=256 '
+               '--perf_model/core/interval_timer/dispatch_width=6 '
+               '--perf_model/core/rob_timer/issue_contention=false -g '
+               '--general/magic=true -g --traceinput/stop_with_first_app=true '
+               '-g --traceinput/restart_apps=false -g '
+               '--traceinput/stop_with_first_app=false -g '
+               '--traceinput/enabled=true -g '
+               '--traceinput/emulate_syscalls=true -g --traceinput/num_apps=1 '
+               '-g --traceinput/trace_prefix=/tmp/tmp4un2h6vr/run_benchmarks'],
+ 't_elapsed': 3439.3307616710663,
+ 't_start': 1792904933.1834478,
+ 'tracecmds': [['/home/users/u7869833/project/record-trace',
+                '-o',
+                '/tmp/tmp4un2h6vr/run_benchmarks',
+                '--frontend=pin',
+                '--roi',
+                '-e',
+                '1',
+                '-s',
+                '0',
+                '-r',
+                '1',
+                '--follow',
+                '--routine-tracing',
+                '--',
+                './gapbs/tc',
+                '-u',
+                '18',
+                '-n',
+                '1']],
+ 'user': 'u7869833',
+ 'vmem': 605188096}
