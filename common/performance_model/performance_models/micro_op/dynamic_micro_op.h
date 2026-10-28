@@ -56,8 +56,7 @@ class DynamicMicroOp
 
       bool m_forceLongLatencyLoad;
 
-      /** Sniper ISA-extension hint instructions (shint/sunhint): per-dynamic-occurrence
-          register values, copied over from DynamicInstruction in handleInstruction(). */
+      // shint/sunhint fields. Undefined if not shint or sunhint
       bool m_hasHintData;
       IntPtr m_hintStartAddress;
       UInt64 m_hintSize;

@@ -142,13 +142,46 @@ All results used for the report are held in `saved_results/report-results`. Othe
 
 ## Code Documentation
 
-This section documents code changes, including Sniper backend, frontend changes added to implement STT and STTHint. We also document the scripts written to assist running and analysing experiments.
+This section documents code changes, including Sniper backend, introduced metrics, Sniper configurations etc.
 
 ### Backend Changes
 
+Please refer to the comments above my code for specific documentation of introduced functions, variables, etc. Every file below is in the `./common/performance_model/performance_models/rob_performance_model/` directory.
+
 Most backend changes were added in the ROB performance model, inside the ROB timer: 
-- `./common/performance_model/performance_models/rob_performance_model/rob_timer.cc`: the C++ implementation of the ROB timer.
-- `./common/performance_model/performance_models/rob_performance_model/rob_timer.h`: declarations of ROB timer code.
+- `rob_timer.cc` and `rob_timer.h`: the C++ implementation of the ROB timer.
+
+To facilitate hinting, I also implemented the hint buffer and hint predictor in the following files.
+- `hint_buffer.h` and `hint_buffer.cc`: C++ implementation of hint buffer.
+- `hint_predictor.h`: interface for interacting with the hint predictor.
+- `1bit_bimodal_hint_predictor.cc` and `1bit_bimodal_hint_predictor.h` a specific inheritance of `HintPredictor` class which uses history table where each entry is 1 bit. 
+
+Some other changes include those to `common/system/simulator.cc`, to save instruction blame files to CSV files when the experiments terminate. Changes to other files in the Sniper backend are either making `shint` and `sunhint` instructions visible to the ROB timer, or exposing various ROB timer metrics to the simulator. 
+
+### Additional Metrics
+
+We provide additional metrics for our experiments (saved in `sim.sqlite` for each experiment).
+- `rob_timer.totalTransmitterBlame`: total number of transmitter instructions that stalled at least 1 cycle. (**T** in the report Chapter 4)
+- `rob_timer.totalAccessorBlame`: total number of accessor instructions which serves as a taint root for at least one transmitter that stalled for at least 1 cycle. (**A** in the report Chapter 4)
+- `rob_timer.numCorrectHintPrediction`: number of instructions predicted correctly by the hint predictor.
+- `rob_timer.numHintMisprediction`: number of instructions mispredicted by the hint predictor.
+- `rob_timer.numSHints`: number of dynamic `shint` instructions executed.
+- `rob_timer.numSunhints`: number of dynamic `sunhint` instructions executed.
+
+### Configurations
+
+The `./config` contains Sniper configurations used. I used Sniper's default `gainestown.cfg` and `rob.cfg` for my experiments. In addition, I added configurations used by the scripts to run STT and STTHint. 
+
+-  `Baseline.cfg`: no Spectre mitigations enabled.
+-  `STT.cfg`: runs STT which classify loads, branches, and various floating-point instructions as transmitters. (See report Chapter 6).
+- `STTHint.cfg`: runs STTHint. 
+- `DelayExecute.cfg`: trivially block loads from speculatively executing (simple but very inefficient Spectre mitigation).
+
+Due to time constraints, I did not make hint predictor and hint buffer parameters configurable.
+
+### Frontend
+
+- `frontend/pin-frontend/pin_frontend.cc` was modified to detect `shint` and `sunhint` instructions (which are really just `nops` with a magic number for the purpose of Sniper simulations). I also fixed a bug in the this file that does not correctly identify Sniper's ROI regions. 
 
 ## Acknowledgements
 

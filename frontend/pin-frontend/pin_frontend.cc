@@ -1,4 +1,13 @@
 
+/*
+
+Sniper's pin frontend code, modified to accomodate STTHint. 
+Acknowledgement: AI was used to modify the frontend to detect shint and sunhint
+                 instructions. I verified its correctness extensively.
+
+*/
+
+
 // Additions to fix issues with PinCRT
 #include "pin.H"
 extern "C" {

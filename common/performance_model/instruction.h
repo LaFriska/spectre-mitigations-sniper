@@ -189,11 +189,8 @@ public:
 };
 
 /*
-* HintInstruction represents ISA-extended instructions to conduct 
-* software hinting to accelerate STT. 
-* 
-* Note that only properties of static instructions are added here, dynamic register
-* values etc are carried along dynamic instructions and dynamic uops.
+* These are static instructions representing shint/sunhint instructions.
+* Used for STTHint.
 */
 
 class HintInstruction : public Instruction
