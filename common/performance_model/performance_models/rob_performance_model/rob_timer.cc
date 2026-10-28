@@ -26,12 +26,13 @@
 #include <iomanip>
 #include <list>
 
-// Define to get per-cycle printout of dispatch, issue, writeback stages
-//#define DEBUG_PERCYCLE
-//#define STOP_PERCYCLE
 
-// Define to not skip any cycles, but assert that the skip logic is working fine
-//#define ASSERT_SKIP
+/*
+
+The ROB timer contains most of my STTHint and STT implementation. Refer to rob_timer.h for a concise
+description of each introduced field/function into the class. Further documentation is provided here too.
+
+*/
 
 // notational sugar for getting address of an instruction
 #define PC(entry) entry->uop->getMicroOp()->getInstruction()->getAddress()
@@ -42,9 +43,10 @@ RobTimer::RobTimer(
          int dispatch_width,
          int window_size)
       
-      // stores spectre mitigation config variables
+      // Stores the spectre mitigation being used. 
       : spectre_mitigation(Sim()->getCfg()->hasKey("spectre_mitigation/type") ? Sim()->getCfg()->getString("spectre_mitigation/type") : "Baseline")
 
+      // Loads the configurations to set which side-channels STT close in my experiments.
       , blockExplicitLoads(Sim()->getCfg()->getBoolDefault("spectre_mitigation/STT/blockExplicitLoads", true))
       , blockExplicitTimingArithmetic(Sim()->getCfg()->getBoolDefault("spectre_mitigation/STT/blockExplicitTimingArithmetic", true))
       , blockImplicitBranches(Sim()->getCfg()->getBoolDefault("spectre_mitigation/STT/blockImplicitBranches", true))
@@ -52,10 +54,14 @@ RobTimer::RobTimer(
       , blockImplicitMemorySpeculation(Sim()->getCfg()->getBoolDefault("spectre_mitigation/STT/blockImplicitMemorySpeculation", false))
       , stthint(Sim()->getCfg()->getBoolDefault("spectre_mitigation/STT/stthint", false))
       
-      //TODO make size configurable
+      // Initialises the hint buffer and hint predictor.
+      // As written in the report, we use hint buffer of 16 entries,
+      // and a 1-bit bimodal hint predictor of 2^10 entries. 
+      // if we're not using STTHint, set them to null and they won't be touched.
       , hintBuffer(stthint ? new HintBuffer(16) : nullptr)
       , hintPredictor(stthint ? new BimodalHintPredictor1Bit(10, 1) : nullptr)
 
+      // print rob on every issue? do not set this unless debugging, as it will flood stdout. 
       , doPrintRob(Sim()->getCfg()->getBoolDefault("spectre_mitigation/printRob", false))
 
       , dispatchWidth(dispatch_width)
@@ -90,6 +96,8 @@ RobTimer::RobTimer(
       , m_mlp_histogram(Sim()->getCfg()->hasKey("perf_model/core/rob_timer/mlp_histogram", core->getId()) ?
                Sim()->getCfg()->getBoolArray("perf_model/core/rob_timer/mlp_histogram", core->getId())
                : 0)
+               
+      // refer to rob_timer.h for these variables.  
       , vp(0)
       , numCorrectHintPrediction(0)
       , numHintMisprediction(0)
@@ -222,9 +230,14 @@ RobTimer::~RobTimer()
    for(Rob::iterator it = this->rob.begin(); it != this->rob.end(); ++it)
       it->free();
    
-   delete hintBuffer;
+   delete hintBuffer; // delete hint buffer in the end of simulation. Not too sure if this is
+                      // needed
 }
 
+/*
+This function is Sniper's way to initialise each ROB entry. Some initialising code is
+added for STT related fields, like taint and isAccessor. 
+*/
 void RobTimer::RobEntry::init(DynamicMicroOp *_uop, UInt64 sequenceNumber)
 {
    ready = SubsecondTime::MaxTime();
@@ -242,7 +255,7 @@ void RobTimer::RobEntry::init(DynamicMicroOp *_uop, UInt64 sequenceNumber)
    numInlineDependants = 0;
    vectorDependants = NULL;
 
-   // We'll decouple taint tracking logic from rob entry.
+   // STT and STTHint fields initialisastions:
    yrot = 0;
    isAccess = false;
    isTainted = false;
@@ -308,14 +321,18 @@ RobTimer::RobEntry *RobTimer::findEntryBySequenceNumber(UInt64 sequenceNumber)
 }
 
 /*
-   This function may change when I implement some 
-   proposed optimisations over stt.
+   Is instruction an accessor? Note that in my Sniper artefact, an accessor semantically means the
+   same thing as a load. However, when using STTHint, the report defines the accessor only as an *unsafe* load.
 */
 bool RobTimer::isAccess(DynamicMicroOp *uop){
    return uop->getMicroOp()->isLoad();
 }
 
 
+/*
+Given an instruction in ROB entry ent, and one of its producing instruction's sequence number prodseq,
+check whether prodseq is a taint root for ent. 
+*/
 void RobTimer::considerTaint(RobEntry *ent, uint64_t prodseq){
    // if prodseq already committed then do nothing (this can happen when considering resolved producers)
    if (prodseq < rob.front().uop->getSequenceNumber()) return;
@@ -343,12 +360,12 @@ void RobTimer::considerTaint(RobEntry *ent, uint64_t prodseq){
 }
 
 /*
-Given a new rob entry let's taint it using
-STT tainting rules. Accessors are marked as an accessor. 
+Given a new rob entry, taint it using
+STT tainting rules. Loads are marked as an accessor. 
 Other instructions which depend on tainted older instructions or
 older accessors are tainted. 
 
-This function also accounts for marking entries with DelayDataForward,
+This function also accounts for marking entries with DelayDataForward (DelayWakeup),
 if STT-hinting is enabled. 
 */
 void RobTimer::taint(RobEntry *ent){
@@ -654,18 +671,8 @@ SubsecondTime RobTimer::doDispatch(SubsecondTime **cpiComponent)
          entry->dispatched = now;
          ++m_num_in_rob;
          ++m_rs_entries_used;
-
-         // if (const HintInstruction *hint = dynamic_cast<const HintInstruction*>(uop.getMicroOp()->getInstruction()))
-         // {
-         //    if (hint->isStart())
-         //       std::cout << "[HINT] core=" << m_core->getId() << " shint   start_address=0x" << std::hex << uop.getHintStartAddress()
-         //                 << " size=0x" << uop.getHintSize() <<" serialises loads: " << uop.getMicroOp()->isSerializing() << std::dec << std::endl;
-         //    else
-         //       std::cout << "[HINT] core=" << m_core->getId() << " sunhint start_address=0x" << std::hex << uop.getHintStartAddress()
-         //                 <<" serialises loads: " << uop.getMicroOp()->isMemBarrier() << std::dec << std::endl;
-         // }
          
-         // taint
+         // Taint entry before dispatching
          if(spectre_mitigation == "STT"){
             taint(entry);
          }
@@ -754,6 +761,11 @@ RobTimer::RobEntry *RobTimer::getYoungestOlderMatchingSpeculativeStore(uint64_t 
    return nullptr;
 }
 
+/*
+Refactored from issueInstruction. This is used for an instruction to forward data to dependents.
+Usually this is called as issual when the instruction gets issued, but STTHint may delay wakeup of
+dependents until the instruction until it passes the visibility point.
+*/
 void RobTimer::forwardDataToDependents(RobEntry *entry, SubsecondTime producerReady){
    for(size_t idx = 0; idx < entry->getNumDependants(); ++idx)
    {
@@ -839,21 +851,12 @@ void RobTimer:: issueInstruction(uint64_t idx, SubsecondTime &next_event)
       if(stthint){
          IntPtr dataAddress = uop.getAddress().address;
          bool isHintBufferHit = hintBuffer->check(dataAddress);
-         // if(entry->delayDataForward){
-         //    std::cout << (isHintBufferHit ? "hit\n" : "miss\n");
-         // }
          
          //predictor accuracy
          if(hintBuffer->num_elems() > 0){
             if((entry->isAccess && !isHintBufferHit) || (entry->delayDataForward && isHintBufferHit)){
                numCorrectHintPrediction++;
             }else{
-               // if(entry->isAccess){
-               //    std::cout << "mispredicted US, " << std::hex << PC(entry) << "\n";
-               // }else{
-               //    std::cout << "mispredicted S\, "  << std::hex << PC(entry) << "\n";
-               // }
-               
                numHintMisprediction++;
             }
          }
@@ -910,8 +913,9 @@ void RobTimer:: issueInstruction(uint64_t idx, SubsecondTime &next_event)
       std::cout<<"ISSUE    "<<entry->uop->getMicroOp()->toShortString()<<"   latency="<<uop.getExecLatency()<<std::endl;
    #endif
    
-   // forward data only if ddf isn't enabled. (or stthint disbaled)
+   // forward data only if DelayDataForward isn't enabled. (or stthint disbaled)
    if(!stthint || !entry->delayDataForward || isVisible(idx)){
+      // This is the common case
       // std::cout << "smooth wakeup\n";
       forwardDataToDependents(entry, cycle_depend.getElapsedTime());
       entry->delayDataForward = false;
@@ -947,7 +951,8 @@ void RobTimer:: issueInstruction(uint64_t idx, SubsecondTime &next_event)
 }
 
 /**
-* Check whether a load is no longer speculative.
+* Check whether a load is no longer speculative by comparing its ROB index to
+* the visibility point.
 */
 bool RobTimer::isVisible(uint64_t instIndex){
    if(vp == m_num_in_rob) return true; 
@@ -956,11 +961,12 @@ bool RobTimer::isVisible(uint64_t instIndex){
 }
 
 /*
-Returns whether a uop is an arithmetic instruction with data-dependent timing.
+   Returns whether a uop is an arithmetic instruction with data-dependent timing.
 
-The authors of STT never specified which x86 instructions are considered timing-dependant, and it also depends on
-uarch. For sake of simplicity, we will consider floating point multiplications, divisions, addions and subtractions 
-along with integer divisions as data-dependant arithmetic. 
+   The authors of STT never specified which x86 instructions are considered timing-dependant, and it also depends on
+   uarch. For sake of simplicity, we will consider floating point multiplications, divisions, addions and subtractions 
+   along with integer divisions as data-dependant arithmetic since that's what they used in their gem5 source code:
+   https://github.com/cwfletcher/stt
 */
 bool isTimingArithmetic(const MicroOp *mop){
    return mop->isDiv() || mop->getSubtype() == MicroOp::UOP_SUBTYPE_FP_MULDIV || mop->getSubtype() == MicroOp::UOP_SUBTYPE_FP_ADDSUB;
@@ -991,6 +997,10 @@ const HintInstruction *RobTimer::isSTTHintInstruction(DynamicMicroOp *uop){
    return nullptr;
 }
 
+/*
+* doIssue is the "main" function of this performance model's instruction scheduling algorithm. 
+* STT and STTHint related changes will be documented in comments.
+*/
 SubsecondTime RobTimer::doIssue()
 {
    uint64_t num_issued = 0;
@@ -1057,7 +1067,9 @@ SubsecondTime RobTimer::doIssue()
       else if (uop->getMicroOp()->isStore() && (!head_of_queue || !store_queue.hasFreeSlot(now)))
          canIssue = false;          // store queue full
       
-      // Disable loads from executing unless it is visible. (DelayExecute)
+      // Disable loads from executing unless it is visible. This is the DelayExecute mode.
+      // Note that DelayExecute is not included in my report, due to space constraints in the 
+      // page limit.
       else if (spectre_mitigation == "DelayExecute" && uop->getMicroOp()->isLoad() && !isVisible(i)){
          canIssue = false;
          entry->cantIssueBecauseOfSpectre = true;
@@ -1065,8 +1077,8 @@ SubsecondTime RobTimer::doIssue()
          entry->accessorPC = PC(entry); // instruction is its own accessor for delay execute
       }
       
+      // hint instructions not allowed to execute speculatively.
       else if(stthint && hintInstruction != nullptr && !isVisible(i)){
-         //hint instructions not allowed to execute speculatively.
          canIssue = false;
       }
 
@@ -1077,15 +1089,15 @@ SubsecondTime RobTimer::doIssue()
 
          bool t = isTransmitter(i); 
          if(t){
-            // std::cout << "tainted stall\n";
             UInt64 yrot = entry->yrot;
-            // RobEntry *accessor = findEntryBySequenceNumber(yrot);
             LOG_ASSERT_ERROR(vp < m_num_in_rob,  "A tainted transmitter exists but all instructions are visible");
             LOG_ASSERT_ERROR(yrot >= rob.at(vp).uop->getSequenceNumber(), "If a transmitter is tainted, accessor must be younger than VP, which implies accessor is speculative.");
-            canIssue = false;
+            canIssue = false; // Can't issue, since instruction still tainted.
             
             // First cycle where we can't issue because of spectre, remove 
-            // taint roots that have already passed the visibiliy point for an accurate accounting.
+            // taint roots that have already passed the visibiliy point for an accurate accounting of 
+            // instruction blame.
+            //
             // We conservatively keep all taint roots that stalled in the first cycle within the visibility point 
             // Don't need to do anything if VP points at rob head. 
             if(!entry->isSpectreStalled && vp != m_num_in_rob){
@@ -1110,7 +1122,7 @@ SubsecondTime RobTimer::doIssue()
 
       else {
          CAN_ISSUE:
-            canIssue = true;// issue!
+            canIssue = true; // issue!
       }
 
       // canIssue already marks issue ports as in use, so do this one last
@@ -1252,15 +1264,13 @@ bool RobTimer::spectreVpModelInstructionPredicate(RobEntry *ent){
 }
 
 /*
-* TODO (out of this project's coverage): Predicate that tells whether an instruction is visible under the spectre
+* TODO (out of this project's scope): Predicate that tells whether an instruction is visible under the spectre
 * futuristic model. Need to consider anything that causes pipeline flushes, such as exceptions, not only control
 * flow instructions.
 */
 bool RobTimer::futuristicVpModelInstructionPredicate(RobEntry *ent){
    return spectreVpModelInstructionPredicate(ent);
 }
-
-
 
 
 /*
@@ -1344,6 +1354,8 @@ void RobTimer::execute(uint64_t& instructionsExecuted, SubsecondTime& latency)
    // Decode stage is not modeled, assumes the decoders can keep up with (up to) dispatchWidth uops per cycle
 
    SubsecondTime next_dispatch = doDispatch(&cpiComponent);
+   
+   // The visibility point must be updated after each dispatch.
    updateVisibilityPoint();
 
    if(spectre_mitigation == "STT"){
@@ -1432,6 +1444,10 @@ void RobTimer::countOutstandingMemop(SubsecondTime time)
 
 /**
 * printRob() extended to visualise taint states and my optimisations. 
+*
+* Acknowledgement: AI was used for the C++ formatting in this function. 
+*                  This function does not influence model correctness,
+*                  used only for debugging purposes.
 */
 void RobTimer::printRobSTT()
 {

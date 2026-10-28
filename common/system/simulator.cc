@@ -206,6 +206,9 @@ void Simulator::start()
    m_running = true;
 }
 
+/*
+Saving spectre instruction blames to files. 
+*/
 void Simulator::collectAdditionalData(){
 
    config::Config *c = Sim()->getCfg();
@@ -274,12 +277,17 @@ void Simulator::collectAdditionalData(){
    }
 }
 
+
 Simulator::~Simulator()
 {
 
    // Done with all the Pin stuff, allow using Config::Config again
    m_config_file_allowed = true;
 
+   /*
+      The code saving instruction blame results to csv files happens in the destructor, because I only want 
+      these files written when the program terminates gracefully.
+   */
    collectAdditionalData();
 
    // In case we're still in ROI (ROI is the full application, or someone forgot to turn it off), end ROI now

@@ -10,6 +10,8 @@ class RobPerformanceModel : public MicroOpPerformanceModel
 public:
    RobPerformanceModel(Core *core);
    ~RobPerformanceModel();
+   
+   // getters for the instruction blames, see rob_timer.h for their description.
    std::unordered_map<IntPtr, UInt64>& getTransmitterBlame();
    std::unordered_map<IntPtr, UInt64>& getAccessorBlame();
    std::unordered_map<IntPtr, UInt64>& getBaselineBlame();

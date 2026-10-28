@@ -71,10 +71,14 @@ private:
          // this is the same as DelayWakeup bit in the report. If this bit is set, only wakeup
          // dependent instructions when this instruction has passed the visibility point.
          bool delayDataForward;
-         bool cantIssueBecauseOfSpectre; // set if currently the instruction can't issue solely because of spectre
+         // set if currently the instruction can't issue solely because of spectre
+         bool cantIssueBecauseOfSpectre;
          
          // Used to track instruction blame.
-         bool isSpectreStalled; // set if and only if this instruction stalled at some point due to spectre mitigations.
+         
+         // set if and only if this instruction stalled at some point due to spectre mitigations.
+         bool isSpectreStalled;
+         // PC of youngest root of taint.
          IntPtr accessorPC;
          
          // Tracking ALL taint roots, not just the youngest one
