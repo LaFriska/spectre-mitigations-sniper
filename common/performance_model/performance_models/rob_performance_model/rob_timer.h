@@ -4,6 +4,8 @@
 #define ROBTIMER_HPP_
 
 #include "subsecond_time.h"
+
+// ANSI colour codes for pretty printing:
 #define ANSI_RED "\033[31m"
 #define ANSI_YELLOW "\033[33m"
 #define ANSI_RESET "\033[0m"
@@ -52,17 +54,22 @@ private:
          SubsecondTime issued;
          SubsecondTime done;
 
-         // Speculative taint tracking
-         // set/get these fields directly. 
+         // STT-related fields:
+         
+         // Is this instruction an accessor?
          bool isAccess;
+         // Is this instruction tainted?
          bool isTainted;
+         // If tainted, what's the youngest root of taint?
          UInt64 yrot;
          
-         // Sniper removes dependencies when they resolve. Here, semantically removing them
-         // means the producer is *done*, not *non-speculative*.
+         // Sniper removes dependencies when they resolve. Sniper's removal of dependencies
+         // semantically removing them means the producer is *done*, not *non-speculative*.
          // Thus, we need to keep track of resolved dependencies for an accurate taint tracking. 
          std::vector<UInt64> resolvedProducers;
          
+         // this is the same as DelayWakeup bit in the report. If this bit is set, only wakeup
+         // dependent instructions when this instruction has passed the visibility point.
          bool delayDataForward;
          bool cantIssueBecauseOfSpectre; // set if currently the instruction can't issue solely because of spectre
          
@@ -71,24 +78,26 @@ private:
          IntPtr accessorPC;
          
          // Tracking ALL taint roots, not just the youngest one
-         // vector of (sequenceNumber, instructionPC)
+         // This tracks a vector of pairs, each pair's fst is the sequence number, and the pair's snd
+         // is the instruction PC.
          std::set<std::pair<UInt64, IntPtr>> taintRoots;
 
    };
 
-   // type of spectre mitigation: STT, DelayExecute, or just Baseline (insecure processor)
+   // What spectre mitigation? Could be Baseline, STT, STTHint, or DelayExecution.
    const String spectre_mitigation;
-   // types of STT side channels being closed
+   // Which side-channels does this STT implementation close?
    const bool blockExplicitLoads;
    const bool blockExplicitTimingArithmetic;
    const bool blockImplicitBranches;
    const bool blockImplicitStoreLoadForwarding;
    const bool blockImplicitMemorySpeculation;
-   // whether or not to enable stthint
+   // Whether or not to enable stthint.
    const bool stthint;
    
-   // Hint buffer
+   // See hint_buffer.h and hint_buffer.cc
    HintBuffer *hintBuffer;
+   // See hint_predictor.h and 1bit_bimodal_hint_predictor.cc.
    HintPredictor *hintPredictor;
 
    const bool doPrintRob;
