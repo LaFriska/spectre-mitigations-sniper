@@ -3,6 +3,11 @@
 import matplotlib.pyplot as plt
 import numpy as np
 
+"""
+This script is used to generate the plot which displays average performance degradation
+over various cache configurations.
+"""
+
 STT = [46.99, 47.22, 46.17, 46.02]
 STTHint = [2.82, 2.80, 2.80, 2.79]
 

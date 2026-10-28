@@ -3,6 +3,10 @@
 import matplotlib.pyplot as plt
 import numpy as np
 
+"""
+This script is used to generate the plot for performance degradation varying the ROB.
+"""
+
 STT = [14.86, 33.28, 47.22, 57.31, 59.50]
 STTHint = [0.55, 1.66, 2.80, 3.69, 3.83]
 GROUP_LABELS = ["A (32, 1)", "B (64, 2)", "C (128, 4)", "D (256, 6)", "E (512, 8)"]

@@ -4,7 +4,7 @@
 > Supervisor: Shoaib Akram \
 > Institution: The Australian National University
 
-This repository extends [The Sniper Multi-Core Simulator](https://github.com/snipersim/snipersim) which provides hardware simulation for STTHint, my novel mechanism to accelerate Speculative Taint Tracking (Yu et al., 2019). This README describes instructions to reproduce my experiments. 
+This repository extends [The Sniper Multi-Core Simulator](https://github.com/snipersim/snipersim) which provides hardware simulation for STTHint, my novel mechanism to accelerate Speculative Taint Tracking (Yu et al., 2019). This README describes instructions to reproduce my experiments. This repository is a fork of Sniper.
 
 *Note*: The original Sniper README can be found [here](README-sniper.md).
 
@@ -88,6 +88,26 @@ $ run-all-benchmarks --gap -s 18 -m "Baseline STT STTHint"
 ```
 
 We also provide a way to manage currently running benchmarks. Running `track-benchmarks` displays (and updates in real time) how many Sniper workloads are currently running on your computer. Note that this also counts Sniper experiments run by other users. `reap-all-benchmarks` attempts to kill any process named `sniper` or any process with the name identical to a GAP workload, or PARSEC app. 
+
+#### Varying Sniper Configurations
+
+One could change the Sniper configurations using the `-g` flag. For reference, the following is an example to run the same experiments used for varying the ROB:
+
+```
+run-all-benchmarks --gap -s 18 -m "Baseline STT STTHint" -c 10 \
+  -g perf_model/core/interval_timer/window_size=32 \ 
+  -g perf_model/core/interval_timer/dispatch_width=1 \
+  -g perf_model/core/rob_timer/issue_contention=false
+```
+
+To vary the cache for example, we used the following command.
+
+```
+run-all-benchmarks --gap -s 18 -m "Baseline STT STTHint" -c 10 \
+  -g perf_model/l1_dcache/cache_size=128 \
+  -g perf_model/l2_dcache/cache_size=1024
+```
+
 
 ### 3. Analysing Results
 
