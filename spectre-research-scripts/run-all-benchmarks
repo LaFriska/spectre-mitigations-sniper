@@ -1,9 +1,9 @@
 #!/bin/bash
 
-# Acknowledgement: Writing this code was assisted using AI.
-
 # This is a wrapper around run-benchmark to run several benchmarks
 # at once, collecting a suite of experimental results.
+
+# Acknowledgement: Writing this code was assisted using AI.
 
 # append to our experiment log
 logPath=$SNIPER_ROOT/experiment-log.txt

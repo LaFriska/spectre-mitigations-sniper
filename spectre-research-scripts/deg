@@ -1,22 +1,11 @@
 #!/usr/bin/env python3
 
 """
+Computes and displays performance degradation for each workload of a 
+result directory. If you have a result directory structured like
+./dir/STT/kernel, ./dir/Baseline/kernel etc, then run it on ./dir. 
+
 Acknowledgement: Writing this code was assisted using AI.
-"""
-
-"""
-Computes the CPI performance degradation of one sniper experiment
-configuration relative to another (e.g. STT vs Baseline), for one or
-all benchmarks found in a results directory.
-
-The results directory is expected to look like:
-
-    <dir>/<baseline>/<name>
-    <dir>/<worse>/<name>
-
-where <name> is a benchmark/kernel name and each such directory holds
-the sniper results for that benchmark under that configuration, e.g.
-<dir>/STT/blackscholes.
 """
 
 import argparse

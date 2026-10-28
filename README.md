@@ -181,7 +181,15 @@ Due to time constraints, I did not make hint predictor and hint buffer parameter
 
 ### Frontend
 
-- `frontend/pin-frontend/pin_frontend.cc` was modified to detect `shint` and `sunhint` instructions (which are really just `nops` with a magic number for the purpose of Sniper simulations). I also fixed a bug in the this file that does not correctly identify Sniper's ROI regions. 
+- `frontend/pin-frontend/pin_frontend.cc` was modified to detect `shint` and `sunhint` instructions (which are really just `nops` with a magic number for the purpose of Sniper simulations). I also fixed a bug in the this file that does not correctly identify Sniper's ROI regions.
+
+### Scripts
+
+The scripts in `spectre-research-scripts` are there for two reasons:
+1. Running benchmarks
+2. Analysing results.
+
+
 
 ## Acknowledgements
 

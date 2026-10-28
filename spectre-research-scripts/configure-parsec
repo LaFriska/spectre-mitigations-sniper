@@ -1,5 +1,15 @@
 #!/bin/bash
 
+# This script is a hacky solution to install PARSEC dependencies.
+# PARSEC is a dependency-hell without sudo privileges. So this script
+# automates resolving these dependencies and (hopefully) works on most
+# ubuntu versions.
+# This file also automatically compiles all the PARSEC applications needed for
+# the experiment.
+
+# NOTE: this script does NOT resolve dependencies or build non-app PARSEC applications.
+
+
 if [ -z "$PARSEC_DEPS" ]; then 
     echo "PARSEC_DEPS undefined: please run '. env.sh' in sniper root first" 
     exit 1

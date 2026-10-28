@@ -1,9 +1,8 @@
 #!/bin/sh
 
-# Acknowledgement: Writing this code was assisted using AI.
-
 # This script counts the number of sniper experiments being executed in parallel
 # This is useful to check the progress of run-all-benchmarks
+# Acknowledgement: Writing this code was assisted using AI.
 
 curr=$(pgrep -cx sniper)
 printf "\rcurrently $curr experiments are running in parallel"
