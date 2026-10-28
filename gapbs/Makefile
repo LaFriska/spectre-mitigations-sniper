@@ -1,5 +1,9 @@
 # See LICENSE.txt for license details.
 
+# Note from Harold: this Makefile had been modified for STTHint, which now includes $SNIPER_ROOT/include, containing 
+# Sniper ROI and also STTHint instructions. We also link Sniper library to it for Sniper ROI. We compile with -g and -no-pie
+# enabled in order to handle instruction blame (mapping addresses to line of code).
+
 CXX_FLAGS += -std=c++11 -O3 -Wall -static -I$(SNIPER_ROOT)/include -L$(SNIPER_ROOT)/lib -lm -g -no-pie
 PAR_FLAG = -fopenmp
 SERIAL = 1 # this project does not do multi threading

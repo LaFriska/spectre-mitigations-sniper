@@ -8,6 +8,9 @@
 
 #include <hint_predictor.h>
 
+/*
+* See hint_predictor.h and 1bit_bimodal_hint_predictor.cc for documentation.
+*/
 class BimodalHintPredictor1Bit : public HintPredictor {
     public:
         BimodalHintPredictor1Bit(int log_size, int modality);

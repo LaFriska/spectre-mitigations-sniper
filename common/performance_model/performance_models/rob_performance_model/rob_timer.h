@@ -87,9 +87,7 @@ private:
    // whether or not to enable stthint
    const bool stthint;
    
-   //instruction blame
-   
-   // STTHint stuff
+   // Hint buffer
    HintBuffer *hintBuffer;
    HintPredictor *hintPredictor;
 
@@ -186,14 +184,18 @@ private:
    std::vector<std::vector<SubsecondTime>> m_outstandingLoads;
    std::vector<SubsecondTime> m_outstandingLoadsAll;
 
-   // Used for speculative taint tracking: index into the Rob in which older instructions are known to be nonspeculative. 
+   // Used for speculative taint tracking: index into the ROB in which older instructions are known to be nonspeculative. 
    // Note that many comparisons should be between the sequence numbers of instruction pointed by the VP, not by this index
    // itself.
    UInt32 vp;
 
+   // Hint predictor hits
    UInt64 numCorrectHintPrediction;
+   // hint predictor misses
    UInt64 numHintMisprediction;
+   // total number shint instructions executed
    UInt64 numSHints;
+   // total number of sunhint instructions executed.
    UInt64 numSUNHints;
 
    RobEntry *findEntryBySequenceNumber(UInt64 sequenceNumber);
@@ -205,37 +207,67 @@ private:
 
    void execute(uint64_t& instructionsExecuted, SubsecondTime& latency);
    SubsecondTime doDispatch(SubsecondTime **cpiComponent);
+   // Is the instruction pass the visibility point?
    bool isVisible(uint64_t instIndex);
+   // Is this instruction classified as a possible transmitter
    bool isTransmitter(uint64_t instIndex);
+   // Is this instruction shint or sunhint?
    const HintInstruction *isSTTHintInstruction(DynamicMicroOp *uop);
    SubsecondTime doIssue();
    SubsecondTime doCommit(uint64_t& instructionsExecuted);
+   // This function is no longer used, but I have left it here in case it is needed.
    RobEntry *getYoungestOlderMatchingSpeculativeStore(uint64_t idx, UInt64 addr);
+   // Refactored code from issueInstruction, which forwards data to dependents. This is 
+   // called as usual in issueInstruction for loads classified as safe, and hits the hint buffer, 
+   // or loads classified as unsafe. However, this process is delayed for loads classified as safe but 
+   // misses hint buffeer.
    void forwardDataToDependents(RobEntry *entry, SubsecondTime producerReady);
    void issueInstruction(uint64_t idx, SubsecondTime &next_event);
 
    // Visibility point tracking
    void updateVisibilityPoint();
+   
+   // These predicates determines whether an instruction given a ROB entry has
+   // passed the VP. The spectre threat model is used, which means only 
+   // spectreVpModelInstructionPredicate is defined. futuristicVpModelInstructionPredicate
+   // should be implemented in case we want to generalise STTHint over to TEAs exploiting other instructions
+   // that can cause a squash of younger instructions.
    bool spectreVpModelInstructionPredicate(RobEntry *ent);
    bool futuristicVpModelInstructionPredicate(RobEntry *ent);
 
-   //tainting / untainting
+   // taints a newly dispatched ROB entry.
    void taint(RobEntry *ent);
-   void considerTaint(RobEntry *ent, uint64_t prodseq); //helper for taint
+   // helper for taint
+   void considerTaint(RobEntry *ent, uint64_t prodseq);
+   // untaints as instructions pass the visibility point.
    void untaint();
+   // Is this instruction an accessor? For spectre threat model, isAccess if and only if instruction
+   // is a load.
    bool isAccess(DynamicMicroOp *uop);
    //delayed forward data to dependant instructions
    void delayForward();
 
 public:
-   // Maps static addresses to number of blamed stalls
+
+   // The following metrics are public, so that the RobPerformanceModel class 
+   // can access them and pass them to Simulator class.
+
+   // These hash tables are our instruction blames:
+   // mapping instruction PC to accessor/transmitter blame portions.
    std::unordered_map<IntPtr, UInt64> s_accessor_blame;
    std::unordered_map<IntPtr, UInt64> s_transmitter_blame;
    // Baseline blame: simple, every instruction is accounted. 
    // I want to find which instructions are the most "popular", which
    // should be a good way to compare against accessor/transmitter blames.
+   // I experimented with this, but it's not *that* insightful, so I decided to
+   // leave it out of the report. 
    std::unordered_map<IntPtr, UInt64> s_baseline_blame;
+   
+   // bold T from the report (total number of transmitters that stalled at least 1 cycle), which
+   // is the denominator used for the transmitter blame.
    UInt64 s_num_transmitters_stalled;
+   // bold A from the report (total number of accessors responsible for at least one transmitter that stalled at least 1 cycle),
+   // which is the denominator for the accessor blame.
    UInt64 s_num_accessors_responsible;
 
    RobTimer(Core *core, PerformanceModel *perf, const CoreModel *core_model, int misprediction_penalty, int dispatch_width, int window_size);

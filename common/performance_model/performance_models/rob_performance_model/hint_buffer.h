@@ -8,8 +8,12 @@
 
 #include <fixed_types.h>
 
+/*
+This is the hint buffer, a lightweight hardware buffer that stores hints (refer to report chapter 5). 
+*/
 class HintBuffer {
     public:
+        // comments for the following functions are left in hint_buffer.cc
         HintBuffer(int size);
         void hint(IntPtr start, IntPtr end);
         bool check(IntPtr addr);
@@ -17,7 +21,9 @@ class HintBuffer {
         void printHintBuffer();
         int num_elems();
     private: 
+        // How many hints can the buffer hold?
         int buffer_size;
+        // How many hints are in the buffer currently?
         int n;
         
         // Hint buffer structure: each entry has start_address, 32-bit size, and valid bits.
@@ -25,9 +31,6 @@ class HintBuffer {
         IntPtr *start_arr;
         IntPtr *end_arr;
         bool *valid_arr; 
-        
-        
-        
 };
 
 #endif

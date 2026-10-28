@@ -2,7 +2,8 @@
 
 """
 This script retrieves a single stat from a given directory. 
-We get the stat from core 0, TODO: generalise to multiple cores,
+We get the stat from core 0 since all STTHint experiments are
+single-core experiments, TODO: generalise to multiple cores,
 although this is not necessary for this research project.
 """
 

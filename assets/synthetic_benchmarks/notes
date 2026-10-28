@@ -1,1 +1,0 @@
-gcc -Og -fcf-protection=none -fno-asynchronous-unwind-tables kernel-1.c -S

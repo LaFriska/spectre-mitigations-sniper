@@ -1,6 +1,9 @@
 #include <hint_buffer.h>
 #include <iostream>
 
+/*
+This is the hint buffer, a lightweight hardware buffer that stores hints (refer to report chapter 5). 
+*/
 HintBuffer::HintBuffer(int size) 
     : buffer_size(size)
     , n(0)
@@ -8,14 +11,17 @@ HintBuffer::HintBuffer(int size)
     , end_arr(new IntPtr[size])
     , valid_arr(new bool[size])
 {
+    // initialisation: invalid all entries.
     for(int i = 0; i < buffer_size; i++)
         valid_arr[i] = false;
 }
 
+// Returns number of elements in the buffer
 int HintBuffer::num_elems(){
     return n;
 }
 
+// executes an shint instruction.
 void HintBuffer::hint(IntPtr start, IntPtr end){
     
     //optimisation: extend existing buffer if possible (hinting adjacent memory objects, such as stack variables)
@@ -43,6 +49,9 @@ void HintBuffer::hint(IntPtr start, IntPtr end){
     // if none is found, don't hint
 }
 
+/*
+Checks if an address hits or misses the hint buffer
+*/
 bool HintBuffer::check(IntPtr addr){
     for(int i = 0; i < buffer_size; i++){
         if(!valid_arr[i]) continue;
@@ -54,6 +63,10 @@ bool HintBuffer::check(IntPtr addr){
     }
     return false; // miss
 }
+
+/*
+Executes a sunhint instruction, invalidate all hints containing addr.
+*/
 void HintBuffer::unhint(IntPtr addr){
     for(int i = 0; i < buffer_size; i++){
         if(!valid_arr[i]) continue;
@@ -66,6 +79,11 @@ void HintBuffer::unhint(IntPtr addr){
     }
 }
 
+/*
+This is used for debugging purposes, it prints the hint buffer. 
+Acknowledgement: this function is AI-generated, used only for debugging,
+                 it does not influence the correctness of the buffer.
+*/
 void HintBuffer::printHintBuffer() {
     fprintf(stderr, "=== HintBuffer Table (size=%d, num_elems=%d) ===\n", buffer_size, n);
     fprintf(stderr, "%-6s %-18s %-18s %-12s %s\n", "Idx", "Start", "End", "Size", "Valid");

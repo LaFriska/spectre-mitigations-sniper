@@ -740,7 +740,7 @@ SubsecondTime RobTimer::doDispatch(SubsecondTime **cpiComponent)
 }
 
 /* 
-Check for store-to-load forwarding. TODO document this more in depth
+No longer used, but left just in case.
 */
 RobTimer::RobEntry *RobTimer::getYoungestOlderMatchingSpeculativeStore(uint64_t idx, UInt64 addr){
    if(idx == 0) return nullptr;

@@ -124,7 +124,31 @@ We provide many scripts to analyse the results. All of these scripts accept the 
 - `gen-cpi-plot` creates a plot comparing the CPI of each mitigation and workload.
 - `gen-deg-plot` creates a histogram showing CPI overhead of either STT or STTHint compared to baseline.
 
-You may also wish to refer to `saved_results/report-results` which contains results of our Sniper experiments used in our report.
+Sniper tracks experimental results through *metrics*, which are stored in the `sim.sqlite` file. Sniper provides a way to list all metrics and their corresponding values for a successfully finished experiment in `./tools/`.
+
+To test it, try running
+
+```
+./tools/dumpstats.py -d saved_results/report-results/gapbs_results/STTHint/bc/
+```
+
+I have also implemented a way to print a single metric given its name. The script lies in `./tools/get_stat.py`. For example, to see the total number of instructions executed:
+
+```
+./tools/get_stat.py saved_results/report-results/gapbs_results/STTHint/bc/ core.instructions
+```
+
+All results used for the report are held in `saved_results/report-results`. Other directories in `saved_results` are from earlier experiments, which may not reflect the final STTHint implementation, and may lack metrics. `report-results` also has results from running experiments by varying the caches, and OoO window. Scripts used to plot results from varying the cache and OoO window is in `assets/scripts`. 
+
+## Code Documentation
+
+This section documents code changes, including Sniper backend, frontend changes added to implement STT and STTHint. We also document the scripts written to assist running and analysing experiments.
+
+### Backend Changes
+
+Most backend changes were added in the ROB performance model, inside the ROB timer: 
+- `./common/performance_model/performance_models/rob_performance_model/rob_timer.cc`: the C++ implementation of the ROB timer.
+- `./common/performance_model/performance_models/rob_performance_model/rob_timer.h`: declarations of ROB timer code.
 
 ## Acknowledgements
 
