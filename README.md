@@ -1,10 +1,8 @@
 # STTHint Artefact
 
-> Student: Harold Gao, u7869833 \
-> Supervisor: Shoaib Akram \
-> Institution: The Australian National University
+By Harold Gao, supervised by Dr. Shoaib Akram.
 
-This repository extends [The Sniper Multi-Core Simulator](https://github.com/snipersim/snipersim) which provides hardware simulation for STTHint, my novel mechanism to accelerate Speculative Taint Tracking (Yu et al., 2019). This README describes instructions to reproduce my experiments. This repository is a fork of Sniper.
+This repository extends [The Sniper Multi-Core Simulator](https://github.com/snipersim/snipersim) which provides hardware simulation for STTHint, my novel mechanism to accelerate Speculative Taint Tracking (Yu et al., 2019). This README describes instructions to reproduce my experiments. This repository is a fork of Sniper. Please read my [report](https://www.researchgate.net/publication/419955047_STTHint_Accelerating_Speculative_Taint_Tracking_by_Hinting_Safe_Memory_Objects_to_the_Hardware) which establishes the motivation, technical details and the experimental results of STTHint.
 
 *Note*: The original Sniper README can be found [here](README-sniper.md).
 
